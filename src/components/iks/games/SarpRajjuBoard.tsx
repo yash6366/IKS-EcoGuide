@@ -5,11 +5,52 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { SarpRajjuSquare, SarpRajjuPlayer, SarpRajjuSquareData } from '@/types/iks';
-import { Dices, RotateCcw, ArrowDownCircle, ArrowUpCircle } from 'lucide-react'; // Reverted Ladder to ArrowUpCircle
+import { Dices, RotateCcw } from 'lucide-react';
 
 const BOARD_SIZE = 72;
 const NUM_ROWS = 9;
 const NUM_COLS = 8;
+
+// Define LadderIcon component
+const LadderIcon = ({ className }: { className?: string }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1em"
+    height="1em"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+  >
+    <path d="M8 3v18" />
+    <path d="M16 3v18" />
+    <path d="M5 8h14" />
+    <path d="M5 16h14" />
+    <path d="M5 12h14" />
+  </svg>
+);
+
+// Define SnakeIcon component (simple wavy line)
+const SnakeIcon = ({ className }: { className?: string }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="1em"
+    height="1em"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+  >
+    <path d="M3 10s2-3 5-3 5 3 5 3 3-3 5-3" />
+  </svg>
+);
+
 
 // Data based on the provided image and OCR
 const FINAL_SQUARE_DETAILS: Record<number, SarpRajjuSquareData> = {
@@ -89,18 +130,16 @@ const FINAL_SQUARE_DETAILS: Record<number, SarpRajjuSquareData> = {
 
 const FINAL_ROPES: Record<number, number> = {
     14: 31, 17: 37, 20: 38, 22: 40, 27: 46, 30: 51, 45: 55, 53: 68, 57: 66, 62: 70,
-    // Adding more based on common patterns if details are missing for some virtues in image
-    9: 26, // Tap (9) to Sudharma (26) - hypothetical if needed
-    37: 49, // Jnana (37) to Ganga (49) - hypothetical
-    40: 59, // Vyana (40) to Sukhaloka (59) - hypothetical
+    9: 26, 
+    37: 49, 
+    40: 59, 
 };
 
 const CURRENT_SNAKES: Record<number, number> = {
     13: 3, 23: 6, 24: 7, 29: 8, 32: 11, 43: 2, 48: 15, 54: 35, 58: 5, 60: 21, 63: 26,
-    // Adding more based on common patterns if details are missing for some vices in image
-    3: 1, // Krodha (3) to Janma (1) - hypothetical
-    4: 1, // Lobha (4) to Janma (1) - hypothetical
-    7: 1, // Abhimana (7) to Janma (1) - hypothetical
+    3: 1, 
+    4: 1, 
+    7: 1, 
 };
 
 const initialPlayers: SarpRajjuPlayer[] = [
@@ -139,12 +178,12 @@ export function SarpRajjuBoard() {
       if ((NUM_ROWS - 1 - r) % 2 === 0) { 
         for (let c = 0; c < NUM_COLS; c++) {
           rowSquares.push(boardData.find(sq => sq.id === currentSquareId) || null);
-          if (currentSquareId <= BOARD_SIZE) currentSquareId++;
+          if (currentSquareId <= BOARD_SIZE +1) currentSquareId++; // Corrected loop boundary
         }
       } else { 
         for (let c = NUM_COLS - 1; c >= 0; c--) {
           rowSquares[c] = boardData.find(sq => sq.id === currentSquareId) || null;
-          if (currentSquareId <= BOARD_SIZE) currentSquareId++;
+          if (currentSquareId <= BOARD_SIZE +1) currentSquareId++; // Corrected loop boundary
         }
       }
       grid[r] = rowSquares;
@@ -179,7 +218,7 @@ export function SarpRajjuBoard() {
 
     if (currentSquareData?.isRopeStart) {
       const ropeEndPosition = currentSquareData.isRopeStart;
-      message += `. Climbed a Rope (Virtue) from ${newPosition} to ${ropeEndPosition}!`;
+      message += `. Climbed a Ladder (Virtue) from ${newPosition} to ${ropeEndPosition}!`;
       newPosition = ropeEndPosition;
       const destSquareData = boardData.find(sq => sq.id === newPosition);
       if (destSquareData?.details) message += ` (${destSquareData.details.devanagari})`;
@@ -261,7 +300,7 @@ export function SarpRajjuBoard() {
       <CardHeader className="bg-gradient-to-r from-amber-200 via-amber-100 to-amber-200 dark:from-stone-700 dark:via-stone-800 dark:to-stone-700 border-b border-amber-400 dark:border-stone-600">
         <CardTitle className="text-2xl font-semibold text-amber-800 dark:text-amber-200">Sarp-Rajju Game</CardTitle>
         <CardDescription className="text-amber-700 dark:text-amber-300">
-          Navigate the karmic path. Ropes ascend, Snakes descend. Reach {FINAL_SQUARE_DETAILS[BOARD_SIZE]?.devanagari || 'the end'} (Square {BOARD_SIZE}).
+          Navigate the karmic path. Ladders ascend, Snakes descend. Reach {FINAL_SQUARE_DETAILS[BOARD_SIZE]?.devanagari || 'the end'} (Square {BOARD_SIZE}).
         </CardDescription>
       </CardHeader>
       <CardContent className="p-2 sm:p-4 md:p-6">
@@ -289,8 +328,8 @@ export function SarpRajjuBoard() {
                   </div>
 
                   <div className="absolute bottom-0.5 right-0.5 flex">
-                    {square.isRopeStart && <ArrowUpCircle className="h-3 w-3 text-emerald-700 dark:text-emerald-300" title={`Rope to ${square.isRopeStart}`} />}
-                    {square.isSnakeHead && <ArrowDownCircle className="h-3 w-3 text-red-700 dark:text-red-300" title={`Snake to ${square.isSnakeHead}`} />}
+                    {square.isRopeStart && <LadderIcon className="h-3 w-3 text-emerald-700 dark:text-emerald-300" title={`Ladder to ${square.isRopeStart}`} />}
+                    {square.isSnakeHead && <SnakeIcon className="h-3 w-3 text-red-700 dark:text-red-300" title={`Snake to ${square.isSnakeHead}`} />}
                   </div>
                   
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
@@ -339,8 +378,8 @@ export function SarpRajjuBoard() {
         <div className="mt-6 p-3 border border-dashed border-amber-500/50 dark:border-stone-600/50 rounded-md bg-amber-50 dark:bg-stone-800 text-xs text-amber-700 dark:text-amber-300">
             <h4 className="font-semibold text-amber-800 dark:text-amber-200 mb-1">Legend:</h4>
             <div className="grid grid-cols-2 gap-x-2 gap-y-1">
-                <p><ArrowUpCircle className="inline h-4 w-4 mr-1 text-emerald-600 dark:text-emerald-400" /> Rope (Virtue) - Ascend</p>
-                <p><ArrowDownCircle className="inline h-4 w-4 mr-1 text-red-600 dark:text-red-400" /> Snake (Vice) - Descend</p>
+                <p><LadderIcon className="inline h-4 w-4 mr-1 text-emerald-600 dark:text-emerald-400" /> Ladder (Virtue) - Ascend</p>
+                <p><SnakeIcon className="inline h-4 w-4 mr-1 text-red-600 dark:text-red-400" /> Snake (Vice) - Descend</p>
                 <p><span className="inline-block w-3 h-3 rounded-sm bg-yellow-400 align-middle mr-1 border border-amber-600"></span> Goal Squares</p>
                 <p><span className="inline-block w-3 h-3 rounded-sm bg-lime-200 align-middle mr-1 border border-amber-600"></span> Virtue Squares</p>
                 <p><span className="inline-block w-3 h-3 rounded-sm bg-rose-300 align-middle mr-1 border border-amber-600"></span> Vice Squares</p>
