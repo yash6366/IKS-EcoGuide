@@ -178,12 +178,12 @@ export function SarpRajjuBoard() {
       if ((NUM_ROWS - 1 - r) % 2 === 0) { 
         for (let c = 0; c < NUM_COLS; c++) {
           rowSquares.push(boardData.find(sq => sq.id === currentSquareId) || null);
-          if (currentSquareId <= BOARD_SIZE +1) currentSquareId++; // Corrected loop boundary
+          if (currentSquareId <= BOARD_SIZE +1) currentSquareId++;
         }
       } else { 
         for (let c = NUM_COLS - 1; c >= 0; c--) {
           rowSquares[c] = boardData.find(sq => sq.id === currentSquareId) || null;
-          if (currentSquareId <= BOARD_SIZE +1) currentSquareId++; // Corrected loop boundary
+          if (currentSquareId <= BOARD_SIZE +1) currentSquareId++;
         }
       }
       grid[r] = rowSquares;
@@ -257,7 +257,7 @@ export function SarpRajjuBoard() {
   const getSquareClasses = (square: SarpRajjuSquare | null): string => {
     if (!square || !square.details) return 'bg-amber-50 dark:bg-stone-700'; 
     
-    let classes = "border border-amber-700 dark:border-amber-500 aspect-square flex flex-col items-center justify-between p-0.5 relative text-center shadow-sm hover:shadow-md transition-shadow text-[0.55rem] leading-tight ";
+    let classes = "border border-amber-700 dark:border-amber-500 aspect-square flex flex-col items-center justify-center p-0.5 relative text-center shadow-sm hover:shadow-md transition-shadow text-[0.45rem] leading-tight ";
 
     const category = square.details.category;
     const isSnake = square.isSnakeHead;
@@ -276,7 +276,7 @@ export function SarpRajjuBoard() {
     } else if (category === 'special-loka') {
         if (square.id === 6) classes += "bg-yellow-300 dark:bg-yellow-500"; 
         else if (square.id === 12) classes += "bg-orange-300 dark:bg-orange-500"; 
-        else if (square.id === 14) classes += "bg-pink-300 dark:bg-pink-500"; // Note: 14 is also a rope start
+        else if (square.id === 14) classes += "bg-pink-300 dark:bg-pink-500"; 
         else if (square.id === 28) classes += "bg-green-400 dark:bg-green-600"; 
         else if (square.id === 41) classes += "bg-blue-400 dark:bg-blue-600";   
         else if (square.id === 50) classes += "bg-indigo-400 dark:bg-indigo-600"; 
@@ -320,11 +320,11 @@ export function SarpRajjuBoard() {
                   role="gridcell"
                   aria-label={`Square ${square.id}, ${square.details.devanagari}, ${square.details.transliteration}`}
                 >
-                  <span className="absolute top-0.5 left-0.5 text-black/60 dark:text-white/60 text-[0.5rem] font-mono">{square.id}</span>
+                  <span className="absolute top-[1px] left-[1px] text-black/60 dark:text-white/60 text-[0.4rem] font-mono">{square.id}</span>
                   
-                  <div className="flex flex-col items-center justify-center w-full h-full pt-2">
-                    <span className="font-medium text-xs sm:text-sm">{square.details.devanagari}</span>
-                    <span className="text-[0.5rem] sm:text-[0.6rem] opacity-80">{square.details.transliteration}</span>
+                  <div className="flex flex-col items-center justify-center w-full h-full">
+                    <span className="font-medium text-[0.6rem] sm:text-[0.65rem] leading-none">{square.details.devanagari}</span>
+                    <span className="text-[0.45rem] sm:text-[0.5rem] opacity-70 leading-none">{square.details.transliteration}</span>
                   </div>
 
                   <div className="absolute bottom-0.5 right-0.5 flex">
@@ -383,7 +383,7 @@ export function SarpRajjuBoard() {
                 <p><span className="inline-block w-3 h-3 rounded-sm bg-yellow-400 align-middle mr-1 border border-amber-600"></span> Goal Squares</p>
                 <p><span className="inline-block w-3 h-3 rounded-sm bg-lime-200 align-middle mr-1 border border-amber-600"></span> Virtue Squares</p>
                 <p><span className="inline-block w-3 h-3 rounded-sm bg-rose-300 align-middle mr-1 border border-amber-600"></span> Vice Squares</p>
-                <p><span className="inline-block w-3 h-3 rounded-sm bg-sky-200 align-middle mr-1 border border-amber-600"></span> Loka Squares</p> {/* General Loka color */}
+                <p><span className="inline-block w-3 h-3 rounded-sm bg-sky-200 align-middle mr-1 border border-amber-600"></span> Loka Squares</p>
             </div>
             <p className="mt-2">Player 1: <span className={`inline-block w-3 h-3 rounded-full ${initialPlayers[0]?.color} align-middle mr-1 shadow`}></span> Player 2: <span className={`inline-block w-3 h-3 rounded-full ${initialPlayers[1]?.color} align-middle mr-1 shadow`}></span></p>
             <p className="mt-1">Goal: Be the first to reach square {BOARD_SIZE} ({FINAL_SQUARE_DETAILS[BOARD_SIZE]?.devanagari || 'the end'}).</p>
