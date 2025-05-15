@@ -1,3 +1,4 @@
+
 'use client';
 
 import { DailyTipCard } from '@/components/iks/DailyTipCard';
@@ -41,8 +42,8 @@ export default function HomePage() {
           <h2 id="explore-quizzes-heading" className="text-3xl font-bold tracking-tight text-foreground">
             Test Your Knowledge
           </h2>
-          <Button variant="ghost" asChild>
-            <Link href="/quizzes" className="text-primary hover:text-primary/80">
+          <Button asChild className="bg-accent hover:bg-accent/90 text-accent-foreground">
+            <Link href="/quizzes">
               View All Quizzes <ChevronRight className="h-4 w-4 ml-1" />
             </Link>
           </Button>
@@ -61,8 +62,8 @@ export default function HomePage() {
           <h2 id="learning-modules-heading" className="text-3xl font-bold tracking-tight text-foreground">
             Discover IKS Practices
           </h2>
-          <Button variant="ghost" asChild>
-            <Link href="/learn" className="text-primary hover:text-primary/80">
+          <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground">
+            <Link href="/learn">
               Explore Modules <ChevronRight className="h-4 w-4 ml-1" />
             </Link>
           </Button>
@@ -83,10 +84,10 @@ export default function HomePage() {
           Use <strong className="text-primary">#IKSEcoGuide</strong> to connect with our community!
         </p>
         <div className="flex justify-center space-x-4">
-          <Button variant="outline" className="border-accent text-accent hover:bg-accent/10">
+          <Button variant="outline" className="border-accent text-accent hover:bg-accent/10 hover:text-accent-foreground font-semibold">
             Share on X (Twitter)
           </Button>
-          <Button variant="outline" className="border-primary text-primary hover:bg-primary/10">
+          <Button variant="outline" className="border-primary text-primary hover:bg-primary/10 hover:text-primary-foreground font-semibold">
             Share on Facebook
           </Button>
         </div>

@@ -210,7 +210,10 @@ export default function QuizPage() {
             className="space-y-3"
           >
             {currentQuestion.options.map(option => (
-              <div key={option.id} className="flex items-center space-x-3 p-3 border rounded-md hover:bg-secondary/50 transition-colors cursor-pointer has-[:checked]:bg-accent/20 has-[:checked]:border-accent">
+              <div 
+                key={option.id} 
+                className="flex items-center space-x-3 p-3 border rounded-md hover:bg-secondary/50 transition-colors cursor-pointer has-[:checked]:bg-accent/20 has-[:checked]:border-accent has-[:checked]:shadow-md"
+              >
                 <RadioGroupItem value={option.id} id={option.id} />
                 <Label htmlFor={option.id} className="text-base flex-1 cursor-pointer">{option.text}</Label>
               </div>
@@ -227,4 +230,3 @@ export default function QuizPage() {
     </div>
   );
 }
-

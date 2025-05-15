@@ -14,7 +14,7 @@ export function TraditionalGameCard({ game }: TraditionalGameCardProps) {
   const Icon = game.icon;
 
   return (
-    <Card className="flex flex-col h-full shadow-md hover:shadow-lg transition-shadow duration-300">
+    <Card className="flex flex-col h-full shadow-lg hover:shadow-xl transition-shadow duration-300">
       {game.imagePath && (
          <div className="relative h-48 w-full">
           <Image 

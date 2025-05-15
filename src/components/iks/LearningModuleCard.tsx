@@ -1,3 +1,4 @@
+
 import type { LearningModule } from '@/types/iks';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -14,7 +15,7 @@ export function LearningModuleCard({ module }: LearningModuleCardProps) {
   const TypeIcon = module.type === 'article' ? BookText : Video;
 
   return (
-    <Card className="flex flex-col h-full shadow-md hover:shadow-lg transition-shadow duration-300">
+    <Card className="flex flex-col h-full shadow-lg hover:shadow-xl transition-shadow duration-300">
       {module.imagePath && (
          <div className="relative h-48 w-full">
           <Image 
