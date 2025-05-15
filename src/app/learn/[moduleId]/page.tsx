@@ -25,12 +25,15 @@ export default function LearningModulePage() {
   }, [moduleId]);
 
   const handleShare = () => {
-    if (module && navigator.share) {
+    if (module && typeof navigator !== 'undefined' && navigator.share) {
       navigator.share({
         title: module.title,
         text: module.summary,
         url: window.location.href,
-      }).catch(console.error);
+      }).catch((error) => {
+        console.error("Error sharing:", error);
+        toast({ title: "Sharing failed", description: "Could not share this module. Please try again."});
+      });
     } else {
       toast({ title: "Share not supported", description: "Your browser does not support this share feature." });
     }
@@ -104,13 +107,13 @@ export default function LearningModulePage() {
                 frameBorder="0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
-                className="w-full h-full rounded-md shadow-md"
+                className="w-full h-full rounded-md shadow-md min-h-[300px] md:min-h-[400px] lg:min-h-[500px]"
               ></iframe>
             </div>
           )}
         </CardContent>
-        <CardFooter className="border-t pt-6">
-            <Button onClick={markAsComplete} className="w-full sm:w-auto bg-accent hover:bg-accent/90 text-accent-foreground">
+        <CardFooter className="border-t pt-6 bg-secondary/30">
+            <Button onClick={markAsComplete} className="w-full sm:w-auto bg-accent hover:bg-accent/90 text-accent-foreground" size="lg">
                 <CheckCircle className="mr-2 h-5 w-5" /> Mark as Complete
             </Button>
         </CardFooter>
@@ -118,3 +121,5 @@ export default function LearningModulePage() {
     </div>
   );
 }
+
+    
