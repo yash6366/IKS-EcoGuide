@@ -1,13 +1,13 @@
 
 import type { TraditionalGameInfo } from '@/types/iks';
-import { Gamepad2, Puzzle, Brain, Users } from 'lucide-react'; // Using generic icons for now
+import { Puzzle, Brain, Swords, Calculator } from 'lucide-react'; // Added Swords and Calculator
 
 export const traditionalGames: TraditionalGameInfo[] = [
   {
     id: 'sarp-rajju',
     name: 'Sarp-Rajju (Snakes and Ropes)',
     description: 'A board game teaching moral lessons and the concept of the karmic path.',
-    icon: Puzzle, // Placeholder icon
+    icon: Puzzle,
     imagePath: 'https://placehold.co/600x400.png',
     imageHint: 'traditional board game',
     purposeLearningOutcome: 'Moral lessons, philosophy',
@@ -35,7 +35,7 @@ Sarp-Rajju is more than just a game of chance; it's a didactic tool teaching:
     id: 'bagh-bakri',
     name: 'Bagh-Bakri (Tiger and Goats)',
     description: 'A strategic game reflecting predator-prey dynamics and resource management.',
-    icon: Brain, // Placeholder icon
+    icon: Brain,
     imagePath: 'https://placehold.co/600x400.png',
     imageHint: 'strategy game animals',
     purposeLearningOutcome: 'Strategy, ecology',
@@ -63,5 +63,86 @@ Bagh-Bakri teaches:
 - **Patience and Foresight.**
     `,
   },
-  // Add more games here later
+  {
+    id: 'chaturanga',
+    name: 'Chaturanga',
+    description: 'An ancient Indian strategy game, the precursor to chess, focusing on logic and planning.',
+    icon: Swords,
+    imagePath: 'https://placehold.co/600x400.png',
+    imageHint: 'ancient chess board',
+    purposeLearningOutcome: 'Logic, planning, strategic thinking',
+    iksConnection: 'Chess origins, ancient Indian military strategy',
+    detailedContent: `
+## Chaturanga: The Forefather of Chess
+
+### Historical Context & Significance
+Chaturanga is an ancient Indian strategy board game believed to have originated around the 7th century AD. It is widely regarded as the direct ancestor of modern chess, as well as other regional variants like Shogi (Japan), Xiangqi (China), and Makruk (Thailand). The game was played on an 8×8 uncheckered board called an *ashtāpada*.
+
+### The Four Limbs of the Army
+The name "Chaturanga" translates to "four limbs" or "four divisions," referring to the four branches of the ancient Indian army represented by the game pieces:
+-   **Elephants (Gaja/Hasti):** Corresponds to the modern Rook or Bishop in some variations.
+-   **Chariots (Ratha):** Corresponds to the modern Rook.
+-   **Cavalry (Ashva):** Corresponds to the modern Knight.
+-   **Infantry (Padati/Bhata):** Corresponds to the modern Pawn.
+
+Each player also had a **Raja** (King) and often a Mantri (Minister or Counselor), equivalent to the modern Queen but typically with more restricted movement.
+
+### Objective
+The primary objective in Chaturanga was typically to checkmate the opponent’s Raja (King). Another way to win was to reduce the opponent to a "bare king" (meaning the king is the only piece left).
+
+### Gameplay & Strategy
+While exact rules varied by region and time, Chaturanga involved:
+-   **Strategic Movement:** Each piece had unique movement capabilities, requiring players to plan several moves ahead.
+-   **Resource Management:** Protecting valuable pieces while effectively utilizing infantry.
+-   **Territorial Control:** Occupying key squares and controlling the center of the board.
+-   **Logical Thinking:** Anticipating opponent's moves and formulating counter-strategies.
+
+Chaturanga was more than a recreational activity; it served as a tool for teaching military strategy and the importance of foresight, logic, and careful planning in various aspects of life. Its evolution into chess highlights its profound impact on strategic board games worldwide.
+    `,
+  },
+  {
+    id: 'dash-guti',
+    name: 'Dash Guti (Ten Pieces)',
+    description: 'A traditional Indian abstract strategy game promoting dexterity, counting, and math skills.',
+    icon: Calculator,
+    imagePath: 'https://placehold.co/600x400.png',
+    imageHint: 'abstract board game',
+    purposeLearningOutcome: 'Dexterity, counting, traditional math skills',
+    iksConnection: 'Traditional mathematical games, spatial reasoning',
+    detailedContent: `
+## Dash Guti (The Game of Ten Pieces)
+
+### Overview
+Dash Guti, also known as "The Game of Ten’s," is a traditional two-player abstract strategy game hailing from India. It is played on a distinctive hourglass-shaped board (or a similarly structured board with specific line connections).
+
+### Board and Setup
+-   **Board:** The game board features a pattern of intersecting lines forming points. The specific shape can vary, but often resembles two triangles joined at their apexes, creating an hourglass figure.
+-   **Pieces:** Each player starts with 10 pieces (gutis).
+-   **Initial Setup:** Pieces are placed on designated intersections at the start of the game, typically leaving the central point(s) of the board empty.
+
+### Gameplay
+-   **Turns:** Players take turns moving one piece at a time.
+-   **Movement:** A piece moves from its current intersection to an adjacent empty intersection, following the marked lines on the board. Diagonal moves are generally allowed if lines connect those points.
+
+### Capturing
+-   **Jump:** A player captures an opponent's piece by jumping over it with one of their own pieces. The jump must land on an empty intersection immediately beyond the opponent's piece, along a marked line.
+-   **Chaining Captures:** If, after a capture, the same piece is in a position to make another capture, it must do so in the same turn. Multiple captures can be chained together.
+-   **Compulsory Capture:** In many variations, if a capture is available, it must be made. If multiple capture options exist, the player can choose.
+
+### Objective
+The primary goal is to capture all of the opponent’s pieces. Alternatively, a player wins if they block all of the opponent's pieces so that the opponent has no legal moves left.
+
+### End of Game
+-   If neither player can make any more captures and both have pieces remaining, the player with more pieces on the board wins.
+-   If both players have an equal number of pieces remaining and no more captures are possible, the game is a draw.
+
+### Skills Developed
+Dash Guti is an engaging game that helps develop:
+-   **Dexterity:** Especially if played with physical pieces.
+-   **Counting & Mental Math:** Calculating moves, potential captures, and remaining pieces.
+-   **Spatial Reasoning:** Visualizing moves and board positions.
+-   **Strategic Planning:** Thinking ahead to set up captures or defensive formations.
+-   **Resource Management:** Efficiently using one's pieces.
+    `,
+  },
 ];
