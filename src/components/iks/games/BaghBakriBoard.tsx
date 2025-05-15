@@ -83,9 +83,10 @@ export function BaghBakriBoard() {
     }
     // Capture moves (jump over goat)
     for (const [dr, dc] of directions) {
-      const midR, midC, endR, endC;
-      midR = r + dr; midC = c + dc; // Goat position
-      endR = r + dr * 2; endC = c + dc * 2; // Landing position
+      const midR = r + dr;
+      const midC = c + dc; // Goat position
+      const endR = r + dr * 2;
+      const endC = c + dc * 2; // Landing position
       if (isValidBoardPosition(midR, midC) && board[midR][midC] === 'G' &&
           isValidBoardPosition(endR, endC) && board[endR][endC] === null) {
         moves.push([endR, endC]);
@@ -323,5 +324,7 @@ export function BaghBakriBoard() {
     </Card>
   );
 }
+
+    
 
     
