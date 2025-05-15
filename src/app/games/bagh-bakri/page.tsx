@@ -1,7 +1,6 @@
 
 'use client';
 
-import { useParams } from 'next/navigation';
 import { traditionalGames } from '@/content/traditionalGames';
 import type { TraditionalGameInfo } from '@/types/iks';
 import { useEffect, useState } from 'react';
@@ -33,9 +32,8 @@ const MarkdownRenderer = ({ content }: { content: string }) => {
 };
 
 export default function TraditionalGameDetailPage() {
-  const params = useParams();
-  const gameId = params.gameId as string || params.baghBakri as string; // Handle potential variations
   const [game, setGame] = useState<TraditionalGameInfo | null>(null);
+  const gameId = 'bagh-bakri'; // Directly specify the game ID for this page
 
   useEffect(() => {
     const foundGame = traditionalGames.find(g => g.id === gameId);
@@ -98,3 +96,4 @@ export default function TraditionalGameDetailPage() {
     </div>
   );
 }
+
