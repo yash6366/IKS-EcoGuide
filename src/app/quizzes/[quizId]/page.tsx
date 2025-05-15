@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useParams } from 'next/navigation';
@@ -9,12 +10,22 @@ import { Button } from '@/components/ui/button';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
-import { CheckCircle, XCircle, Award, ArrowRight, RotateCcw } from 'lucide-react';
+import { CheckCircle, XCircle, Award, ArrowRight, RotateCcw, Puzzle } from 'lucide-react';
 import Link from 'next/link';
 import { useUserData } from '@/hooks/use-user-data';
 import { useToast } from '@/hooks/use-toast';
 import { badges } from '@/content/badges';
 import Image from 'next/image';
+
+// Helper function to shuffle an array (Fisher-Yates algorithm)
+function shuffleArray<T>(array: T[]): T[] {
+  const newArray = [...array]; // Create a copy to avoid mutating the original
+  for (let i = newArray.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [newArray[i], newArray[j]] = [newArray[j], newArray[i]]; // Swap elements
+  }
+  return newArray;
+}
 
 export default function QuizPage() {
   const params = useParams();
@@ -29,8 +40,18 @@ export default function QuizPage() {
   const { toast } = useToast();
 
   useEffect(() => {
-    const foundQuiz = quizzes.find(q => q.id === quizId);
-    setQuiz(foundQuiz || null);
+    const baseQuiz = quizzes.find(q => q.id === quizId);
+    if (baseQuiz) {
+      const shuffledQuestions = shuffleArray(baseQuiz.questions);
+      setQuiz({ ...baseQuiz, questions: shuffledQuestions });
+    } else {
+      setQuiz(null);
+    }
+    // Reset quiz progress state whenever the quizId changes or component mounts
+    setCurrentQuestionIndex(0);
+    setSelectedAnswers({});
+    setShowResults(false);
+    setScore(0);
   }, [quizId]);
 
   if (!quiz) {
@@ -83,6 +104,11 @@ export default function QuizPage() {
   };
   
   const restartQuiz = () => {
+    // Re-shuffle questions on restart
+    if (quiz) {
+        const shuffledQuestions = shuffleArray(quiz.questions);
+        setQuiz({ ...quiz, questions: shuffledQuestions});
+    }
     setCurrentQuestionIndex(0);
     setSelectedAnswers({});
     setShowResults(false);
@@ -152,7 +178,8 @@ export default function QuizPage() {
   }
 
   if (!currentQuestion) {
-     return <div className="container mx-auto p-4 text-center">End of quiz or question not found.</div>;
+     // This can happen briefly if quiz is being set/shuffled
+     return <div className="container mx-auto p-4 text-center">Loading questions...</div>;
   }
 
   return (
@@ -200,3 +227,4 @@ export default function QuizPage() {
     </div>
   );
 }
+
