@@ -1,7 +1,9 @@
+
 import type { Tip } from '@/types/iks';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Share2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 interface DailyTipCardProps {
   tip: Tip;
@@ -9,17 +11,30 @@ interface DailyTipCardProps {
 
 export function DailyTipCard({ tip }: DailyTipCardProps) {
   const Icon = tip.icon;
+  const { toast } = useToast();
 
-  const handleShare = () => {
+  const handleShare = async () => {
     if (navigator.share) {
-      navigator.share({
-        title: tip.title,
-        text: tip.content,
-        url: window.location.href, // Or a specific URL for the tip
-      }).catch(console.error);
+      try {
+        await navigator.share({
+          title: tip.title,
+          text: tip.content,
+          url: window.location.href, // Or a specific URL for the tip
+        });
+      } catch (error) {
+        console.error('Error sharing:', error);
+        toast({
+          title: "Sharing Failed",
+          description: "Could not share the tip. Please try again or check your browser permissions.",
+          variant: "destructive",
+        });
+      }
     } else {
-      // Fallback for browsers that don't support navigator.share
-      alert('Share functionality not supported in this browser. Tip: ' + tip.content);
+      toast({
+        title: "Share Not Supported",
+        description: "Your browser does not support this share feature.",
+        variant: "default",
+      });
     }
   };
 
