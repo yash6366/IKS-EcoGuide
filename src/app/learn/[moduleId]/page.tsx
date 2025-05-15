@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useParams } from 'next/navigation';
@@ -10,25 +11,7 @@ import { ArrowLeft, CheckCircle, Share2 } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
-
-// Basic Markdown to HTML renderer
-const MarkdownRenderer = ({ content }: { content: string }) => {
-  const htmlContent = content
-    .split('\n\n') // Split into paragraphs
-    .map(paragraph => {
-      if (paragraph.startsWith('## ')) {
-        return `<h2 class="text-2xl font-semibold mt-6 mb-3 text-primary">${paragraph.substring(3)}</h2>`;
-      }
-      if (paragraph.startsWith('*   ')) { // Basic list item
-        return `<ul><li class="ml-5 list-disc text-foreground">${paragraph.substring(4)}</li></ul>`; // This needs improvement for multiple list items
-      }
-      return `<p class="text-foreground leading-relaxed mb-4">${paragraph}</p>`;
-    })
-    .join('');
-
-  return <div dangerouslySetInnerHTML={{ __html: htmlContent }} />;
-};
-
+import { MarkdownRenderer } from '@/components/shared/MarkdownRenderer';
 
 export default function LearningModulePage() {
   const params = useParams();
@@ -57,7 +40,7 @@ export default function LearningModulePage() {
     // In a real app, this would update user progress
     toast({
         title: "Module Complete!",
-        description: `You've completed "${module?.title}". Great job!`,
+        description: \`You've completed "\${module?.title}". Great job!\`,
         action: (
             <Button variant="outline" size="sm" asChild>
                 <Link href="/learn">Explore More</Link>
@@ -87,9 +70,10 @@ export default function LearningModulePage() {
             <Image 
               src={module.imagePath} 
               alt={module.title} 
-              layout="fill" 
-              objectFit="cover"
+              fill 
+              style={{ objectFit: 'cover' }}
               data-ai-hint={module.imageHint || "learning theme"}
+              priority={true}
             />
           </div>
         )}

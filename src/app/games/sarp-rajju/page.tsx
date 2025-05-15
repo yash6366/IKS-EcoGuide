@@ -10,30 +10,8 @@ import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Separator } from '@/components/ui/separator';
-import { SarpRajjuBoard } from '@/components/iks/games/SarpRajjuBoard'; // New import
-
-// Basic Markdown to HTML renderer (can be enhanced)
-const MarkdownRenderer = ({ content }: { content: string }) => {
-  const htmlContent = content
-    .split('\\n\\n') // Split into paragraphs
-    .map(paragraph => {
-      if (paragraph.startsWith('### ')) {
-        return `<h3 class="text-xl font-semibold mt-4 mb-2 text-primary">${paragraph.substring(4)}</h3>`;
-      }
-      if (paragraph.startsWith('## ')) {
-        return `<h2 class="text-2xl font-semibold mt-6 mb-3 text-primary">${paragraph.substring(3)}</h2>`;
-      }
-      if (paragraph.startsWith('- ')) { // Basic list item
-         // Handle multi-line list items better
-        const items = paragraph.split('\\n- ').map(item => `<li class="text-foreground">${item.replace(/^- /, '')}</li>`).join('');
-        return `<ul class="list-disc ml-5 mb-2">${items}</ul>`;
-      }
-      return `<p class="text-foreground leading-relaxed mb-4">${paragraph.replace(/\\n/g, '<br/>')}</p>`;
-    })
-    .join('');
-
-  return <div dangerouslySetInnerHTML={{ __html: htmlContent }} />;
-};
+import { SarpRajjuBoard } from '@/components/iks/games/SarpRajjuBoard';
+import { MarkdownRenderer } from '@/components/shared/MarkdownRenderer';
 
 
 export default function TraditionalGameDetailPage() {
@@ -43,7 +21,7 @@ export default function TraditionalGameDetailPage() {
   useEffect(() => {
     const foundGame = traditionalGames.find(g => g.id === gameId);
     setGame(foundGame || null);
-  }, []); // gameId is constant, no need to include in dependency array
+  }, []); 
 
   if (!game) {
     return <div className="container mx-auto p-4 text-center">Loading game details or game not found...</div>;
@@ -102,7 +80,6 @@ export default function TraditionalGameDetailPage() {
 
       <Separator />
 
-      {/* Interactive Game Board Section */}
       <SarpRajjuBoard />
       
     </div>

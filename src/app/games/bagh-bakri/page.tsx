@@ -4,36 +4,14 @@
 import { traditionalGames } from '@/content/traditionalGames';
 import type { TraditionalGameInfo } from '@/types/iks';
 import { useEffect, useState } from 'react';
-import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Brain } from 'lucide-react'; // Assuming Brain was the icon
+import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Separator } from '@/components/ui/separator';
 import { BaghBakriBoard } from '@/components/iks/games/BaghBakriBoard';
-
-// Basic Markdown to HTML renderer (can be enhanced)
-const MarkdownRenderer = ({ content }: { content: string }) => {
-  const htmlContent = content
-    .split('\\n\\n') // Split into paragraphs
-    .map(paragraph => {
-      if (paragraph.startsWith('### ')) {
-        return `<h3 class="text-xl font-semibold mt-4 mb-2 text-primary">${paragraph.substring(4)}</h3>`;
-      }
-      if (paragraph.startsWith('## ')) {
-        return `<h2 class="text-2xl font-semibold mt-6 mb-3 text-primary">${paragraph.substring(3)}</h2>`;
-      }
-      if (paragraph.startsWith('- ')) { // Basic list item
-        // Handle multi-line list items better
-        const items = paragraph.split('\\n- ').map(item => `<li class="text-foreground">${item.replace(/^- /, '')}</li>`).join('');
-        return `<ul class="list-disc ml-5 mb-2">${items}</ul>`;
-      }
-      return `<p class="text-foreground leading-relaxed mb-4">${paragraph.replace(/\\n/g, '<br/>')}</p>`;
-    })
-    .join('');
-
-  return <div dangerouslySetInnerHTML={{ __html: htmlContent }} />;
-};
+import { MarkdownRenderer } from '@/components/shared/MarkdownRenderer';
 
 export default function TraditionalGameDetailPage() {
   const [game, setGame] = useState<TraditionalGameInfo | null>(null);
@@ -42,13 +20,13 @@ export default function TraditionalGameDetailPage() {
   useEffect(() => {
     const foundGame = traditionalGames.find(g => g.id === gameId);
     setGame(foundGame || null);
-  }, []); // Removed gameId from dependencies as it's constant here
+  }, []);
 
   if (!game) {
     return <div className="container mx-auto p-4 text-center">Loading game details or game not found...</div>;
   }
 
-  const Icon = game.icon || Brain; // Fallback to Brain if icon is not defined
+  const Icon = game.icon; 
 
   return (
     <div className="container mx-auto p-4 space-y-8">
@@ -64,9 +42,9 @@ export default function TraditionalGameDetailPage() {
             <Image 
               src={game.imagePath} 
               alt={game.name} 
-              fill // Replaced layout="fill" and objectFit="cover" with fill for Next 13+
-              style={{ objectFit: 'cover' }} // Added style for objectFit
-              priority // Consider adding priority if it's LCP
+              fill
+              style={{ objectFit: 'cover' }}
+              priority 
               data-ai-hint={game.imageHint || "traditional game"}
             />
           </div>
@@ -100,7 +78,6 @@ export default function TraditionalGameDetailPage() {
 
       <Separator />
 
-      {/* Interactive Game Board Section */}
       <BaghBakriBoard />
       
     </div>
