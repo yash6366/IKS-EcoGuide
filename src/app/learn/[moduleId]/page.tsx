@@ -40,7 +40,7 @@ export default function LearningModulePage() {
     // In a real app, this would update user progress
     toast({
         title: "Module Complete!",
-        description: \`You've completed "\${module?.title}". Great job!\`,
+        description: `You've completed "${module?.title}". Great job!`,
         action: (
             <Button variant="outline" size="sm" asChild>
                 <Link href="/learn">Explore More</Link>
