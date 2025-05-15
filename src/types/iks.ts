@@ -1,3 +1,4 @@
+
 import type { LucideIcon } from 'lucide-react';
 
 export interface Tip {
@@ -57,4 +58,16 @@ export interface UserProfile {
   completedQuizzes: string[];
   earnedBadges: string[];
   dailyChallengeStreak: number;
+}
+
+export interface TraditionalGameInfo {
+  id: string;
+  name: string;
+  description: string; // Short description for the card
+  icon: LucideIcon;
+  imagePath?: string;
+  imageHint?: string;
+  purposeLearningOutcome: string; // From user's table
+  iksConnection: string; // From user's table
+  detailedContent?: string; // For the detail page - rules, history etc.
 }

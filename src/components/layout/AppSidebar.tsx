@@ -1,8 +1,9 @@
+
 'use client';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Leaf, LayoutDashboard, Lightbulb, Puzzle, GraduationCap, User, Settings } from 'lucide-react';
+import { Leaf, LayoutDashboard, Lightbulb, Puzzle, GraduationCap, User, Settings, Gamepad2 } from 'lucide-react';
 import {
   Sidebar,
   SidebarHeader,
@@ -23,6 +24,7 @@ const navItems = [
   { href: '/learn', label: 'Learn IKS', icon: GraduationCap },
   { href: '/quizzes', label: 'Quizzes', icon: Puzzle },
   { href: '/tips', label: 'Daily Tips', icon: Lightbulb },
+  { href: '/games', label: 'Traditional Games', icon: Gamepad2 },
   { href: '/profile', label: 'My Profile', icon: User },
 ];
 
