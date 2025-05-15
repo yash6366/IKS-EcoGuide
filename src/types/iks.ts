@@ -1,5 +1,6 @@
 
 import type { LucideIcon } from 'lucide-react';
+import type { z } from 'genkit';
 
 export interface Tip {
   id: string;
@@ -11,7 +12,7 @@ export interface Tip {
 }
 
 export interface QuizQuestion {
-  id: string;
+  id:string;
   questionText: string;
   options: { id: string; text: string }[];
   correctOptionId: string;
@@ -93,3 +94,48 @@ export interface SarpRajjuPlayer {
   textColor?: string;
 }
 
+// Google Books API Types
+export interface BookVolumeInfo {
+  title: string;
+  authors?: string[];
+  publisher?: string;
+  publishedDate?: string;
+  description?: string;
+  industryIdentifiers?: { type: string; identifier: string }[];
+  pageCount?: number;
+  categories?: string[];
+  imageLinks?: {
+    smallThumbnail?: string;
+    thumbnail?: string;
+  };
+  previewLink?: string;
+  infoLink?: string;
+  canonicalVolumeLink?: string;
+}
+
+export interface BookItem {
+  id: string;
+  volumeInfo: BookVolumeInfo;
+}
+
+// Genkit Flow Schemas for Book Search
+export const BookSearchInputSchema = z.object({
+  query: z.string().describe('The search query for books (e.g., title, author, keywords).'),
+  maxResults: z.number().optional().default(10).describe('Maximum number of results to return.'),
+});
+export type BookSearchInput = z.infer<typeof BookSearchInputSchema>;
+
+export const BookSearchOutputSchema = z.object({
+  items: z.array(z.object({
+    id: z.string(),
+    title: z.string(),
+    authors: z.array(z.string()).optional(),
+    description: z.string().optional(),
+    thumbnail: z.string().optional(),
+    previewLink: z.string().optional(),
+    publishedDate: z.string().optional(),
+  })).optional(),
+  totalItems: z.number().optional(),
+  error: z.string().optional(),
+});
+export type BookSearchOutput = z.infer<typeof BookSearchOutputSchema>;
