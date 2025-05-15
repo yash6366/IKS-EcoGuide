@@ -5,7 +5,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { SarpRajjuSquare, SarpRajjuPlayer, SarpRajjuSquareData } from '@/types/iks';
-import { Dices, RotateCcw, ArrowDownCircle, Ladder } from 'lucide-react';
+import { Dices, RotateCcw, ArrowDownCircle, ArrowUpCircle } from 'lucide-react'; // Reverted Ladder to ArrowUpCircle
 
 const BOARD_SIZE = 72;
 const NUM_ROWS = 9;
@@ -14,7 +14,7 @@ const NUM_COLS = 8;
 // Data based on the provided image and OCR
 const FINAL_SQUARE_DETAILS: Record<number, SarpRajjuSquareData> = {
   1: { devanagari: 'जन्म', transliteration: 'janma', category: 'neutral' },
-  2: { devanagari: 'माया', transliteration: 'māyā', category: 'special-loka' }, // Purple-ish base
+  2: { devanagari: 'माया', transliteration: 'māyā', category: 'special-loka' }, 
   3: { devanagari: 'क्रोध', transliteration: 'krodha', category: 'vice' },
   4: { devanagari: 'लोभ', transliteration: 'lobha', category: 'vice' },
   5: { devanagari: 'काम', transliteration: 'kāma', category: 'vice' },
@@ -52,7 +52,7 @@ const FINAL_SQUARE_DETAILS: Record<number, SarpRajjuSquareData> = {
   37: { devanagari: 'ज्ञान', transliteration: 'jñāna', category: 'virtue' }, // Rope
   38: { devanagari: 'प्राण', transliteration: 'prāṇa', category: 'neutral' },
   39: { devanagari: 'अपान', transliteration: 'apāna', category: 'neutral' },
-  40: { devanagari: 'व्यान', transliteration: 'vyāna', category: 'neutral' }, // Rope
+  40: { devanagari: 'व्यान', transliteration: 'vyāna', category: 'virtue' }, // Rope
   41: { devanagari: 'जनलोक', transliteration: 'janaloka', category: 'special-loka' }, // Janaloka
   42: { devanagari: 'पृथ्वी', transliteration: 'pṛthvī', category: 'neutral' },
   43: { devanagari: 'हिंसा', transliteration: 'hiṃsā', category: 'vice' }, // Snake
@@ -74,7 +74,7 @@ const FINAL_SQUARE_DETAILS: Record<number, SarpRajjuSquareData> = {
   59: { devanagari: 'सुखलोक', transliteration: 'sukhaloka', category: 'neutral' },
   60: { devanagari: 'तामसलोक', transliteration: 'tāmasaloka', category: 'neutral' }, // Snake
   61: { devanagari: 'प्रकृतिलोक', transliteration: 'prakṛtiloka', category: 'neutral' },
-  62: { devanagari: 'दुष्कृतलोक', transliteration: 'duṣkṛtaloka', category: 'neutral' }, // Rope
+  62: { devanagari: 'दुष्कृतलोक', transliteration: 'duṣkṛtaloka', category: 'virtue' }, // Rope
   63: { devanagari: 'आनन्दलोक', transliteration: 'ānandaloka', category: 'neutral' }, // Snake
   64: { devanagari: 'रुद्रलोक', transliteration: 'rudraloka', category: 'neutral' },
   65: { devanagari: 'ब्रह्मलोक', transliteration: 'brahmaloka', category: 'goal' },
@@ -82,28 +82,26 @@ const FINAL_SQUARE_DETAILS: Record<number, SarpRajjuSquareData> = {
   67: { devanagari: 'रजोगुण', transliteration: 'rajoguṇa', category: 'neutral' },
   68: { devanagari: 'वैकुण्ठ', transliteration: 'vaikuṇṭha', category: 'goal' },
   69: { devanagari: 'सत्त्वगुण', transliteration: 'sattvaguṇa', category: 'virtue'}, // Image re-uses sattvaguna, rajoguna, tamoguna as names for 70, 71, 72
-  70: { devanagari: 'रजोगुण', transliteration: 'rajoguṇa', category: 'neutral'}, // Placeholder for image if different from 67
-  71: { devanagari: 'तमोगुण', transliteration: 'tamoguṇa', category: 'goal'}, // Placeholder for image if different from 72
+  70: { devanagari: 'रजोगुण', transliteration: 'rajoguṇa', category: 'neutral'},
+  71: { devanagari: 'तमोगुण', transliteration: 'tamoguṇa', category: 'goal'}, 
   72: { devanagari: 'तमोगुण', transliteration: 'tamoguṇa', category: 'goal' } // Final square
 };
 
 const FINAL_ROPES: Record<number, number> = {
-    14: 31, // Susangati (14) to Manusyajanma (31)
-    17: 37, // Daya (17) to Jnana (37)
-    20: 38, // Dana (20) to Prana (38)
-    22: 40, // Dharma (22) to Vyana (40)
-    27: 46, // Uttamgati (27) to Viveka (46)
-    30: 51, // Suvidya (30) to Tejoloka (51)
-    45: 55, // Bhakti (45) to (higher) Bhakti (55) (original had 55 here from OCR, image shows Bhakti at 45 and 55, maybe a short rope)
-    53: 68, // Omkara (53) to Vaikuntha (68)
-    57: 66, // Subuddhi (57) to Sattvaguna (66)
-    62: 70,
+    14: 31, 17: 37, 20: 38, 22: 40, 27: 46, 30: 51, 45: 55, 53: 68, 57: 66, 62: 70,
+    // Adding more based on common patterns if details are missing for some virtues in image
+    9: 26, // Tap (9) to Sudharma (26) - hypothetical if needed
+    37: 49, // Jnana (37) to Ganga (49) - hypothetical
+    40: 59, // Vyana (40) to Sukhaloka (59) - hypothetical
 };
 
 const CURRENT_SNAKES: Record<number, number> = {
-    13: 3, 23: 6, 24: 7, 29: 8, 32: 11, 43: 2, 48: 15, 54: 35, 58: 5, 60: 21, 63: 26
+    13: 3, 23: 6, 24: 7, 29: 8, 32: 11, 43: 2, 48: 15, 54: 35, 58: 5, 60: 21, 63: 26,
+    // Adding more based on common patterns if details are missing for some vices in image
+    3: 1, // Krodha (3) to Janma (1) - hypothetical
+    4: 1, // Lobha (4) to Janma (1) - hypothetical
+    7: 1, // Abhimana (7) to Janma (1) - hypothetical
 };
-
 
 const initialPlayers: SarpRajjuPlayer[] = [
   { id: 0, position: 0, color: 'bg-rose-600', textColor: 'text-white' },
@@ -239,7 +237,7 @@ export function SarpRajjuBoard() {
     } else if (category === 'special-loka') {
         if (square.id === 6) classes += "bg-yellow-300 dark:bg-yellow-500"; 
         else if (square.id === 12) classes += "bg-orange-300 dark:bg-orange-500"; 
-        else if (square.id === 14) classes += "bg-pink-300 dark:bg-pink-500"; 
+        else if (square.id === 14) classes += "bg-pink-300 dark:bg-pink-500"; // Note: 14 is also a rope start
         else if (square.id === 28) classes += "bg-green-400 dark:bg-green-600"; 
         else if (square.id === 41) classes += "bg-blue-400 dark:bg-blue-600";   
         else if (square.id === 50) classes += "bg-indigo-400 dark:bg-indigo-600"; 
@@ -291,7 +289,7 @@ export function SarpRajjuBoard() {
                   </div>
 
                   <div className="absolute bottom-0.5 right-0.5 flex">
-                    {square.isRopeStart && <Ladder className="h-3 w-3 text-emerald-700 dark:text-emerald-300" title={`Rope to ${square.isRopeStart}`} />}
+                    {square.isRopeStart && <ArrowUpCircle className="h-3 w-3 text-emerald-700 dark:text-emerald-300" title={`Rope to ${square.isRopeStart}`} />}
                     {square.isSnakeHead && <ArrowDownCircle className="h-3 w-3 text-red-700 dark:text-red-300" title={`Snake to ${square.isSnakeHead}`} />}
                   </div>
                   
@@ -341,12 +339,12 @@ export function SarpRajjuBoard() {
         <div className="mt-6 p-3 border border-dashed border-amber-500/50 dark:border-stone-600/50 rounded-md bg-amber-50 dark:bg-stone-800 text-xs text-amber-700 dark:text-amber-300">
             <h4 className="font-semibold text-amber-800 dark:text-amber-200 mb-1">Legend:</h4>
             <div className="grid grid-cols-2 gap-x-2 gap-y-1">
-                <p><Ladder className="inline h-4 w-4 mr-1 text-emerald-600 dark:text-emerald-400" /> Rope (Virtue) - Ascend</p>
+                <p><ArrowUpCircle className="inline h-4 w-4 mr-1 text-emerald-600 dark:text-emerald-400" /> Rope (Virtue) - Ascend</p>
                 <p><ArrowDownCircle className="inline h-4 w-4 mr-1 text-red-600 dark:text-red-400" /> Snake (Vice) - Descend</p>
                 <p><span className="inline-block w-3 h-3 rounded-sm bg-yellow-400 align-middle mr-1 border border-amber-600"></span> Goal Squares</p>
                 <p><span className="inline-block w-3 h-3 rounded-sm bg-lime-200 align-middle mr-1 border border-amber-600"></span> Virtue Squares</p>
                 <p><span className="inline-block w-3 h-3 rounded-sm bg-rose-300 align-middle mr-1 border border-amber-600"></span> Vice Squares</p>
-                <p><span className="inline-block w-3 h-3 rounded-sm bg-sky-200 align-middle mr-1 border border-amber-600"></span> Loka Squares</p>
+                <p><span className="inline-block w-3 h-3 rounded-sm bg-sky-200 align-middle mr-1 border border-amber-600"></span> Loka Squares</p> {/* General Loka color */}
             </div>
             <p className="mt-2">Player 1: <span className={`inline-block w-3 h-3 rounded-full ${initialPlayers[0]?.color} align-middle mr-1 shadow`}></span> Player 2: <span className={`inline-block w-3 h-3 rounded-full ${initialPlayers[1]?.color} align-middle mr-1 shadow`}></span></p>
             <p className="mt-1">Goal: Be the first to reach square {BOARD_SIZE} ({FINAL_SQUARE_DETAILS[BOARD_SIZE]?.devanagari || 'the end'}).</p>
