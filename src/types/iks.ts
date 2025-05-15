@@ -71,3 +71,17 @@ export interface TraditionalGameInfo {
   iksConnection: string; // From user's table
   detailedContent?: string; // For the detail page - rules, history etc.
 }
+
+// Sarp Rajju Game Specific Types
+export interface SarpRajjuSquare {
+  id: number;
+  name?: string; // Philosophical concept
+  isRopeStart?: number; // End of rope
+  isSnakeHead?: number; // Tail of snake
+}
+
+export interface SarpRajjuPlayer {
+  id: number;
+  position: number;
+  color: string; // For UI representation
+}
