@@ -73,9 +73,15 @@ export interface TraditionalGameInfo {
 }
 
 // Sarp Rajju Game Specific Types
+export interface SarpRajjuSquareData {
+  devanagari: string;
+  transliteration: string;
+  category?: 'virtue' | 'vice' | 'loka' | 'goal' | 'neutral' | 'special-loka'; // For styling
+}
+
 export interface SarpRajjuSquare {
   id: number;
-  name?: string; // Philosophical concept
+  details?: SarpRajjuSquareData;
   isRopeStart?: number; // End of rope
   isSnakeHead?: number; // Tail of snake
 }
@@ -84,4 +90,6 @@ export interface SarpRajjuPlayer {
   id: number;
   position: number;
   color: string; // For UI representation
+  textColor?: string;
 }
+
