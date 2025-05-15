@@ -1,3 +1,4 @@
+
 import { useUserData } from '@/hooks/use-user-data';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Coins, Award, Zap } from 'lucide-react';
@@ -11,7 +12,7 @@ export function UserProgressSummary() {
     return (
       <Card className="shadow-lg">
         <CardHeader>
-          <CardTitle className="text-xl font-semibold">Your Eco Journey</CardTitle>
+          <CardTitle className="text-xl font-semibold text-primary">Your Eco Journey</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center space-x-3">
@@ -43,12 +44,12 @@ export function UserProgressSummary() {
         <p className="text-sm text-muted-foreground">Here's your eco progress:</p>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex items-center space-x-3">
-          <Coins className="h-6 w-6 text-yellow-500" />
+        <div className="flex items-center space-x-3 p-3 bg-secondary/30 rounded-md">
+          <Coins className="h-7 w-7 text-yellow-500" />
           <p className="text-lg"><span className="font-semibold">{userData.points}</span> EcoPoints</p>
         </div>
-        <div className="flex items-center space-x-3">
-          <Zap className="h-6 w-6 text-orange-500" />
+        <div className="flex items-center space-x-3 p-3 bg-secondary/30 rounded-md">
+          <Zap className="h-7 w-7 text-orange-500" />
           <p className="text-lg"><span className="font-semibold">{userData.dailyChallengeStreak}</span> Day Streak</p>
         </div>
         
@@ -62,17 +63,29 @@ export function UserProgressSummary() {
                   return (
                     <Tooltip key={badge.id}>
                       <TooltipTrigger asChild>
-                        <div className={`p-2 rounded-full bg-secondary ${badge.color}`}>
+                        <div className={`p-2 rounded-full bg-muted shadow ${badge.color}`}>
                           <BadgeIcon className="h-6 w-6" />
                         </div>
                       </TooltipTrigger>
-                      <TooltipContent className="bg-popover text-popover-foreground border-border">
+                      <TooltipContent className="bg-popover text-popover-foreground border-border shadow-lg">
                         <p className="font-semibold">{badge.name}</p>
                         <p className="text-xs">{badge.description}</p>
                       </TooltipContent>
                     </Tooltip>
                   );
                 })}
+                 {earnedBadges.length > 5 && (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Link href="/profile" className="p-2 rounded-full bg-muted shadow flex items-center justify-center h-10 w-10">
+                        <span className="text-xs font-semibold text-foreground">+{earnedBadges.length - 5}</span>
+                      </Link>
+                    </TooltipTrigger>
+                    <TooltipContent className="bg-popover text-popover-foreground border-border shadow-lg">
+                      <p>View all {earnedBadges.length} badges on your profile!</p>
+                    </TooltipContent>
+                  </Tooltip>
+                )}
               </div>
             </TooltipProvider>
           </div>

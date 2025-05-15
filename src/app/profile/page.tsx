@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useUserData } from '@/hooks/use-user-data';
@@ -25,13 +26,14 @@ export default function ProfilePage() {
       setDisplayName(userData.name);
     }
     // Check for saved dark mode preference or system preference
-    const isDarkModePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const savedTheme = localStorage.getItem('theme');
+    const isDarkModePreferred = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const savedTheme = typeof window !== 'undefined' ? localStorage.getItem('theme') : null;
+    
     if (savedTheme === 'dark' || (!savedTheme && isDarkModePreferred)) {
       setDarkMode(true);
-      document.documentElement.classList.add('dark');
+      if (typeof document !== 'undefined') document.documentElement.classList.add('dark');
     } else {
-      document.documentElement.classList.remove('dark');
+      if (typeof document !== 'undefined') document.documentElement.classList.remove('dark');
     }
 
   }, [userData]);
@@ -45,12 +47,14 @@ export default function ProfilePage() {
 
   const toggleDarkMode = (checked: boolean) => {
     setDarkMode(checked);
-    if (checked) {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
+    if (typeof window !== 'undefined') {
+      if (checked) {
+        document.documentElement.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+      }
     }
   };
 
@@ -90,7 +94,7 @@ export default function ProfilePage() {
           <div className="flex flex-col sm:flex-row items-center space-x-0 sm:space-x-6 space-y-4 sm:space-y-0">
             <Avatar className="h-24 w-24 border-4 border-background shadow-md">
               <AvatarImage src="https://placehold.co/100x100.png" alt={userData.name} data-ai-hint="profile avatar" />
-              <AvatarFallback className="text-3xl">{displayName.charAt(0)}</AvatarFallback>
+              <AvatarFallback className="text-3xl">{displayName.charAt(0).toUpperCase()}</AvatarFallback>
             </Avatar>
             <div className="text-center sm:text-left">
               {editingName ? (
@@ -120,21 +124,21 @@ export default function ProfilePage() {
           <div>
             <h3 className="text-xl font-semibold text-foreground mb-3">Eco Stats</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="flex items-center space-x-3 p-4 bg-secondary/50 rounded-lg">
+              <div className="flex items-center space-x-3 p-4 bg-secondary/50 rounded-lg shadow">
                 <Coins className="h-8 w-8 text-yellow-500" />
                 <div>
                   <p className="text-2xl font-bold text-secondary-foreground">{userData.points}</p>
                   <p className="text-sm text-muted-foreground">EcoPoints Earned</p>
                 </div>
               </div>
-              <div className="flex items-center space-x-3 p-4 bg-secondary/50 rounded-lg">
+              <div className="flex items-center space-x-3 p-4 bg-secondary/50 rounded-lg shadow">
                 <Award className="h-8 w-8 text-sky-500" />
                 <div>
                   <p className="text-2xl font-bold text-secondary-foreground">{earnedBadges.length}</p>
                   <p className="text-sm text-muted-foreground">Badges Collected</p>
                 </div>
               </div>
-              <div className="flex items-center space-x-3 p-4 bg-secondary/50 rounded-lg">
+              <div className="flex items-center space-x-3 p-4 bg-secondary/50 rounded-lg shadow">
                 <Zap className="h-8 w-8 text-orange-500" />
                 <div>
                   <p className="text-2xl font-bold text-secondary-foreground">{userData.dailyChallengeStreak}</p>
@@ -172,7 +176,7 @@ export default function ProfilePage() {
 
           <div>
             <h3 className="text-xl font-semibold text-foreground mb-3">Settings</h3>
-            <div className="flex items-center justify-between p-4 bg-secondary/50 rounded-lg">
+            <div className="flex items-center justify-between p-4 bg-secondary/50 rounded-lg shadow">
               <Label htmlFor="dark-mode-switch" className="text-md text-secondary-foreground">
                 Dark Mode
               </Label>
