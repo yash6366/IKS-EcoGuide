@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { GoogleMap, LoadScript, Marker, InfoWindow } from '@react-google-maps/api';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { MapPin } from 'lucide-react';
@@ -91,7 +91,7 @@ export default function LocationsPage() {
 
   // Check if window is defined to prevent SSR issues with LoadScript
   const [isClient, setIsClient] = useState(false);
-  React.useEffect(() => {
+  useEffect(() => {
     setIsClient(true);
   }, []);
 
