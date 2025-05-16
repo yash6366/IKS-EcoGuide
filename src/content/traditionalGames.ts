@@ -1,6 +1,6 @@
 
 import type { TraditionalGameInfo } from '@/types/iks';
-import { Puzzle, Brain, Swords, Calculator } from 'lucide-react'; // Added Swords and Calculator
+import { Puzzle, Brain, Swords, Calculator, Dice5 } from 'lucide-react'; 
 
 export const traditionalGames: TraditionalGameInfo[] = [
   {
@@ -145,4 +145,42 @@ Dash Guti is an engaging game that helps develop:
 -   **Resource Management:** Efficiently using one's pieces.
     `,
   },
+  {
+    id: 'chaupar',
+    name: 'Chaupar (Pachisi)',
+    description: 'A classic dice-based board game, precursor to Ludo, popular in Indian royalty.',
+    icon: Dice5, // Using Dice5 icon
+    imagePath: 'https://placehold.co/600x400.png',
+    imageHint: 'ancient dice game',
+    purposeLearningOutcome: 'Strategy, probability, patience, social interaction',
+    iksConnection: 'Ancient Indian board games, royal pastime, Ludo origins',
+    detailedContent: `
+## Chaupar (Pachisi): The Royal Game of India
+
+### Historical Context & Significance
+Chaupar, also widely known as Pachisi, is an ancient cross and circle board game that originated in India. It's often referred to as the "national game of India" and was a favorite pastime among royalty and commoners alike for centuries. Many believe Chaupar to be the direct ancestor of the modern Western game Ludo (Parchisi). The game is traditionally played on a cloth board in the shape of a symmetrical cross.
+
+### Key Components
+-   **Players:** Typically 2 to 4 players, often playing in partnerships if four are playing.
+-   **Pawns (Gotis):** Each player usually has 4 distinctively colored pawns.
+-   **Dice:** Traditionally, six cowrie shells were used to determine moves. The number of shells landing with their openings upwards indicated the value of the throw (e.g., 1 shell up = 10 points + another throw, 6 shells up = 6 points, etc., with specific values for different combinations). Modern versions often use one or two standard six-sided dice.
+-   **Board:** The board is cruciform (cross-shaped). Each arm of the cross has three rows of squares, typically eight squares per row. The pawns move along the outer rows of their arm and then up the middle row to reach the "home" space in the center of the cross.
+-   **Safe Squares (Castles):** Certain squares on the board are marked as "safe" (castles), where a pawn cannot be captured by an opponent.
+
+### Objective
+The objective of Chaupar is to be the first player (or team) to move all of their pawns from their starting area, around the entire board along a specific path, and into the central home square.
+
+### Gameplay & Strategy
+-   **Entering Pawns:** Pawns start in a home area (charkoni) and typically require a specific roll (often a grace throw like 10 or 25 with cowries, or a 1 or 6 with dice) to enter the main path.
+-   **Movement:** Players roll the dice (or throw cowries) and move their pawns according to the value rolled. The path is usually counter-clockwise.
+-   **Capturing:** If a player's pawn lands on a square occupied by a single opponent's pawn (and it's not a safe square), the opponent's pawn is "captured" and sent back to its starting home area.
+-   **Forming Blocks:** Two or more of a player's own pawns on the same square can form a block, which cannot be passed or captured by an opponent's single pawn.
+-   **Reaching Home:** Pawns must reach the central square by an exact roll.
+-   **Strategy:** Chaupar involves a significant amount of strategy in deciding which pawn to move, when to play aggressively to capture opponents, when to form blocks for defense, and how to manage the risk versus reward of moving pawns. The element of chance from dice rolls adds unpredictability.
+
+Chaupar is more than just a race; it's a game of strategy, probability, patience, and social interaction, reflecting complex decision-making and long-term planning.
+    `,
+  },
 ];
+
+    

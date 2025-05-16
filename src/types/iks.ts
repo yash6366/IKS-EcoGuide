@@ -162,11 +162,31 @@ export type ChaturangaPosition = { r: number; c: number };
 // Dash Guti Game Specific Types
 export type DashGutiPlayer = 'X' | 'O'; // Player X (human), Player O (AI or second player)
 export type DashGutiCell = DashGutiPlayer | null;
-export type DashGutiBoard = DashGutiCell[]; // Array of 21 cells
+// export type DashGutiBoard = DashGutiCell[]; // Array of 21 cells - No longer a simple array
 
 export interface DashGutiMove {
-  from: number;
-  to: number;
+  from: number; // point index
+  to: number; // point index
   isCapture: boolean;
-  capturedPieceIndex?: number;
+  capturedPieceIndex?: number; // point index of the piece being captured
 }
+
+// Chaupar (Pachisi) Game Specific Types
+export interface ChauparPawn {
+  id: number; // 0-3
+  position: number; // -1 for home, -2 for completed, 0 to PATH_LENGTH-1 for on board track
+  color: string; // e.g., 'bg-red-500'
+}
+
+export interface ChauparPlayer {
+  id: number; // 0 for Player 1, 1 for Player 2
+  name: string;
+  pawns: ChauparPawn[];
+  completedPawns: number;
+  startSquareOnTrack: number; // The square index on the common track where this player's specific path begins
+  homeExitSquare: number; // The square on their path that represents exiting home and starting the main journey
+  color: string; // e.g., 'bg-red-500'
+  textColor: string; // e.g., 'text-white'
+}
+
+    
