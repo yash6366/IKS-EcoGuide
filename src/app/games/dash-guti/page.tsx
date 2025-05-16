@@ -11,6 +11,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Separator } from '@/components/ui/separator';
 import { MarkdownRenderer } from '@/components/shared/MarkdownRenderer';
+import { DashGutiBoard } from '@/components/iks/games/DashGutiBoard'; // Import the new board
 
 export default function TraditionalGameDetailPage() {
   const [game, setGame] = useState<TraditionalGameInfo | null>(null);
@@ -76,20 +77,8 @@ export default function TraditionalGameDetailPage() {
 
       <Separator />
 
-        <Card className="mt-8 shadow-lg">
-            <CardHeader>
-                <CardTitle className="text-2xl font-semibold text-primary">Interactive Dash Guti Game</CardTitle>
-                <CardDescription>Gameplay for Dash Guti is coming soon!</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <div className="text-center p-8 bg-muted/30 rounded-md">
-                    <p className="text-lg text-muted-foreground">
-                        The interactive game board for Dash Guti is under development.
-                        Please check back later!
-                    </p>
-                </div>
-            </CardContent>
-        </Card>
+      {/* Replace the placeholder Card with the interactive DashGutiBoard */}
+      <DashGutiBoard />
 
     </div>
   );
