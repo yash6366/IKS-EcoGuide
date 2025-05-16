@@ -89,9 +89,9 @@ const iksLocations: IKSLocation[] = [
 
 export default function LocationsPage() {
   const [selectedLocation, setSelectedLocation] = useState<IKSLocation | null>(null);
-
-  // Check if window is defined to prevent SSR issues with LoadScript
   const [isClient, setIsClient] = useState(false);
+  const [mapLoadErrorMessage, setMapLoadErrorMessage] = useState<string | null>(null);
+
   useEffect(() => {
     setIsClient(true);
   }, []);
@@ -132,11 +132,11 @@ export default function LocationsPage() {
           {isClient ? (
             <LoadScript
               googleMapsApiKey={GOOGLE_MAPS_API_KEY}
-              libraries={['places']} // Include 'places' if planning to use Places API later
+              libraries={['places']}
               loadingElement={<div className="text-center p-4">Loading Map... (Ensure API key is valid and billing is enabled in Google Cloud)</div>}
               onError={(error) => {
                 console.error("Google Maps LoadScript Error:", error);
-                // Potentially set a state here to show a more user-friendly error message in the UI
+                setMapLoadErrorMessage(`Failed to load map. Error: ${error.message}. Please ensure billing is enabled for your Google Cloud project and the API key is valid.`);
               }}
             >
               <GoogleMap
@@ -194,6 +194,19 @@ export default function LocationsPage() {
           )}
         </CardContent>
       </Card>
+
+      {isClient && mapLoadErrorMessage && (
+        <Card className="mt-4 bg-destructive/20 border-destructive text-destructive-foreground">
+          <CardHeader>
+            <CardTitle>Map Loading Issue</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p>{mapLoadErrorMessage}</p>
+            <p className="mt-2">Please check your browser's console for more details and verify your Google Maps API key setup and project billing status in the Google Cloud Console.</p>
+          </CardContent>
+        </Card>
+      )}
+
        <Card className="mt-8 shadow-lg">
         <CardHeader>
           <CardTitle className="text-2xl font-semibold text-primary">Nearby Place Search (Future Feature)</CardTitle>
