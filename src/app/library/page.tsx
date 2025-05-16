@@ -21,7 +21,14 @@ const BookResultCard: React.FC<BookResultCardProps> = ({ book }) => (
     <CardHeader className="p-4">
       {book.thumbnail ? (
         <div className="relative aspect-[2/3] w-full mb-3 rounded overflow-hidden">
-          <Image src={book.thumbnail} alt={book.title} fill style={{ objectFit: 'contain' }} sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" data-ai-hint="book cover" />
+          <Image 
+            src={book.thumbnail} 
+            alt={book.title} 
+            fill 
+            style={{ objectFit: 'contain' }} 
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" 
+            data-ai-hint="book cover" 
+          />
         </div>
       ) : (
         <div className="aspect-[2/3] w-full mb-3 rounded bg-muted flex items-center justify-center">
@@ -47,13 +54,13 @@ const BookResultCard: React.FC<BookResultCardProps> = ({ book }) => (
     </CardContent>
     <CardFooter className="p-4 border-t">
       {book.previewLink ? (
-        <Button asChild variant="outline" size="sm" className="w-full">
+        <Button asChild variant="outline" className="w-full">
           <Link href={book.previewLink} target="_blank" rel="noopener noreferrer">
             View Preview <ExternalLink className="ml-2 h-4 w-4" />
           </Link>
         </Button>
       ) : (
-        <Button variant="outline" size="sm" disabled className="w-full">No Preview Available</Button>
+        <Button variant="outline" disabled className="w-full">No Preview Available</Button>
       )}
     </CardFooter>
   </Card>
