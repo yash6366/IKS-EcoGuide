@@ -1,13 +1,13 @@
 
 import type { LucideIcon } from 'lucide-react';
-import type { z } from 'genkit';
+import { z } from 'zod'; // Changed from 'genkit' or added if missing
 
 export interface Tip {
   id: string;
   title: string;
   content: string;
   iksPrinciple: string;
-  date: string; 
+  date: string;
   icon: LucideIcon;
 }
 
@@ -50,7 +50,7 @@ export interface Badge {
   name: string;
   description: string;
   icon: LucideIcon;
-  color: string; 
+  color: string;
 }
 
 export interface UserProfile {
@@ -139,4 +139,3 @@ export const BookSearchOutputSchema = z.object({
   error: z.string().optional(),
 });
 export type BookSearchOutput = z.infer<typeof BookSearchOutputSchema>;
-
