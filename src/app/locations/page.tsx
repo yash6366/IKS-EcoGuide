@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { GoogleMap, LoadScript, Marker, InfoWindow } from '@react-google-maps/api';
-import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
 import { MapPin, Search, Building, Gamepad2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -98,21 +98,21 @@ export default function LocationsPage() {
           url: `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%238B4513" width="32" height="32"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>' // Brown temple-like icon
           )}`,
-          scaledSize: new google.maps.Size(32, 32),
+          scaledSize: typeof window !== 'undefined' && window.google ? new google.maps.Size(32, 32) : undefined,
         };
       case 'game-origin':
         return {
           url: `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%234CAF50" width="32" height="32"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9v-2h2v2zm0-4H9V7h2v5zm4 4h-2v-2h2v2zm0-4h-2V7h2v5z"/></svg>' // Green game-like icon
           )}`,
-          scaledSize: new google.maps.Size(32, 32),
+          scaledSize: typeof window !== 'undefined' && window.google ? new google.maps.Size(32, 32) : undefined,
         };
       case 'ecological':
          return {
           url: `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23228B22" width="32" height="32"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.17 13.83L15 15.66l-3-3-1.17 1.17-1.41-1.41L12 10.83l3.83-3.83 1.41 1.41L14.66 11l3 3 1.17-1.17 1.41 1.41L16.17 15.83zM7.83 8.17L9 6.34l3 3 1.17-1.17 1.41 1.41L12 11.17l-3.83 3.83-1.41-1.41L9.34 11l-3-3-1.17 1.17-1.41-1.41L7.83 8.17z"/></svg>' // ForestGreen leaf-like icon
           )}`,
-          scaledSize: new google.maps.Size(32, 32),
+          scaledSize: typeof window !== 'undefined' && window.google ? new google.maps.Size(32, 32) : undefined,
         };
       default:
         return undefined; // Default Google Maps marker
