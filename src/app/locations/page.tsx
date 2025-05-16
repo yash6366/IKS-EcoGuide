@@ -8,7 +8,7 @@ import { MapPin, Building, Gamepad2, Filter, AlertTriangle } from 'lucide-react'
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import Image from 'next/image';
-import { Button } from '@/components/ui/button'; // Keep for potential future use or other actions
+import { Button } from '@/components/ui/button';
 
 const MAP_API_KEY = "AIzaSyDh7EA2vee9rUHoDnI5WCZ1mBknpOpoBa0"; 
 
@@ -151,7 +151,6 @@ export default function LocationsPage() {
         </div>
         <p className="text-lg text-muted-foreground">
           Discover historical sites, traditional game origins, and IKS-rich regions.
-          (Map feature requires Google Cloud Project setup with Maps API & Billing enabled)
         </p>
       </header>
 
