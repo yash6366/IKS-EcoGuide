@@ -27,17 +27,40 @@ const bookSearchFlow = ai.defineFlow(
   },
   async (input) => {
     const { query, maxResults = 10 } = input;
-    // Added &country=IN to specify India as the target region for the book search
     const searchUrl = `${GOOGLE_BOOKS_API_URL}?q=${encodeURIComponent(query)}&maxResults=${maxResults}&country=IN&key=${GOOGLE_BOOKS_API_KEY}`;
 
     try {
       const response = await fetch(searchUrl);
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ message: 'Unknown error fetching books' }));
-        console.error('Google Books API Error:', response.status, errorData);
-        // Ensure we are accessing nested error message correctly if available
-        const message = errorData.error?.message || errorData.message || response.statusText || 'Failed to fetch books';
-        return { error: `API Error: ${message}` };
+        let apiErrorMessage = response.statusText || 'Failed to fetch books'; // Default message
+        let detailedLogMessage = `Google Books API request failed with status ${response.status}`;
+
+        try {
+          const errorData = await response.json();
+          console.error('Full Google Books API Error Response:', errorData); // Log the full error data
+
+          if (errorData.error && errorData.error.message) {
+            apiErrorMessage = errorData.error.message;
+          } else if (errorData.message) {
+            apiErrorMessage = errorData.message;
+          }
+          
+          if (errorData.error && errorData.error.errors && Array.isArray(errorData.error.errors)) {
+            const specificErrors = errorData.error.errors.map((err: any) => 
+              `${err.domain} - ${err.reason}: ${err.message}`
+            ).join('; ');
+            if (specificErrors) {
+              apiErrorMessage += ` (Details: ${specificErrors})`;
+            }
+          }
+        } catch (e) {
+          console.error('Failed to parse Google Books API error response as JSON:', e);
+          // apiErrorMessage remains response.statusText or a generic message
+        }
+        
+        detailedLogMessage += ` - Message: ${apiErrorMessage}`;
+        console.error(detailedLogMessage); // Log detailed message to server console
+        return { error: `API Error: ${apiErrorMessage}` }; // Return a potentially more user-friendly part
       }
 
       const data = await response.json();
@@ -55,9 +78,8 @@ const bookSearchFlow = ai.defineFlow(
       return { items, totalItems: data.totalItems || 0 };
 
     } catch (error: any) {
-      console.error('Error in bookSearchFlow:', error);
-      return { error: error.message || 'An unexpected error occurred.' };
+      console.error('Error in bookSearchFlow (outside of fetch):', error);
+      return { error: error.message || 'An unexpected error occurred during the search process.' };
     }
   }
 );
-
