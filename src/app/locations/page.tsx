@@ -3,13 +3,12 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { GoogleMap, LoadScript, Marker, InfoWindow } from '@react-google-maps/api';
-import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
-import { MapPin, Search, Building, Gamepad2, Filter, AlertTriangle } from 'lucide-react';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
+import { MapPin, Building, Gamepad2, Filter, AlertTriangle } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import Image from 'next/image';
+import { Button } from '@/components/ui/button'; // Keep for potential future use or other actions
 
 const MAP_API_KEY = "AIzaSyDh7EA2vee9rUHoDnI5WCZ1mBknpOpoBa0"; 
 
@@ -32,7 +31,7 @@ interface Location {
   type: 'historical' | 'game-origin' | 'ecological-landmark' | 'festival-site';
   description: string;
   image?: string;
-  dataAiHint?: string; // Added for consistency with other image uses
+  dataAiHint?: string;
   link?: string;
   icon?: string; // URL to a custom marker icon
 }
@@ -88,7 +87,6 @@ const sampleLocations: Location[] = [
 ];
 
 const getMarkerIconUrl = (type: Location['type']) => {
-  // Using different colored default Google Maps markers for distinction
   switch (type) {
     case 'historical': return 'https://maps.google.com/mapfiles/ms/icons/blue-dot.png';
     case 'game-origin': return 'https://maps.google.com/mapfiles/ms/icons/green-dot.png';
@@ -101,7 +99,6 @@ const getMarkerIconUrl = (type: Location['type']) => {
 
 export default function LocationsPage() {
   const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
-  const [searchTerm, setSearchTerm] = useState('');
   const [mapLoadErrorMessage, setMapLoadErrorMessage] = useState<string | null>(null);
 
   const [filterState, setFilterState] = useState({
@@ -111,7 +108,6 @@ export default function LocationsPage() {
     festivalSites: true,
   });
 
-  // Check if window is defined to prevent SSR issues with LoadScript
   const [isClient, setIsClient] = useState(false);
   useEffect(() => {
     setIsClient(true);
@@ -123,11 +119,12 @@ export default function LocationsPage() {
 
   const handleFilterChange = (filterName: keyof typeof filterState) => {
     setFilterState(prev => ({ ...prev, [filterName]: !prev[filterName] }));
+    // When filters change, deselect any currently selected location to avoid confusion
+    setSelectedLocation(null); 
   };
 
   const handleMapLoadError = useCallback((error: Error) => {
     console.error("Map loading error:", error);
-    // Set a user-friendly message. The actual error object might contain more details.
     setMapLoadErrorMessage(`Failed to load Google Maps. ${error.message}. Please ensure your API key is correct, billing is enabled for your Google Cloud Project, and the Maps JavaScript API is enabled.`);
   }, []);
 
@@ -136,8 +133,6 @@ export default function LocationsPage() {
     if (loc.type === 'game-origin' && !filterState.gameOrigins) return false;
     if (loc.type === 'ecological-landmark' && !filterState.ecologicalLandmarks) return false;
     if (loc.type === 'festival-site' && !filterState.festivalSites) return false;
-    // Basic search term matching (can be expanded)
-    if (searchTerm && !loc.name.toLowerCase().includes(searchTerm.toLowerCase()) && !loc.description.toLowerCase().includes(searchTerm.toLowerCase())) return false;
     return true;
   });
 
@@ -162,26 +157,10 @@ export default function LocationsPage() {
 
       <Card className="shadow-xl">
         <CardHeader>
-          <CardTitle className="text-xl font-semibold text-primary">Find IKS Locations</CardTitle>
+          <CardTitle className="text-xl font-semibold text-primary">Filter Map Layers</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex flex-col sm:flex-row gap-3">
-            <div className="relative flex-grow">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-              <Input
-                type="search"
-                placeholder="Search sites (e.g., Hampi, Sacred Grove)..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 w-full"
-              />
-            </div>
-            <Button onClick={() => {/* Implement search logic if needed, filtering is live */}} className="bg-accent hover:bg-accent/90 text-accent-foreground">
-              <Filter className="mr-2 h-4 w-4" /> Apply Filters
-            </Button>
-          </div>
           <div className="space-y-2">
-            <p className="font-medium text-foreground">Filter Layers:</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-2 items-center">
               {(Object.keys(filterState) as Array<keyof typeof filterState>).map((key) => (
                 <div key={key} className="flex items-center space-x-2">
@@ -230,15 +209,15 @@ export default function LocationsPage() {
             }}
           >
             {filteredLocations.map((location) => {
-              const iconUrl = getMarkerIconUrl(location.type);
               let markerIconConfig;
+              const iconUrl = getMarkerIconUrl(location.type);
               if (typeof window !== 'undefined' && window.google && window.google.maps && window.google.maps.Size) {
                 markerIconConfig = {
                   url: iconUrl,
                   scaledSize: new window.google.maps.Size(30, 30),
                 };
               } else {
-                markerIconConfig = iconUrl; // Fallback to URL string
+                markerIconConfig = iconUrl; 
               }
               return (
                 <Marker
