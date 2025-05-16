@@ -32,6 +32,7 @@ interface Location {
   type: 'historical' | 'game-origin' | 'ecological-landmark' | 'festival-site';
   description: string;
   image?: string;
+  dataAiHint?: string; // Added for consistency with other image uses
   link?: string;
   icon?: string; // URL to a custom marker icon
 }
@@ -46,7 +47,6 @@ const sampleLocations: Location[] = [
     image: 'https://placehold.co/150x100.png',
     dataAiHint: 'ancient ruins',
     link: 'https://en.wikipedia.org/wiki/Hampi',
-    icon: '/icons/historical-site.svg' // Example custom icon path
   },
   {
     id: 'chaturanga-origin',
@@ -56,7 +56,6 @@ const sampleLocations: Location[] = [
     description: 'Chaturanga, the precursor to chess, is believed to have originated in India around the 7th century.',
     image: 'https://placehold.co/150x100.png',
     dataAiHint: 'chess board',
-    icon: '/icons/game-origin.svg'
   },
   {
     id: 'sarp-rajju-region',
@@ -66,7 +65,6 @@ const sampleLocations: Location[] = [
     description: 'Sarp-Rajju (Snakes and Ropes/Ladders) is a game with deep philosophical roots found across India.',
     image: 'https://placehold.co/150x100.png',
     dataAiHint: 'board game',
-    icon: '/icons/game-origin.svg'
   },
   {
     id: 'western-ghats',
@@ -77,7 +75,6 @@ const sampleLocations: Location[] = [
     image: 'https://placehold.co/150x100.png',
     dataAiHint: 'mountain forest',
     link: 'https://en.wikipedia.org/wiki/Western_Ghats',
-    icon: '/icons/ecological-landmark.svg'
   },
    {
     id: 'kumbh-mela',
@@ -87,11 +84,11 @@ const sampleLocations: Location[] = [
     description: 'One of the largest peaceful gatherings in the world, where Hindus bathe in sacred rivers.',
     image: 'https://placehold.co/150x100.png',
     dataAiHint: 'festival crowd',
-    icon: '/icons/festival-site.svg'
   }
 ];
 
 const getMarkerIconUrl = (type: Location['type']) => {
+  // Using different colored default Google Maps markers for distinction
   switch (type) {
     case 'historical': return 'https://maps.google.com/mapfiles/ms/icons/blue-dot.png';
     case 'game-origin': return 'https://maps.google.com/mapfiles/ms/icons/green-dot.png';
@@ -114,6 +111,7 @@ export default function LocationsPage() {
     festivalSites: true,
   });
 
+  // Check if window is defined to prevent SSR issues with LoadScript
   const [isClient, setIsClient] = useState(false);
   useEffect(() => {
     setIsClient(true);
@@ -129,6 +127,7 @@ export default function LocationsPage() {
 
   const handleMapLoadError = useCallback((error: Error) => {
     console.error("Map loading error:", error);
+    // Set a user-friendly message. The actual error object might contain more details.
     setMapLoadErrorMessage(`Failed to load Google Maps. ${error.message}. Please ensure your API key is correct, billing is enabled for your Google Cloud Project, and the Maps JavaScript API is enabled.`);
   }, []);
 
@@ -142,6 +141,12 @@ export default function LocationsPage() {
     return true;
   });
 
+  let infoWindowPixelOffset;
+  if (typeof window !== 'undefined' && window.google && window.google.maps && window.google.maps.Size) {
+    infoWindowPixelOffset = new window.google.maps.Size(0, -30);
+  }
+
+
   return (
     <div className="container mx-auto p-4 md:p-6 lg:p-8 space-y-8">
       <header className="space-y-2">
@@ -151,6 +156,7 @@ export default function LocationsPage() {
         </div>
         <p className="text-lg text-muted-foreground">
           Discover historical sites, traditional game origins, and IKS-rich regions.
+          (Map feature requires Google Cloud Project setup with Maps API & Billing enabled)
         </p>
       </header>
 
@@ -223,23 +229,32 @@ export default function LocationsPage() {
               fullscreenControl: true,
             }}
           >
-            {filteredLocations.map((location) => (
-              <Marker
-                key={location.id}
-                position={location.position}
-                onClick={() => handleMarkerClick(location)}
-                icon={{
-                  url: getMarkerIconUrl(location.type),
+            {filteredLocations.map((location) => {
+              const iconUrl = getMarkerIconUrl(location.type);
+              let markerIconConfig;
+              if (typeof window !== 'undefined' && window.google && window.google.maps && window.google.maps.Size) {
+                markerIconConfig = {
+                  url: iconUrl,
                   scaledSize: new window.google.maps.Size(30, 30),
-                }}
-              />
-            ))}
+                };
+              } else {
+                markerIconConfig = iconUrl; // Fallback to URL string
+              }
+              return (
+                <Marker
+                  key={location.id}
+                  position={location.position}
+                  onClick={() => handleMarkerClick(location)}
+                  icon={markerIconConfig}
+                />
+              );
+            })}
             {selectedLocation && (
               <InfoWindow
                 position={selectedLocation.position}
                 onCloseClick={() => setSelectedLocation(null)}
                 options={{
-                    pixelOffset: new window.google.maps.Size(0, -30) // Adjust to position above marker
+                    pixelOffset: infoWindowPixelOffset
                 }}
               >
                 <div className="p-1 max-w-xs text-sm">
@@ -270,7 +285,6 @@ export default function LocationsPage() {
         </LoadScript>
       )}
       {!isClient && <div className="text-center p-4">Initializing map components...</div>}
-
     </div>
   );
 }
