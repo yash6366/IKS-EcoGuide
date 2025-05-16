@@ -54,13 +54,13 @@ const BookResultCard: React.FC<BookResultCardProps> = ({ book }) => (
     </CardContent>
     <CardFooter className="p-4 border-t">
       {book.previewLink ? (
-        <Button asChild variant="outline" className="w-full">
+        <Button asChild variant="outline" className="w-full text-xs">
           <Link href={book.previewLink} target="_blank" rel="noopener noreferrer">
-            View Preview <ExternalLink className="ml-2 h-4 w-4" />
+            Preview <ExternalLink className="ml-1 h-3 w-3" />
           </Link>
         </Button>
       ) : (
-        <Button variant="outline" disabled className="w-full">No Preview Available</Button>
+        <Button variant="outline" disabled className="w-full text-xs">No Preview</Button>
       )}
     </CardFooter>
   </Card>
@@ -206,3 +206,4 @@ export default function LibraryPage() {
     </div>
   );
 }
+
