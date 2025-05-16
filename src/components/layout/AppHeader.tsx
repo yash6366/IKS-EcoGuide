@@ -42,6 +42,15 @@ export function AppHeader() {
             <DropdownMenuItem onClick={() => setLanguage('hi')} disabled={language === 'hi'}>
               {t('hindi')}
             </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setLanguage('bn')} disabled={language === 'bn'}>
+              {t('bengali')}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setLanguage('ta')} disabled={language === 'ta'}>
+              {t('tamil')}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setLanguage('te')} disabled={language === 'te'}>
+              {t('telugu')}
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
 
