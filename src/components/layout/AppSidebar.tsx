@@ -12,33 +12,32 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
-  SidebarMenuSub,
-  SidebarMenuSubItem,
-  SidebarMenuSubButton,
 } from '@/components/ui/sidebar';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
-
-const navItems = [
-  { href: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/learn', label: 'Learn IKS', icon: GraduationCap },
-  { href: '/quizzes', label: 'Quizzes', icon: Puzzle },
-  { href: '/tips', label: 'Daily Tips', icon: Lightbulb },
-  { href: '/games', label: 'Traditional Games', icon: Gamepad2 },
-  { href: '/locations', label: 'Explore IKS Locations', icon: MapPin },
-  { href: '/library', label: 'IKS Library', icon: Library },
-  { href: '/profile', label: 'My Profile', icon: User },
-];
+import { useLanguage } from '@/contexts/LanguageContext'; // Import useLanguage
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const { t } = useLanguage(); // Use the language context
+
+  const navItems = [
+    { href: '/', labelKey: 'dashboardTitle', icon: LayoutDashboard },
+    { href: '/learn', labelKey: 'learnIKSTitle', icon: GraduationCap },
+    { href: '/quizzes', labelKey: 'quizzesTitle', icon: Puzzle },
+    { href: '/tips', labelKey: 'dailyTipsTitle', icon: Lightbulb },
+    { href: '/games', labelKey: 'traditionalGamesTitle', icon: Gamepad2 },
+    { href: '/locations', labelKey: 'iksLocationsTitle', icon: MapPin },
+    { href: '/library', labelKey: 'iksLibraryTitle', icon: Library },
+    { href: '/profile', labelKey: 'myProfileTitle', icon: User },
+  ];
 
   return (
     <Sidebar collapsible="icon" variant="sidebar" side="left">
       <SidebarHeader className="p-4">
         <Link href="/" className="flex items-center gap-2 text-sidebar-foreground hover:text-sidebar-accent-foreground transition-colors">
           <Leaf className="h-8 w-8 text-sidebar-primary" />
-          <span className="text-xl font-semibold">IKS EcoGuide</span>
+          <span className="text-xl font-semibold">{t('appName')}</span>
         </Link>
       </SidebarHeader>
       <Separator className="bg-sidebar-border" />
@@ -50,11 +49,11 @@ export function AppSidebar() {
                 <SidebarMenuButton
                   asChild
                   isActive={pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href))}
-                  tooltip={{ children: item.label, className: "bg-sidebar-accent text-sidebar-accent-foreground border-sidebar-border" }}
+                  tooltip={{ children: t(item.labelKey), className: "bg-sidebar-accent text-sidebar-accent-foreground border-sidebar-border" }}
                 >
                   <a>
                     <item.icon />
-                    <span>{item.label}</span>
+                    <span>{t(item.labelKey)}</span>
                   </a>
                 </SidebarMenuButton>
               </Link>
@@ -66,7 +65,7 @@ export function AppSidebar() {
       <SidebarFooter className="p-4">
          <Button variant="ghost" className="w-full justify-start gap-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
             <Settings className="h-4 w-4" />
-            <span className="group-data-[collapsible=icon]:hidden">Settings</span>
+            <span className="group-data-[collapsible=icon]:hidden">{t('settingsTitle')}</span>
           </Button>
       </SidebarFooter>
     </Sidebar>

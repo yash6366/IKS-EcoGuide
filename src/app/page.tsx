@@ -12,15 +12,17 @@ import { quizzes } from '@/content/quizzes';
 import { learningModules } from '@/content/learningModules';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
+import { useLanguage } from '@/contexts/LanguageContext'; // Import useLanguage
 
 export default function HomePage() {
   const currentTip = getCurrentDailyTip();
+  const { t } = useLanguage(); // Use the language context
 
   return (
     <div className="container mx-auto space-y-12">
       <section aria-labelledby="daily-tip-heading">
         <h2 id="daily-tip-heading" className="text-3xl font-bold tracking-tight text-foreground mb-6">
-          Today's IKS Wisdom
+          {t('todaysWisdom')} {/* Example of using translated string */}
         </h2>
         {currentTip ? (
           <DailyTipCard tip={currentTip} />
@@ -40,7 +42,7 @@ export default function HomePage() {
       <section aria-labelledby="explore-quizzes-heading">
         <div className="flex justify-between items-center mb-6">
           <h2 id="explore-quizzes-heading" className="text-3xl font-bold tracking-tight text-foreground">
-            Test Your Knowledge
+            {t('quizzesTitle')}
           </h2>
           <Button asChild className="bg-accent hover:bg-accent/90 text-accent-foreground">
             <Link href="/quizzes">
@@ -60,7 +62,7 @@ export default function HomePage() {
       <section aria-labelledby="learning-modules-heading">
         <div className="flex justify-between items-center mb-6">
           <h2 id="learning-modules-heading" className="text-3xl font-bold tracking-tight text-foreground">
-            Discover IKS Practices
+            {t('learnIKSTitle')}
           </h2>
           <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground">
             <Link href="/learn">
