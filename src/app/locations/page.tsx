@@ -2,31 +2,38 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-// GoogleMap, LoadScript, Marker, InfoWindow components are no longer imported directly
-// as the map loading is being temporarily disabled.
-import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
-import { MapPin, Search, Building, Gamepad2, AlertTriangle } from 'lucide-react'; // Added AlertTriangle
+import { GoogleMap, LoadScript, Marker, InfoWindow } from '@react-google-maps/api';
+import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
+import { MapPin, Search, Building, Gamepad2, Filter, AlertTriangle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import Image from 'next/image';
 
-// The API key constant is kept for future re-enablement, but not actively used in this version.
-// const MAP_API_KEY = "AIzaSyDh7EA2vee9rUHoDnI5WCZ1mBknpOpoBa0"; 
+const MAP_API_KEY = "AIzaSyDh7EA2vee9rUHoDnI5WCZ1mBknpOpoBa0"; 
 
 const indiaCenter = {
   lat: 20.5937,
   lng: 78.9629,
 };
 
+const mapContainerStyle = {
+  height: '500px',
+  width: '100%',
+  borderRadius: '0.5rem',
+  boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
+};
+
 interface Location {
   id: string;
   name: string;
   position: { lat: number; lng: number };
-  type: 'historical' | 'game-origin' | 'ecological' | 'festival';
+  type: 'historical' | 'game-origin' | 'ecological-landmark' | 'festival-site';
   description: string;
   image?: string;
   link?: string;
+  icon?: string; // URL to a custom marker icon
 }
 
 const sampleLocations: Location[] = [
@@ -35,63 +42,103 @@ const sampleLocations: Location[] = [
     name: 'Hampi UNESCO World Heritage Site',
     position: { lat: 15.3350, lng: 76.4600 },
     type: 'historical',
-    description: 'Ancient capital of the Vijayanagara Empire, rich in temples and ruins.',
+    description: 'Ancient capital of the Vijayanagara Empire, rich in temples and ruins showcasing Dravidian architecture.',
     image: 'https://placehold.co/150x100.png',
+    dataAiHint: 'ancient ruins',
     link: 'https://en.wikipedia.org/wiki/Hampi',
+    icon: '/icons/historical-site.svg' // Example custom icon path
   },
   {
     id: 'chaturanga-origin',
     name: 'Chaturanga Origin Area (Conceptual)',
-    position: { lat: 25.0000, lng: 78.0000 },
+    position: { lat: 25.0000, lng: 78.0000 }, // General North India region
     type: 'game-origin',
     description: 'Chaturanga, the precursor to chess, is believed to have originated in India around the 7th century.',
+    image: 'https://placehold.co/150x100.png',
+    dataAiHint: 'chess board',
+    icon: '/icons/game-origin.svg'
   },
   {
     id: 'sarp-rajju-region',
     name: 'Sarp-Rajju Cultural Region (Conceptual)',
-    position: { lat: 22.0000, lng: 79.5000 },
+    position: { lat: 22.0000, lng: 79.5000 }, // Central India
     type: 'game-origin',
     description: 'Sarp-Rajju (Snakes and Ropes/Ladders) is a game with deep philosophical roots found across India.',
+    image: 'https://placehold.co/150x100.png',
+    dataAiHint: 'board game',
+    icon: '/icons/game-origin.svg'
   },
   {
-    id: 'sacred-grove-ex',
-    name: 'Sample Sacred Grove (Conceptual)',
-    position: { lat: 12.9716, lng: 77.5946 },
-    type: 'ecological',
-    description: 'Sacred groves are communally protected forests, vital for biodiversity.',
+    id: 'western-ghats',
+    name: 'Western Ghats Biodiversity Hotspot',
+    position: { lat: 10.000, lng: 77.0000 },
+    type: 'ecological-landmark',
+    description: 'A UNESCO World Heritage site, one of the world\'s eight "hottest hotspots" of biological diversity.',
+    image: 'https://placehold.co/150x100.png',
+    dataAiHint: 'mountain forest',
+    link: 'https://en.wikipedia.org/wiki/Western_Ghats',
+    icon: '/icons/ecological-landmark.svg'
   },
+   {
+    id: 'kumbh-mela',
+    name: 'Kumbh Mela Site (e.g., Prayagraj)',
+    position: { lat: 25.4440, lng: 81.8439 },
+    type: 'festival-site',
+    description: 'One of the largest peaceful gatherings in the world, where Hindus bathe in sacred rivers.',
+    image: 'https://placehold.co/150x100.png',
+    dataAiHint: 'festival crowd',
+    icon: '/icons/festival-site.svg'
+  }
 ];
 
+const getMarkerIconUrl = (type: Location['type']) => {
+  switch (type) {
+    case 'historical': return 'https://maps.google.com/mapfiles/ms/icons/blue-dot.png';
+    case 'game-origin': return 'https://maps.google.com/mapfiles/ms/icons/green-dot.png';
+    case 'ecological-landmark': return 'https://maps.google.com/mapfiles/ms/icons/yellow-dot.png';
+    case 'festival-site': return 'https://maps.google.com/mapfiles/ms/icons/purple-dot.png';
+    default: return 'https://maps.google.com/mapfiles/ms/icons/red-dot.png';
+  }
+};
+
+
 export default function LocationsPage() {
-  // State variables related to map functionality are commented out or removed
-  // const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
-  // const [isClient, setIsClient] = useState(false);
-  // const [mapLoadErrorMessage, setMapLoadErrorMessage] = useState<string | null>(null);
+  const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [mapLoadErrorMessage, setMapLoadErrorMessage] = useState<string | null>(null);
 
-  const [showHistorical, setShowHistorical] = useState(true);
-  const [showGameOrigins, setShowGameOrigins] = useState(true);
-  const [showEcological, setShowEcological] = useState(true);
+  const [filterState, setFilterState] = useState({
+    historical: true,
+    gameOrigins: true,
+    ecologicalLandmarks: true,
+    festivalSites: true,
+  });
 
-  // useEffect(() => {
-  //   setIsClient(true);
-  // }, []);
+  const [isClient, setIsClient] = useState(false);
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
-  // const handleMarkerClick = (location: Location) => {
-  //   setSelectedLocation(location);
-  // };
+  const handleMarkerClick = (location: Location) => {
+    setSelectedLocation(location);
+  };
 
-  // const handleMapLoadError = useCallback((error: Error) => {
-  //   console.error("Map loading error:", error);
-  //   setMapLoadErrorMessage(`Failed to load Google Maps. ${error.message}. Please ensure your API key is correct, billing is enabled for your Google Cloud Project, and the Maps JavaScript API is enabled.`);
-  // }, []);
-  
-  // const getMarkerIcon = (type: Location['type']) => { /* ... icon logic removed for brevity ... */ };
+  const handleFilterChange = (filterName: keyof typeof filterState) => {
+    setFilterState(prev => ({ ...prev, [filterName]: !prev[filterName] }));
+  };
+
+  const handleMapLoadError = useCallback((error: Error) => {
+    console.error("Map loading error:", error);
+    setMapLoadErrorMessage(`Failed to load Google Maps. ${error.message}. Please ensure your API key is correct, billing is enabled for your Google Cloud Project, and the Maps JavaScript API is enabled.`);
+  }, []);
 
   const filteredLocations = sampleLocations.filter(loc => {
-    if (loc.type === 'historical' && !showHistorical) return false;
-    if (loc.type === 'game-origin' && !showGameOrigins) return false;
-    if (loc.type === 'ecological' && !showEcological) return false;
+    if (loc.type === 'historical' && !filterState.historical) return false;
+    if (loc.type === 'game-origin' && !filterState.gameOrigins) return false;
+    if (loc.type === 'ecological-landmark' && !filterState.ecologicalLandmarks) return false;
+    if (loc.type === 'festival-site' && !filterState.festivalSites) return false;
+    // Basic search term matching (can be expanded)
+    if (searchTerm && !loc.name.toLowerCase().includes(searchTerm.toLowerCase()) && !loc.description.toLowerCase().includes(searchTerm.toLowerCase())) return false;
     return true;
   });
 
@@ -103,7 +150,7 @@ export default function LocationsPage() {
           <h1 className="text-4xl font-bold tracking-tight text-foreground">Explore IKS Locations</h1>
         </div>
         <p className="text-lg text-muted-foreground">
-          Discover historical sites, traditional game origins, and IKS-rich regions. (Interactive map feature pending API configuration).
+          Discover historical sites, traditional game origins, and IKS-rich regions.
         </p>
       </header>
 
@@ -117,76 +164,113 @@ export default function LocationsPage() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
               <Input
                 type="search"
-                placeholder="Search for sites... (Feature Coming Soon)"
+                placeholder="Search sites (e.g., Hampi, Sacred Grove)..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10 w-full"
-                disabled 
               />
             </div>
-            <Button disabled>Search</Button> 
+            <Button onClick={() => {/* Implement search logic if needed, filtering is live */}} className="bg-accent hover:bg-accent/90 text-accent-foreground">
+              <Filter className="mr-2 h-4 w-4" /> Apply Filters
+            </Button>
           </div>
           <div className="space-y-2">
-            <p className="font-medium text-foreground">Filter Layers (Conceptual):</p>
-            <div className="flex flex-wrap gap-x-4 gap-y-2 items-center">
-              <div className="flex items-center space-x-2">
-                <Checkbox id="historical" checked={showHistorical} onCheckedChange={(checked) => setShowHistorical(!!checked)} />
-                <Label htmlFor="historical" className="text-sm font-normal text-muted-foreground">Historical Sites</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Checkbox id="gameOrigins" checked={showGameOrigins} onCheckedChange={(checked) => setShowGameOrigins(!!checked)} />
-                <Label htmlFor="gameOrigins" className="text-sm font-normal text-muted-foreground">Game Origins</Label>
-              </div>
-               <div className="flex items-center space-x-2">
-                <Checkbox id="ecological" checked={showEcological} onCheckedChange={(checked) => setShowEcological(!!checked)} />
-                <Label htmlFor="ecological" className="text-sm font-normal text-muted-foreground">Ecological Landmarks</Label>
-              </div>
+            <p className="font-medium text-foreground">Filter Layers:</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-2 items-center">
+              {(Object.keys(filterState) as Array<keyof typeof filterState>).map((key) => (
+                <div key={key} className="flex items-center space-x-2">
+                  <Checkbox
+                    id={key}
+                    checked={filterState[key]}
+                    onCheckedChange={() => handleFilterChange(key)}
+                  />
+                  <Label htmlFor={key} className="text-sm font-normal text-muted-foreground capitalize">
+                    {key.replace(/([A-Z])/g, ' $1').trim()} 
+                  </Label>
+                </div>
+              ))}
             </div>
-             <p className="text-xs text-muted-foreground mt-1">Full filtering and layer toggling coming soon.</p>
           </div>
         </CardContent>
       </Card>
       
-      <Card className="shadow-xl">
-        <CardHeader>
-          <div className="flex items-center">
-            <MapPin className="h-6 w-6 mr-2 text-primary" />
-            <CardTitle className="text-2xl font-semibold text-primary">Interactive IKS Map</CardTitle>
-          </div>
-        </CardHeader>
-        <CardContent>
-            <div className="h-[400px] w-full flex flex-col items-center justify-center bg-muted rounded-md p-6 text-center">
-              <AlertTriangle className="h-16 w-16 text-destructive mb-4" />
-              <h3 className="text-xl font-semibold text-foreground mb-2">Interactive Map Temporarily Unavailable</h3>
-              <p className="text-muted-foreground mb-1">
-                To use this feature, the Google Maps JavaScript API needs to be correctly configured with a valid API key and an active billing account on the associated Google Cloud Project.
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Please ensure these are set up in your Google Cloud Console. Once configured, this section will display an interactive map of IKS locations.
-              </p>
-            </div>
-        </CardContent>
-      </Card>
-
-      {/* Display conceptual list of locations if needed */}
-      {filteredLocations.length > 0 && (
-        <Card className="mt-8">
+      {mapLoadErrorMessage && (
+        <Card className="bg-destructive/10 border-destructive">
           <CardHeader>
-            <CardTitle>Sample IKS Locations (Conceptual List)</CardTitle>
-            <CardDescription>Here are some examples of locations that would be shown on the map:</CardDescription>
+            <CardTitle className="text-destructive-foreground flex items-center">
+              <AlertTriangle className="mr-2 h-5 w-5" /> Map Error
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <ul className="space-y-2">
-              {filteredLocations.map(loc => (
-                <li key={loc.id} className="p-2 border-b last:border-b-0">
-                  <h4 className="font-semibold text-foreground">{loc.name} ({loc.type})</h4>
-                  <p className="text-sm text-muted-foreground">{loc.description}</p>
-                </li>
-              ))}
-            </ul>
+            <p className="text-destructive-foreground">{mapLoadErrorMessage}</p>
+            <p className="text-sm text-destructive-foreground/80 mt-2">
+              This usually means there's an issue with the Google Maps API key or billing is not enabled on the associated Google Cloud Project.
+              Please check the browser console for more specific error messages from Google.
+            </p>
           </CardContent>
         </Card>
       )}
+
+      {isClient && !mapLoadErrorMessage && (
+        <LoadScript googleMapsApiKey={MAP_API_KEY} onError={handleMapLoadError} loadingElement={<div className="text-center p-4">Loading map...</div>}>
+          <GoogleMap
+            mapContainerStyle={mapContainerStyle}
+            center={selectedLocation ? selectedLocation.position : indiaCenter}
+            zoom={selectedLocation ? 12 : 5}
+            options={{
+              streetViewControl: false,
+              mapTypeControl: true,
+              fullscreenControl: true,
+            }}
+          >
+            {filteredLocations.map((location) => (
+              <Marker
+                key={location.id}
+                position={location.position}
+                onClick={() => handleMarkerClick(location)}
+                icon={{
+                  url: getMarkerIconUrl(location.type),
+                  scaledSize: new window.google.maps.Size(30, 30),
+                }}
+              />
+            ))}
+            {selectedLocation && (
+              <InfoWindow
+                position={selectedLocation.position}
+                onCloseClick={() => setSelectedLocation(null)}
+                options={{
+                    pixelOffset: new window.google.maps.Size(0, -30) // Adjust to position above marker
+                }}
+              >
+                <div className="p-1 max-w-xs text-sm">
+                  <h3 className="font-bold text-md mb-1 text-primary">{selectedLocation.name}</h3>
+                  {selectedLocation.image && (
+                    <div className="relative w-full h-24 mb-2 rounded overflow-hidden">
+                        <Image 
+                            src={selectedLocation.image} 
+                            alt={selectedLocation.name} 
+                            fill
+                            style={{objectFit: "cover"}}
+                            data-ai-hint={selectedLocation.dataAiHint || "location image"}
+                        />
+                    </div>
+                  )}
+                  <p className="text-muted-foreground mb-2">{selectedLocation.description}</p>
+                  {selectedLocation.link && (
+                    <Button asChild variant="link" size="sm" className="p-0 h-auto text-xs">
+                      <a href={selectedLocation.link} target="_blank" rel="noopener noreferrer">
+                        Learn More &rarr;
+                      </a>
+                    </Button>
+                  )}
+                </div>
+              </InfoWindow>
+            )}
+          </GoogleMap>
+        </LoadScript>
+      )}
+      {!isClient && <div className="text-center p-4">Initializing map components...</div>}
+
     </div>
   );
 }
