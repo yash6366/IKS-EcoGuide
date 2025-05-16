@@ -197,7 +197,7 @@ const sampleLocations: Location[] = [
     name: 'IKS Center - IIT Guwahati',
     position: { lat: 26.1804, lng: 91.6954 },
     type: 'iks-research-center',
-    description: 'The Centre for Indian Knowledge Systems at IIT Guwahati is an academic center dedicated to preserving, documenting, and building upon a philosophic and scientific understanding of Indian Traditional Knowledge Systems.', // Updated description
+    description: 'The Centre for Indian Knowledge Systems at IIT Guwahati is an academic center dedicated to preserving, documenting, and building upon a philosophic and scientific understanding of Indian Traditional Knowledge Systems.', 
     image: 'https://placehold.co/150x100.png',
     dataAiHint: 'university building',
     link: 'https://www.iitg.ac.in/iks/',
@@ -390,25 +390,9 @@ export default function LocationsPage() {
               >
                 <div className="p-1 max-w-xs text-sm">
                   <h3 className="font-bold text-md mb-1 text-primary">{selectedLocation.name}</h3>
-                  {selectedLocation.image && (
-                    <div className="relative w-full h-24 mb-2 rounded overflow-hidden">
-                        <Image 
-                            src={selectedLocation.image} 
-                            alt={selectedLocation.name} 
-                            fill
-                            style={{objectFit: "cover"}}
-                            data-ai-hint={selectedLocation.dataAiHint || "location image"}
-                        />
-                    </div>
-                  )}
+                  {/* Placeholder image removed */}
                   <p className="text-muted-foreground mb-2">{selectedLocation.description}</p>
-                  {selectedLocation.link && (
-                    <Button asChild variant="link" size="sm" className="p-0 h-auto text-xs">
-                      <a href={selectedLocation.link} target="_blank" rel="noopener noreferrer">
-                        Learn More &rarr;
-                      </a>
-                    </Button>
-                  )}
+                  {/* "Learn More" link removed */}
                 </div>
               </InfoWindow>
             )}
@@ -419,4 +403,3 @@ export default function LocationsPage() {
     </div>
   );
 }
-
