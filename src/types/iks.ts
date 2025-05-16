@@ -1,6 +1,6 @@
 
 import type { LucideIcon } from 'lucide-react';
-import { z } from 'zod'; // Changed from 'genkit' or added if missing
+import { z } from 'zod';
 
 export interface Tip {
   id: string;
@@ -125,17 +125,21 @@ export const BookSearchInputSchema = z.object({
 });
 export type BookSearchInput = z.infer<typeof BookSearchInputSchema>;
 
+const singleBookItemSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  authors: z.array(z.string()).optional(),
+  description: z.string().optional(),
+  thumbnail: z.string().optional(),
+  previewLink: z.string().optional(),
+  publishedDate: z.string().optional(),
+});
+
 export const BookSearchOutputSchema = z.object({
-  items: z.array(z.object({
-    id: z.string(),
-    title: z.string(),
-    authors: z.array(z.string()).optional(),
-    description: z.string().optional(),
-    thumbnail: z.string().optional(),
-    previewLink: z.string().optional(),
-    publishedDate: z.string().optional(),
-  })).optional(),
+  items: z.array(singleBookItemSchema).optional(),
   totalItems: z.number().optional(),
   error: z.string().optional(),
 });
 export type BookSearchOutput = z.infer<typeof BookSearchOutputSchema>;
+export type SingleBookDisplayItem = z.infer<typeof singleBookItemSchema>;
+

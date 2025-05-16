@@ -1,20 +1,67 @@
 
 'use client';
 
-import { useState } from 'react';
+import React, { useState } from 'react'; // Added React import
 import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Library, Search, BookOpen, ExternalLink, CalendarDays, Users } from 'lucide-react';
-import type { BookSearchOutput, BookItem } from '@/types/iks'; // Ensure BookItem is correctly typed if it's from BookSearchOutput.items[0]
+import type { SingleBookDisplayItem } from '@/types/iks';
 import { searchBooks } from '@/ai/flows/book-search-flow';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 
+interface BookResultCardProps {
+  book: SingleBookDisplayItem;
+}
+
+const BookResultCard: React.FC<BookResultCardProps> = ({ book }) => (
+  <Card className="flex flex-col overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
+    <CardHeader className="p-4">
+      {book.thumbnail ? (
+        <div className="relative aspect-[2/3] w-full mb-3 rounded overflow-hidden">
+          <Image src={book.thumbnail} alt={book.title} fill style={{ objectFit: 'contain' }} sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" data-ai-hint="book cover" />
+        </div>
+      ) : (
+        <div className="aspect-[2/3] w-full mb-3 rounded bg-muted flex items-center justify-center">
+          <BookOpen className="h-16 w-16 text-muted-foreground" />
+        </div>
+      )}
+      <CardTitle className="text-lg font-semibold leading-tight h-12 overflow-hidden">{book.title}</CardTitle>
+      {book.authors && book.authors.length > 0 && (
+        <CardDescription className="text-xs text-muted-foreground flex items-center mt-1">
+          <Users className="h-3 w-3 mr-1.5" /> {book.authors.join(', ')}
+        </CardDescription>
+      )}
+       {book.publishedDate && (
+        <CardDescription className="text-xs text-muted-foreground flex items-center mt-0.5">
+          <CalendarDays className="h-3 w-3 mr-1.5" /> {book.publishedDate}
+        </CardDescription>
+      )}
+    </CardHeader>
+    <CardContent className="p-4 pt-0 flex-grow">
+      <p className="text-sm text-muted-foreground line-clamp-4">
+        {book.description || 'No description available.'}
+      </p>
+    </CardContent>
+    <CardFooter className="p-4 border-t">
+      {book.previewLink ? (
+        <Button asChild variant="outline" size="sm" className="w-full">
+          <Link href={book.previewLink} target="_blank" rel="noopener noreferrer">
+            View Preview <ExternalLink className="ml-2 h-4 w-4" />
+          </Link>
+        </Button>
+      ) : (
+        <Button variant="outline" size="sm" disabled className="w-full">No Preview Available</Button>
+      )}
+    </CardFooter>
+  </Card>
+);
+
 export default function LibraryPage() {
   const [searchQuery, setSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState<BookSearchOutput['items'] | null>(null);
+  const [searchResults, setSearchResults] = useState<SingleBookDisplayItem[] | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -48,50 +95,6 @@ export default function LibraryPage() {
       setIsLoading(false);
     }
   };
-
-  const BookResultCard = ({ book }: { book: NonNullable<BookSearchOutput['items']>[0] }) => (
-    <Card className="flex flex-col overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
-      <CardHeader className="p-4">
-        {book.thumbnail ? (
-          <div className="relative aspect-[2/3] w-full mb-3 rounded overflow-hidden">
-            <Image src={book.thumbnail} alt={book.title} fill style={{ objectFit: 'contain' }} sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" data-ai-hint="book cover" />
-          </div>
-        ) : (
-          <div className="aspect-[2/3] w-full mb-3 rounded bg-muted flex items-center justify-center">
-            <BookOpen className="h-16 w-16 text-muted-foreground" />
-          </div>
-        )}
-        <CardTitle className="text-lg font-semibold leading-tight h-12 overflow-hidden">{book.title}</CardTitle>
-        {book.authors && book.authors.length > 0 && (
-          <CardDescription className="text-xs text-muted-foreground flex items-center mt-1">
-            <Users className="h-3 w-3 mr-1.5" /> {book.authors.join(', ')}
-          </CardDescription>
-        )}
-         {book.publishedDate && (
-          <CardDescription className="text-xs text-muted-foreground flex items-center mt-0.5">
-            <CalendarDays className="h-3 w-3 mr-1.5" /> {book.publishedDate}
-          </CardDescription>
-        )}
-      </CardHeader>
-      <CardContent className="p-4 pt-0 flex-grow">
-        <p className="text-sm text-muted-foreground line-clamp-4">
-          {book.description || 'No description available.'}
-        </p>
-      </CardContent>
-      <CardFooter className="p-4 border-t">
-        {book.previewLink ? (
-          <Button asChild variant="outline" size="sm" className="w-full">
-            <Link href={book.previewLink} target="_blank" rel="noopener noreferrer">
-              View Preview <ExternalLink className="ml-2 h-4 w-4" />
-            </Link>
-          </Button>
-        ) : (
-          <Button variant="outline" size="sm" disabled className="w-full">No Preview Available</Button>
-        )}
-      </CardFooter>
-    </Card>
-  );
-
 
   return (
     <div className="container mx-auto p-4 md:p-6 lg:p-8 space-y-8">
@@ -135,7 +138,6 @@ export default function LibraryPage() {
             <p>{error}</p>
           </CardContent>
         </Card>
-      </Card>
       )}
 
       {isLoading && (
