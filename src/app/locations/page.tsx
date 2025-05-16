@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { GoogleMap, LoadScript, Marker, InfoWindow } from '@react-google-maps/api';
-import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { MapPin, Search, Building, Gamepad2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -257,14 +257,6 @@ export default function LocationsPage() {
             </div>
           )}
         </CardContent>
-         <CardFooter className="border-t pt-4">
-            <div className="text-xs text-muted-foreground space-y-1">
-              <p><strong>Important: API Key & Billing</strong></p>
-              <p>The Google Maps API key used here is for demonstration. In a real application, ensure API keys are secured (e.g., HTTP referrer restrictions) in your Google Cloud Console.</p>
-              <p>Google Maps Platform services require <strong className="text-destructive-foreground">billing to be enabled</strong> for the associated Google Cloud Project. If the map doesn't load, please verify your billing status and API key configuration.</p>
-              <p>Personalized recommendations, route planning, and advanced search are future enhancements.</p>
-            </div>
-          </CardFooter>
       </Card>
     </div>
   );
