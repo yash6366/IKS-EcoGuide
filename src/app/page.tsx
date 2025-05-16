@@ -16,18 +16,18 @@ import { useLanguage } from '@/contexts/LanguageContext'; // Import useLanguage
 
 export default function HomePage() {
   const currentTip = getCurrentDailyTip();
-  const { t } = useLanguage(); // Use the language context
+  const { t, language } = useLanguage(); // Use the language context
 
   return (
     <div className="container mx-auto space-y-12">
       <section aria-labelledby="daily-tip-heading">
         <h2 id="daily-tip-heading" className="text-3xl font-bold tracking-tight text-foreground mb-6">
-          {t('todaysWisdom')} {/* Example of using translated string */}
+          {t('todaysWisdom')}
         </h2>
         {currentTip ? (
           <DailyTipCard tip={currentTip} />
         ) : (
-          <p className="text-muted-foreground">No tip available for today. Check back soon!</p>
+          <p className="text-muted-foreground">{t('noTipAvailable') || 'No tip available for today. Check back soon!'}</p>
         )}
       </section>
 
@@ -46,7 +46,7 @@ export default function HomePage() {
           </h2>
           <Button asChild className="bg-accent hover:bg-accent/90 text-accent-foreground">
             <Link href="/quizzes">
-              View All Quizzes <ChevronRight className="h-4 w-4 ml-1" />
+              {t('viewAllQuizzesButton') || 'View All Quizzes'} <ChevronRight className="h-4 w-4 ml-1" />
             </Link>
           </Button>
         </div>
@@ -66,7 +66,7 @@ export default function HomePage() {
           </h2>
           <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground">
             <Link href="/learn">
-              Explore Modules <ChevronRight className="h-4 w-4 ml-1" />
+              {t('exploreModulesButton') || 'Explore Modules'} <ChevronRight className="h-4 w-4 ml-1" />
             </Link>
           </Button>
         </div>
@@ -80,17 +80,16 @@ export default function HomePage() {
        <Separator />
 
       <section aria-labelledby="community-info-heading" className="text-center py-8">
-        <h2 id="community-info-heading" className="text-2xl font-semibold text-foreground mb-4">Join the Eco Movement!</h2>
+        <h2 id="community-info-heading" className="text-2xl font-semibold text-foreground mb-4">{t('joinEcoMovementTitle') || 'Join the Eco Movement!'}</h2>
         <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
-          Share your eco-achievements, IKS tips, and sustainability journey on your favorite social media platforms.
-          Use <strong className="text-primary">#IKSEcoGuide</strong> to connect with our community!
+          {t('joinEcoMovementDescription') || 'Share your eco-achievements, IKS tips, and sustainability journey on your favorite social media platforms. Use'} <strong className="text-primary">#IKSEcoGuide</strong> {t('joinEcoMovementSuffix') || 'to connect with our community!'}
         </p>
         <div className="flex justify-center space-x-4">
           <Button variant="outline" className="border-accent text-accent hover:bg-accent/10 hover:text-accent-foreground font-semibold">
-            Share on X (Twitter)
+            {t('shareOnXButton') || 'Share on X (Twitter)'}
           </Button>
           <Button variant="outline" className="border-primary text-primary hover:bg-primary/10 hover:text-primary-foreground font-semibold">
-            Share on Facebook
+            {t('shareOnFacebookButton') || 'Share on Facebook'}
           </Button>
         </div>
       </section>

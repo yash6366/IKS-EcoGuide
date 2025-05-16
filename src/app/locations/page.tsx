@@ -9,6 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const MAP_API_KEY = "AIzaSyDh7EA2vee9rUHoDnI5WCZ1mBknpOpoBa0"; 
 
@@ -26,10 +27,10 @@ const mapContainerStyle = {
 
 interface Location {
   id: string;
-  name: string;
+  name: string; // This will remain English for now, as it's complex to translate all location names.
   position: { lat: number; lng: number };
   type: 'historical' | 'game-origin' | 'ecological-landmark' | 'festival-site' | 'iks-research-center';
-  description: string;
+  description: string; // This will also remain English for now.
   image?: string;
   dataAiHint?: string;
   link?: string;
@@ -51,7 +52,7 @@ const sampleLocations: Location[] = [
   {
     id: 'tipu-summer-palace',
     name: "Tipu Sultan's Summer Palace",
-    position: { lat: 12.2968, lng: 76.6438 }, // In Srirangapatna, near Mysuru
+    position: { lat: 12.2968, lng: 76.6438 }, 
     type: 'historical',
     description: "Located in Srirangapatna, this palace was Tipu Sultan's summer retreat, showcasing Indo-Islamic architecture.",
     image: 'https://placehold.co/150x100.png',
@@ -81,7 +82,7 @@ const sampleLocations: Location[] = [
   {
     id: 'chaturanga-origin',
     name: 'Chaturanga Origin Area (Conceptual)',
-    position: { lat: 25.0000, lng: 78.0000 }, // General North India region
+    position: { lat: 25.0000, lng: 78.0000 }, 
     type: 'game-origin',
     description: 'Chaturanga, the precursor to chess, is believed to have originated in India around the 7th century.',
     image: 'https://placehold.co/150x100.png',
@@ -90,7 +91,7 @@ const sampleLocations: Location[] = [
   {
     id: 'sarp-rajju-region',
     name: 'Sarp-Rajju Cultural Region (Conceptual)',
-    position: { lat: 22.0000, lng: 79.5000 }, // Central India
+    position: { lat: 22.0000, lng: 79.5000 }, 
     type: 'game-origin',
     description: 'Sarp-Rajju (Snakes and Ropes/Ladders) is a game with deep philosophical roots found across India.',
     image: 'https://placehold.co/150x100.png',
@@ -99,8 +100,8 @@ const sampleLocations: Location[] = [
   {
     id: 'kalaripayattu-region',
     name: 'Kalaripayattu Origin Region (Kerala)',
-    position: { lat: 11.2588, lng: 75.7804 }, // Kozhikode, Kerala - a prominent area for Kalaripayattu
-    type: 'game-origin', // Considering it a traditional physical 'game'/art form
+    position: { lat: 11.2588, lng: 75.7804 }, 
+    type: 'game-origin', 
     description: 'Kalaripayattu, an ancient martial art, originated in Kerala. It is known for its acrobatic movements and intricate patterns.',
     image: 'https://placehold.co/150x100.png',
     dataAiHint: 'martial arts',
@@ -137,9 +138,9 @@ const sampleLocations: Location[] = [
     link: 'https://en.wikipedia.org/wiki/Nandi_Hills,_India',
   },
   {
-    id: 'anase-forest-area', // Using a representative point if specific "Anase Forest" is not well-defined
+    id: 'anase-forest-area', 
     name: 'Forest Area (Conceptual Anase Forest region)',
-    position: { lat: 13.1000, lng: 77.5000 }, // A general forest area north-west of Bengaluru
+    position: { lat: 13.1000, lng: 77.5000 }, 
     type: 'ecological-landmark',
     description: 'Representative forest area near Bangalore, highlighting the region\'s biodiversity. (Note: "Anase Forest" exact location may vary).',
     image: 'https://placehold.co/150x100.png',
@@ -159,7 +160,7 @@ const sampleLocations: Location[] = [
   {
     id: 'iks-chanakya',
     name: 'Center for Excellence in IKS - Chanakya University',
-    position: { lat: 13.0500, lng: 77.5000 }, // Approximate for Chanakya University, Bengaluru
+    position: { lat: 13.0500, lng: 77.5000 }, 
     type: 'iks-research-center',
     description: 'Located at Chanakya University, Karnataka, this center focuses on research and education in Indian Knowledge Systems.',
     image: 'https://placehold.co/150x100.png',
@@ -168,7 +169,7 @@ const sampleLocations: Location[] = [
   {
     id: 'iks-ancient-history-culture',
     name: 'Center for Ancient History and Culture (Karnataka)',
-    position: { lat: 12.9716, lng: 77.5946 }, // Generic Bengaluru point, as specific center may vary
+    position: { lat: 12.9716, lng: 77.5946 }, 
     type: 'iks-research-center',
     description: 'An IKS center in Karnataka, exploring the region\'s rich historical and cultural heritage. (Exact location may vary)',
     image: 'https://placehold.co/150x100.png',
@@ -177,7 +178,7 @@ const sampleLocations: Location[] = [
   {
     id: 'noopura-bhramari',
     name: 'Noopura Bhramari (IKS Research)',
-    position: { lat: 12.9716, lng: 77.5946 }, // Specific location if known, else generic Bengaluru
+    position: { lat: 12.9716, lng: 77.5946 }, 
     type: 'iks-research-center',
     description: 'A research center in Bengaluru focused on Indian Knowledge Systems, particularly in arts and culture.',
     image: 'https://placehold.co/150x100.png',
@@ -186,7 +187,7 @@ const sampleLocations: Location[] = [
   {
     id: 'iks-kalaripayattu-siddhar',
     name: 'IKS Center for Kalaripayattu and Siddhar Tradition (Kerala)',
-    position: { lat: 8.5241, lng: 76.9366 }, // Thiruvananthapuram, Kerala - a hub for traditional practices
+    position: { lat: 8.5241, lng: 76.9366 }, 
     type: 'iks-research-center',
     description: 'A center in Kerala focusing on traditional martial arts (Kalaripayattu) and Siddha medicinal practices.',
     image: 'https://placehold.co/150x100.png',
@@ -202,17 +203,15 @@ const sampleLocations: Location[] = [
     dataAiHint: 'university building',
     link: 'https://www.iitg.ac.in/iks/',
   },
-  // Example of a more generic MOE IKS Center
    {
     id: 'moe-iks-center-example',
     name: 'Ministry of Education IKS Center (Generic Example)',
-    position: { lat: 28.6139, lng: 77.2090 }, // Delhi, as a central point
+    position: { lat: 28.6139, lng: 77.2090 }, 
     type: 'iks-research-center',
     description: 'One of the many IKS Centers established by the Ministry of Education to promote research, education, and dissemination of IKS.',
     image: 'https://placehold.co/150x100.png',
     dataAiHint: 'government building',
   },
-  // Old locations to keep some variety
   {
     id: 'hampi',
     name: 'Hampi UNESCO World Heritage Site',
@@ -249,8 +248,19 @@ const getMarkerIconUrl = (type: Location['type']) => {
 export default function LocationsPage() {
   const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
   const [mapLoadErrorMessage, setMapLoadErrorMessage] = useState<string | null>(null);
+  const { t } = useLanguage();
 
-  const [filterState, setFilterState] = useState({
+  const filterOptions = [
+    { id: 'historical', labelKey: 'locationsFilterHistorical' },
+    { id: 'gameOrigins', labelKey: 'locationsFilterGameOrigins' },
+    { id: 'ecologicalLandmarks', labelKey: 'locationsFilterEcological' },
+    { id: 'festivalSites', labelKey: 'locationsFilterFestivals' },
+    { id: 'iksResearchCenters', labelKey: 'locationsFilterResearch' },
+  ] as const;
+  
+  type FilterKeys = typeof filterOptions[number]['id'];
+
+  const [filterState, setFilterState] = useState<Record<FilterKeys, boolean>>({
     historical: true,
     gameOrigins: true,
     ecologicalLandmarks: true,
@@ -267,15 +277,15 @@ export default function LocationsPage() {
     setSelectedLocation(location);
   };
 
-  const handleFilterChange = (filterName: keyof typeof filterState) => {
+  const handleFilterChange = (filterName: FilterKeys) => {
     setFilterState(prev => ({ ...prev, [filterName]: !prev[filterName] }));
     setSelectedLocation(null); 
   };
 
   const handleMapLoadError = useCallback((error: Error) => {
     console.error("Map loading error:", error);
-    setMapLoadErrorMessage(`Failed to load Google Maps. ${error.message}. This may be due to API key issues or billing not being enabled on the Google Cloud Project.`);
-  }, []);
+    setMapLoadErrorMessage(t('locationsMapLoadError', { message: error.message }) || `Failed to load Google Maps. ${error.message}. This may be due to API key issues or billing not being enabled on the Google Cloud Project.`);
+  }, [t]);
 
   const filteredLocations = sampleLocations.filter(loc => {
     if (loc.type === 'historical' && !filterState.historical) return false;
@@ -297,32 +307,32 @@ export default function LocationsPage() {
       <header className="space-y-2">
         <div className="flex items-center gap-3">
           <MapPin className="h-10 w-10 text-primary" />
-          <h1 className="text-4xl font-bold tracking-tight text-foreground">Explore IKS Locations</h1>
+          <h1 className="text-4xl font-bold tracking-tight text-foreground">{t('iksLocationsTitle')}</h1>
         </div>
         <p className="text-lg text-muted-foreground">
-          Discover historical sites, traditional game origins, ecological landmarks, and IKS research centers.
+          {t('locationsPageDescription') || 'Discover historical sites, traditional game origins, ecological landmarks, and IKS research centers.'}
         </p>
       </header>
 
       <Card className="shadow-xl">
         <CardHeader>
           <CardTitle className="text-xl font-semibold text-primary flex items-center">
-            <Filter className="mr-2 h-5 w-5" /> Filter Map Layers
+            <Filter className="mr-2 h-5 w-5" /> {t('locationsFilterTitle') || 'Filter Map Layers'}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2 items-center">
-              {(Object.keys(filterState) as Array<keyof typeof filterState>).map((key) => (
-                <div key={key} className="flex items-center space-x-2">
+              {filterOptions.map((filter) => (
+                <div key={filter.id} className="flex items-center space-x-2">
                   <Checkbox
-                    id={key}
-                    checked={filterState[key]}
-                    onCheckedChange={() => handleFilterChange(key)}
-                    aria-label={`Filter ${key.replace(/([A-Z])/g, ' $1').trim()}`}
+                    id={filter.id}
+                    checked={filterState[filter.id]}
+                    onCheckedChange={() => handleFilterChange(filter.id)}
+                    aria-label={t('locationsFilterAriaLabel', { filterName: t(filter.labelKey) })}
                   />
-                  <Label htmlFor={key} className="text-sm font-normal text-muted-foreground capitalize">
-                    {key.replace(/([A-Z])/g, ' $1').trim()} 
+                  <Label htmlFor={filter.id} className="text-sm font-normal text-muted-foreground capitalize">
+                    {t(filter.labelKey)}
                   </Label>
                 </div>
               ))}
@@ -335,21 +345,20 @@ export default function LocationsPage() {
         <Card className="bg-destructive/10 border-destructive">
           <CardHeader>
             <CardTitle className="text-destructive-foreground flex items-center">
-              <AlertTriangle className="mr-2 h-5 w-5" /> Map Error
+              <AlertTriangle className="mr-2 h-5 w-5" /> {t('locationsMapErrorTitle') || 'Map Error'}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-destructive-foreground">{mapLoadErrorMessage}</p>
             <p className="text-sm text-destructive-foreground/80 mt-2">
-              This usually means there's an issue with the Google Maps API key or billing is not enabled on the associated Google Cloud Project.
-              Please check the browser console for more specific error messages from Google.
+              {t('locationsMapErrorGuidance') || 'This usually means there\'s an issue with the Google Maps API key or billing is not enabled on the associated Google Cloud Project. Please check the browser console for more specific error messages from Google.'}
             </p>
           </CardContent>
         </Card>
       )}
 
       {isClient && !mapLoadErrorMessage && (
-        <LoadScript googleMapsApiKey={MAP_API_KEY} onError={handleMapLoadError} loadingElement={<div className="text-center p-4">Loading map...</div>}>
+        <LoadScript googleMapsApiKey={MAP_API_KEY} onError={handleMapLoadError} loadingElement={<div className="text-center p-4">{t('locationsMapLoading') || 'Loading map...'}</div>}>
           <GoogleMap
             mapContainerStyle={mapContainerStyle}
             center={selectedLocation ? selectedLocation.position : indiaCenter}
@@ -377,6 +386,7 @@ export default function LocationsPage() {
                   position={location.position}
                   onClick={() => handleMarkerClick(location)}
                   icon={markerIconConfig}
+                  title={location.name}
                 />
               );
             })}
@@ -390,16 +400,14 @@ export default function LocationsPage() {
               >
                 <div className="p-1 max-w-xs text-sm">
                   <h3 className="font-bold text-md mb-1 text-primary">{selectedLocation.name}</h3>
-                  {/* Placeholder image removed */}
                   <p className="text-muted-foreground mb-2">{selectedLocation.description}</p>
-                  {/* "Learn More" link removed */}
                 </div>
               </InfoWindow>
             )}
           </GoogleMap>
         </LoadScript>
       )}
-      {!isClient && <div className="text-center p-4">Initializing map components...</div>}
+      {!isClient && <div className="text-center p-4">{t('locationsMapInitializing') || 'Initializing map components...'}</div>}
     </div>
   );
 }

@@ -1,18 +1,22 @@
 
+'use client';
 import { useUserData } from '@/hooks/use-user-data';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Coins, Award, Zap } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import Link from 'next/link';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export function UserProgressSummary() {
   const { userData, getEarnedBadgesDetails, isLoading } = useUserData();
+  const { t, language } = useLanguage();
   
   if (isLoading || !userData) {
     return (
       <Card className="shadow-lg">
         <CardHeader>
-          <CardTitle className="text-xl font-semibold text-primary">Your Eco Journey</CardTitle>
+          <CardTitle className="text-xl font-semibold text-primary">{t('userProgressLoadingTitle') || 'Your Eco Journey'}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center space-x-3">
@@ -40,24 +44,24 @@ export function UserProgressSummary() {
   return (
     <Card className="shadow-lg bg-card">
       <CardHeader>
-        <CardTitle className="text-xl font-semibold text-primary">Namaste, {userData.name}!</CardTitle>
-        <p className="text-sm text-muted-foreground">Here's your eco progress:</p>
+        <CardTitle className="text-xl font-semibold text-primary">{t('userProgressGreeting', { name: userData.name })}</CardTitle>
+        <p className="text-sm text-muted-foreground">{t('userProgressSubGreeting') || "Here's your eco progress:"}</p>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex items-center space-x-3 p-3 bg-secondary/30 rounded-md">
           <Coins className="h-7 w-7 text-yellow-500" />
-          <p className="text-lg"><span className="font-semibold">{userData.points}</span> EcoPoints</p>
+          <p className="text-lg"><span className="font-semibold">{userData.points}</span> {t('userProgressEcoPointsLabel') || 'EcoPoints'}</p>
         </div>
         <div className="flex items-center space-x-3 p-3 bg-secondary/30 rounded-md">
           <Zap className="h-7 w-7 text-orange-500" />
-          <p className="text-lg"><span className="font-semibold">{userData.dailyChallengeStreak}</span> Day Streak</p>
+          <p className="text-lg"><span className="font-semibold">{userData.dailyChallengeStreak}</span> {t('userProgressDayStreakLabel') || 'Day Streak'}</p>
         </div>
         
         {earnedBadges.length > 0 && (
           <div className="mt-2">
-            <h4 className="text-md font-medium mb-2 text-foreground">Your Badges:</h4>
+            <h4 className="text-md font-medium mb-2 text-foreground">{t('userProgressBadgesTitle') || 'Your Badges:'}</h4>
             <TooltipProvider>
-              <div className="flex space-x-2">
+              <div className="flex space-x-2 flex-wrap gap-2">
                 {earnedBadges.slice(0, 5).map((badge) => {
                   const BadgeIcon = badge.icon;
                   return (
@@ -68,8 +72,8 @@ export function UserProgressSummary() {
                         </div>
                       </TooltipTrigger>
                       <TooltipContent className="bg-popover text-popover-foreground border-border shadow-lg">
-                        <p className="font-semibold">{badge.name}</p>
-                        <p className="text-xs">{badge.description}</p>
+                        <p className="font-semibold">{badge.name[language] || badge.name.en}</p>
+                        <p className="text-xs">{badge.description[language] || badge.description.en}</p>
                       </TooltipContent>
                     </Tooltip>
                   );
@@ -82,7 +86,7 @@ export function UserProgressSummary() {
                       </Link>
                     </TooltipTrigger>
                     <TooltipContent className="bg-popover text-popover-foreground border-border shadow-lg">
-                      <p>View all {earnedBadges.length} badges on your profile!</p>
+                      <p>{t('userProgressViewAllBadgesTooltip', { count: earnedBadges.length })}</p>
                     </TooltipContent>
                   </Tooltip>
                 )}
