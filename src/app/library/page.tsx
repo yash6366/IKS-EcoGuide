@@ -54,7 +54,7 @@ export default function LibraryPage() {
       <CardHeader className="p-4">
         {book.thumbnail ? (
           <div className="relative aspect-[2/3] w-full mb-3 rounded overflow-hidden">
-            <Image src={book.thumbnail} alt={book.title} fill style={{ objectFit: 'contain' }} data-ai-hint="book cover" />
+            <Image src={book.thumbnail} alt={book.title} fill style={{ objectFit: 'contain' }} sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" data-ai-hint="book cover" />
           </div>
         ) : (
           <div className="aspect-[2/3] w-full mb-3 rounded bg-muted flex items-center justify-center">
@@ -135,6 +135,7 @@ export default function LibraryPage() {
             <p>{error}</p>
           </CardContent>
         </Card>
+      </Card>
       )}
 
       {isLoading && (
