@@ -27,14 +27,17 @@ const bookSearchFlow = ai.defineFlow(
   },
   async (input) => {
     const { query, maxResults = 10 } = input;
-    const searchUrl = `${GOOGLE_BOOKS_API_URL}?q=${encodeURIComponent(query)}&maxResults=${maxResults}&key=${GOOGLE_BOOKS_API_KEY}`;
+    // Added &country=IN to specify India as the target region for the book search
+    const searchUrl = `${GOOGLE_BOOKS_API_URL}?q=${encodeURIComponent(query)}&maxResults=${maxResults}&country=IN&key=${GOOGLE_BOOKS_API_KEY}`;
 
     try {
       const response = await fetch(searchUrl);
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({ message: 'Unknown error fetching books' }));
         console.error('Google Books API Error:', response.status, errorData);
-        return { error: `API Error: ${errorData.error?.message || response.statusText || 'Failed to fetch books'}` };
+        // Ensure we are accessing nested error message correctly if available
+        const message = errorData.error?.message || errorData.message || response.statusText || 'Failed to fetch books';
+        return { error: `API Error: ${message}` };
       }
 
       const data = await response.json();
@@ -57,3 +60,4 @@ const bookSearchFlow = ai.defineFlow(
     }
   }
 );
+
