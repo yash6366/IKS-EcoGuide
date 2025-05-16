@@ -5,6 +5,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { RotateCcw } from 'lucide-react';
+import { useLanguage } from '@/contexts/LanguageContext'; // Import useLanguage
 
 const BOARD_ROWS = 5;
 const BOARD_COLS = 5;
@@ -48,7 +49,16 @@ export function BaghBakriBoard() {
   const [currentPlayer, setCurrentPlayer] = useState<PlayerType>('G');
   const [selectedPiece, setSelectedPiece] = useState<Position | null>(null);
   const [winner, setWinner] = useState<'T' | 'G' | null>(null);
-  const [gameMessage, setGameMessage] = useState<string>(`Goat's turn: ${NUM_GOATS_TO_PLACE} of ${NUM_GOATS_TO_PLACE} goats remaining to place. Click an empty spot.`);
+  const [gameMessage, setGameMessage] = useState<string>('');
+  const { t } = useLanguage(); // Use language context
+
+  useEffect(() => {
+    setGameMessage(
+        t('baghBakriInitialMessage_goatPlacement', { count: NUM_GOATS_TO_PLACE, total: NUM_GOATS_TO_PLACE }) ||
+        `Goat's turn: ${NUM_GOATS_TO_PLACE} of ${NUM_GOATS_TO_PLACE} goats remaining to place. Click an empty spot.`
+    );
+  }, [t]);
+
 
   const svgWidth = (BOARD_COLS - 1) * CELL_SIZE + 2 * PADDING;
   const svgHeight = (BOARD_ROWS - 1) * CELL_SIZE + 2 * PADDING;
@@ -63,8 +73,11 @@ export function BaghBakriBoard() {
     setCurrentPlayer('G');
     setSelectedPiece(null);
     setWinner(null);
-    setGameMessage(`Goat's turn: ${NUM_GOATS_TO_PLACE} of ${NUM_GOATS_TO_PLACE} goats remaining to place. Click an empty spot.`);
-  }, []);
+    setGameMessage(
+        t('baghBakriInitialMessage_goatPlacement', { count: NUM_GOATS_TO_PLACE, total: NUM_GOATS_TO_PLACE }) ||
+        `Goat's turn: ${NUM_GOATS_TO_PLACE} of ${NUM_GOATS_TO_PLACE} goats remaining to place. Click an empty spot.`
+    );
+  }, [t]);
 
   const isValidBoardPosition = (row: number, col: number): boolean => {
     return row >= 0 && row < BOARD_ROWS && col >= 0 && col < BOARD_COLS;
@@ -87,22 +100,16 @@ export function BaghBakriBoard() {
 
   const getPossibleTigerMoves = useCallback((r: number, c: number, currentBoard: BoardState): Position[] => {
     const moves: Position[] = [];
-    // Check 1-step moves
     getAdjacentPositions(r, c).forEach(([nr, nc]) => {
       if (currentBoard[nr][nc] === null) {
         moves.push([nr, nc]);
       }
     });
-    // Check capture moves (2-step jumps)
     for (let dr = -1; dr <= 1; dr++) {
       for (let dc = -1; dc <= 1; dc++) {
-        if (dr === 0 && dc === 0) continue; // Skip self
-        
-        const midR = r + dr; 
-        const midC = c + dc; 
-        const endR = r + dr * 2; 
-        const endC = c + dc * 2;
-
+        if (dr === 0 && dc === 0) continue;
+        const midR = r + dr; const midC = c + dc; 
+        const endR = r + dr * 2; const endC = c + dc * 2;
         if (isValidBoardPosition(midR, midC) && currentBoard[midR][midC] === 'G' &&
             isValidBoardPosition(endR, endC) && currentBoard[endR][endC] === null) {
           moves.push([endR, endC]);
@@ -116,42 +123,31 @@ export function BaghBakriBoard() {
     const [startR, startC] = start;
     const [endR, endC] = end;
 
-    if (!isValidBoardPosition(endR, endC) || currentBoard[endR][endC] !== null) {
-      return false;
-    }
+    if (!isValidBoardPosition(endR, endC) || currentBoard[endR][endC] !== null) return false;
 
     const drMove = Math.abs(endR - startR);
     const dcMove = Math.abs(endC - startC);
     const isAdjacentMove = drMove <= 1 && dcMove <= 1 && (drMove !== 0 || dcMove !== 0);
 
-    if (player === 'G') {
-      return isAdjacentMove;
-    } else if (player === 'T') {
-      if (isAdjacentMove) {
-        return true;
-      }
+    if (player === 'G') return isAdjacentMove;
+    if (player === 'T') {
+      if (isAdjacentMove) return true;
       const isTwoStepJump = (drMove === 2 && dcMove === 0) || (drMove === 0 && dcMove === 2) || (drMove === 2 && dcMove === 2);
       if (isTwoStepJump) {
         const midR = startR + (endR - startR) / 2;
         const midC = startC + (endC - startC) / 2;
-        if (isValidBoardPosition(midR, midC) && currentBoard[midR][midC] === 'G') {
-          return true;
-        }
+        return isValidBoardPosition(midR, midC) && currentBoard[midR][midC] === 'G';
       }
     }
     return false;
   };
   
-  const checkTigersWin = (captures: number): boolean => {
-    return captures >= TIGERS_WIN_CAPTURES;
-  };
+  const checkTigersWin = (captures: number): boolean => captures >= TIGERS_WIN_CAPTURES;
 
   const checkGoatsWin = useCallback((currentBoard: BoardState, currentTigerPositions: Position[]): boolean => {
     if (phase !== 'movement') return false;
     for (const [tr, tc] of currentTigerPositions) {
-      if (getPossibleTigerMoves(tr, tc, currentBoard).length > 0) {
-        return false;
-      }
+      if (getPossibleTigerMoves(tr, tc, currentBoard).length > 0) return false;
     }
     return true;
   }, [phase, getPossibleTigerMoves]);
@@ -159,7 +155,7 @@ export function BaghBakriBoard() {
   const handleSquareClick = (row: number, col: number) => {
     if (winner) return;
 
-    let newBoard = board.map(r => [...r]);
+    let newBoard = board.map(r_ => [...r_]);
     let newTigerPositions = [...tigerPositions];
     let newGoatPositions = [...goatPositions];
     let newCapturedGoats = capturedGoatsCount;
@@ -178,12 +174,12 @@ export function BaghBakriBoard() {
           if (currentGoatsToPlace === 0) {
             currentPhase = 'movement';
             nextPlayer = 'T';
-            message = `All ${NUM_GOATS_TO_PLACE} goats placed. Tiger's turn to move. Select a Tiger.`;
+            message = t('baghBakriAllGoatsPlaced_tigerTurn') || `All ${NUM_GOATS_TO_PLACE} goats placed. Tiger's turn to move. Select a Tiger.`;
           } else {
-            message = `Goat placed. ${currentGoatsToPlace} of ${NUM_GOATS_TO_PLACE} goats remaining to place. Click an empty spot.`;
+            message = t('baghBakriGoatPlaced_remaining', { count: currentGoatsToPlace, total: NUM_GOATS_TO_PLACE }) || `Goat placed. ${currentGoatsToPlace} of ${NUM_GOATS_TO_PLACE} goats remaining to place. Click an empty spot.`;
           }
         } else {
-          message = `Cannot place goat here. Intersection occupied. Try again.`;
+          message = t('baghBakriCannotPlaceGoatOccupied') || `Cannot place goat here. Intersection occupied. Try again.`;
         }
       }
     } else if (currentPhase === 'movement') {
@@ -192,7 +188,7 @@ export function BaghBakriBoard() {
         const pieceType = newBoard[startR][startC];
 
         if (pieceType !== currentPlayer) {
-          message = `It's ${currentPlayer === 'T' ? 'Tiger' : 'Goat'}'s turn. Cannot move opponent's piece.`;
+          message = t('baghBakriOpponentTurn', { player: currentPlayer === 'T' ? (t('tigerLabel') || 'Tiger') : (t('goatLabel') || 'Goat')}) || `It's ${currentPlayer === 'T' ? 'Tiger' : 'Goat'}'s turn. Cannot move opponent's piece.`;
           setSelectedPiece(null);
         } else if (isValidMove(selectedPiece, [row, col], currentPlayer, newBoard)) {
           newBoard[startR][startC] = null;
@@ -204,36 +200,35 @@ export function BaghBakriBoard() {
             
             const drMove = Math.abs(row - startR);
             const dcMove = Math.abs(col - startC);
-            if (drMove === 2 || dcMove === 2) { // Capture
+            if (drMove === 2 || dcMove === 2) { 
               const midR = startR + (row - startR) / 2;
               const midC = startC + (col - startC) / 2;
               newBoard[midR][midC] = null;
               newGoatPositions = newGoatPositions.filter(p => !(p[0] === midR && p[1] === midC));
               newCapturedGoats++;
-              message = `Tiger captured a goat! ${TIGERS_WIN_CAPTURES - newCapturedGoats} more needed to win. Goat's turn.`;
+              message = t('baghBakriTigerCapturedGoat', { remaining: TIGERS_WIN_CAPTURES - newCapturedGoats}) || `Tiger captured a goat! ${TIGERS_WIN_CAPTURES - newCapturedGoats} more needed to win. Goat's turn.`;
             } else {
-              message = `Tiger moved. Goat's turn. Select a Goat.`;
+              message = t('baghBakriTigerMoved_goatTurn') || `Tiger moved. Goat's turn. Select a Goat.`;
             }
             nextPlayer = 'G';
-          } else { // Goat ('G') moved
+          } else { 
             newGoatPositions = newGoatPositions.filter(p => !(p[0] === startR && p[1] === startC));
             newGoatPositions.push([row, col]);
-            message = `Goat moved. Tiger's turn. Select a Tiger.`;
+            message = t('baghBakriGoatMoved_tigerTurn') || `Goat moved. Tiger's turn. Select a Tiger.`;
             nextPlayer = 'T';
           }
           setSelectedPiece(null);
         } else {
-          message = `Invalid move for ${currentPlayer === 'T' ? 'Tiger' : 'Goat'}. Try again or select another piece.`;
-          // Keep piece selected for another try, or user can click it again to deselect or select another.
+          message = t('baghBakriInvalidMove', { player: currentPlayer === 'T' ? (t('tigerLabel') || 'Tiger') : (t('goatLabel') || 'Goat') }) || `Invalid move for ${currentPlayer === 'T' ? 'Tiger' : 'Goat'}. Try again or select another piece.`;
         }
-      } else { // No piece selected
+      } else { 
         if (newBoard[row][col] === currentPlayer) {
           setSelectedPiece([row, col]);
-          message = `${currentPlayer === 'T' ? 'Tiger' : 'Goat'} at [${row},${col}] selected. Click a valid destination.`;
+          message = t('baghBakriPieceSelected', { player: currentPlayer === 'T' ? (t('tigerLabel') || 'Tiger') : (t('goatLabel') || 'Goat'), row, col }) || `${currentPlayer === 'T' ? 'Tiger' : 'Goat'} at [${row},${col}] selected. Click a valid destination.`;
         } else if (newBoard[row][col] !== null) {
-           message = `Cannot select opponent's piece. It's ${currentPlayer === 'T' ? 'Tiger' : 'Goat'}'s turn.`;
+           message = t('baghBakriCannotSelectOpponentPiece', { player: currentPlayer === 'T' ? (t('tigerLabel') || 'Tiger') : (t('goatLabel') || 'Goat') }) || `Cannot select opponent's piece. It's ${currentPlayer === 'T' ? 'Tiger' : 'Goat'}'s turn.`;
         } else {
-           message = `It's ${currentPlayer === 'T' ? 'Tiger' : 'Goat'}'s turn. Select one of your pieces.`;
+           message = t('baghBakriSelectYourPiece', { player: currentPlayer === 'T' ? (t('tigerLabel') || 'Tiger') : (t('goatLabel') || 'Goat') }) || `It's ${currentPlayer === 'T' ? 'Tiger' : 'Goat'}'s turn. Select one of your pieces.`;
         }
       }
     }
@@ -249,11 +244,11 @@ export function BaghBakriBoard() {
     if (currentPhase === 'movement') {
       if (checkTigersWin(newCapturedGoats)) {
         setWinner('T');
-        setGameMessage(`Tigers win! ${newCapturedGoats} goats captured.`);
+        setGameMessage(t('baghBakriTigersWin', { count: newCapturedGoats }) || `Tigers win! ${newCapturedGoats} goats captured.`);
         gameHasEnded = true;
       } else if (checkGoatsWin(newBoard, newTigerPositions)) {
         setWinner('G');
-        setGameMessage('Goats win! All tigers are blocked.');
+        setGameMessage(t('baghBakriGoatsWin') || 'Goats win! All tigers are blocked.');
         gameHasEnded = true;
       }
     }
@@ -264,87 +259,68 @@ export function BaghBakriBoard() {
             setGameMessage(message);
         } else { 
             if (currentPhase === 'placement' && currentGoatsToPlace > 0) {
-                 setGameMessage(`Goat's turn: ${currentGoatsToPlace} of ${NUM_GOATS_TO_PLACE} goats remaining to place. Click an empty spot.`);
+                 setGameMessage(t('baghBakriInitialMessage_goatPlacement', { count: currentGoatsToPlace, total: NUM_GOATS_TO_PLACE }) || `Goat's turn: ${currentGoatsToPlace} of ${NUM_GOATS_TO_PLACE} goats remaining to place. Click an empty spot.`);
             } else if (currentPhase === 'movement') {
-                 setGameMessage(`${nextPlayer === 'T' ? 'Tiger' : 'Goat'}'s turn. Select a piece.`);
+                 setGameMessage(t('baghBakriPlayerTurnSelectPiece', { player: nextPlayer === 'T' ? (t('tigerLabel') || 'Tiger') : (t('goatLabel') || 'Goat') }) || `${nextPlayer === 'T' ? 'Tiger' : 'Goat'}'s turn. Select a piece.`);
             }
         }
     }
   };
 
   const getHowToPlayText = () => {
-    if (winner) return "Game Over.";
+    if (winner) return t('baghBakriGameOver') || "Game Over.";
     if (phase === 'placement') {
-      return `Goat Placement Phase: Place your goats. ${goatsToPlace} of ${NUM_GOATS_TO_PLACE} remaining. Click an empty intersection.`;
+      return t('baghBakriHowToPlay_placement', { count: goatsToPlace, total: NUM_GOATS_TO_PLACE }) || `Goat Placement Phase: Place your goats. ${goatsToPlace} of ${NUM_GOATS_TO_PLACE} remaining. Click an empty intersection.`;
     }
     if (phase === 'movement') {
-      const playerLabel = currentPlayer === 'T' ? "Tiger (T)" : "Goat (G)";
+      const playerLabel = currentPlayer === 'T' ? (t('tigerLabel') || "Tiger (T)") : (t('goatLabel') || "Goat (G)");
       if (selectedPiece) {
         const [sr, sc] = selectedPiece;
-        let instruction = `${playerLabel} at [${sr},${sc}] is selected. Click an empty valid intersection to move.`;
+        let instruction = t('baghBakriHowToPlay_pieceSelected', { player: playerLabel, row: sr, col: sc }) || `${playerLabel} at [${sr},${sc}] is selected. Click an empty valid intersection to move.`;
         if (currentPlayer === 'T') {
-          instruction += " If moving two steps over a goat, you will capture it.";
+          instruction += ` ${t('baghBakriHowToPlay_tigerCaptureInfo') || "If moving two steps over a goat, you will capture it."}`;
         }
         return instruction;
       } else {
-        let instruction = `${playerLabel}'s turn. Select one of your pieces to move.`;
+        let instruction = t('baghBakriHowToPlay_selectPiece', { player: playerLabel }) || `${playerLabel}'s turn. Select one of your pieces to move.`;
         if (currentPlayer === 'T') {
-          instruction += " Tigers can move to an adjacent empty spot or jump over a single goat to capture it (move two steps).";
+          instruction += ` ${t('baghBakriHowToPlay_tigerMoveInfo') || "Tigers can move to an adjacent empty spot or jump over a single goat to capture it (move two steps)."}`;
         } else {
-          instruction += " Goats move to an adjacent empty spot. Goats cannot capture.";
+          instruction += ` ${t('baghBakriHowToPlay_goatMoveInfo') || "Goats move to an adjacent empty spot. Goats cannot capture."}`;
         }
         return instruction;
       }
     }
-    return "Welcome to Bagh-Bakri!";
+    return t('baghBakriWelcomeMessage') || "Welcome to Bagh-Bakri!";
   };
 
   return (
     <Card className="mt-8 shadow-lg">
       <CardHeader>
-        <CardTitle className="text-2xl font-semibold text-primary">Bagh-Bakri Game Board</CardTitle>
+        <CardTitle className="text-2xl font-semibold text-primary">{t('baghBakriBoardTitle') || 'Bagh-Bakri Game Board'}</CardTitle>
         <CardDescription>
-          Interactive Bagh-Bakri. Tigers (Red) vs Goats (Green).
-          {phase === 'placement' && ` Goats to place: ${goatsToPlace}/${NUM_GOATS_TO_PLACE}.`}
-          {phase === 'movement' && ` Tigers captured: ${capturedGoatsCount}/${TIGERS_WIN_CAPTURES}.`}
+          {t('baghBakriBoardDescription') || 'Interactive Bagh-Bakri. Tigers (Red) vs Goats (Green).'}
+          {phase === 'placement' && ` ${t('goatsToPlaceLabel') || 'Goats to place'}: ${goatsToPlace}/${NUM_GOATS_TO_PLACE}.`}
+          {phase === 'movement' && ` ${t('tigersCapturedLabel') || 'Tigers captured'}: ${capturedGoatsCount}/${TIGERS_WIN_CAPTURES}.`}
         </CardDescription>
       </CardHeader>
       <CardContent>
         <div className="flex justify-center items-center p-2 bg-muted/20 rounded-md shadow-inner" style={{ minHeight: svgHeight + 20 }}>
           <svg width={svgWidth} height={svgHeight} className="rounded-lg" style={{backgroundColor: BOARD_BG_COLOR}}>
             {Array.from({ length: BOARD_ROWS }).map((_, r) => (
-              <line
-                key={`hline-${r}`}
-                x1={PADDING} y1={r * CELL_SIZE + PADDING}
-                x2={(BOARD_COLS - 1) * CELL_SIZE + PADDING} y2={r * CELL_SIZE + PADDING}
-                stroke={LINE_COLOR} strokeWidth="1.5"
-              />
+              <line key={`hline-${r}`} x1={PADDING} y1={r * CELL_SIZE + PADDING} x2={(BOARD_COLS - 1) * CELL_SIZE + PADDING} y2={r * CELL_SIZE + PADDING} stroke={LINE_COLOR} strokeWidth="1.5"/>
             ))}
             {Array.from({ length: BOARD_COLS }).map((_, c) => (
-              <line
-                key={`vline-${c}`}
-                x1={c * CELL_SIZE + PADDING} y1={PADDING}
-                x2={c * CELL_SIZE + PADDING} y2={(BOARD_ROWS - 1) * CELL_SIZE + PADDING}
-                stroke={LINE_COLOR} strokeWidth="1.5"
-              />
+              <line key={`vline-${c}`} x1={c * CELL_SIZE + PADDING} y1={PADDING} x2={c * CELL_SIZE + PADDING} y2={(BOARD_ROWS - 1) * CELL_SIZE + PADDING} stroke={LINE_COLOR} strokeWidth="1.5"/>
             ))}
             {Array.from({ length: BOARD_ROWS - 1 }).map((_, r) => (
               Array.from({ length: BOARD_COLS - 1 }).map((_, c) => (
                 <React.Fragment key={`diag-cell-${r}-${c}`}>
-                  <line
-                    x1={c * CELL_SIZE + PADDING} y1={r * CELL_SIZE + PADDING}
-                    x2={(c + 1) * CELL_SIZE + PADDING} y2={(r + 1) * CELL_SIZE + PADDING}
-                    stroke={LINE_COLOR} strokeWidth="1.5"
-                  />
-                  <line
-                    x1={(c + 1) * CELL_SIZE + PADDING} y1={r * CELL_SIZE + PADDING}
-                    x2={c * CELL_SIZE + PADDING} y2={(r + 1) * CELL_SIZE + PADDING}
-                    stroke={LINE_COLOR} strokeWidth="1.5"
-                  />
+                  <line x1={c * CELL_SIZE + PADDING} y1={r * CELL_SIZE + PADDING} x2={(c + 1) * CELL_SIZE + PADDING} y2={(r + 1) * CELL_SIZE + PADDING} stroke={LINE_COLOR} strokeWidth="1.5"/>
+                  <line x1={(c + 1) * CELL_SIZE + PADDING} y1={r * CELL_SIZE + PADDING} x2={c * CELL_SIZE + PADDING} y2={(r + 1) * CELL_SIZE + PADDING} stroke={LINE_COLOR} strokeWidth="1.5"/>
                 </React.Fragment>
               ))
             ))}
-
             {board.map((rowArr, r) =>
               rowArr.map((cell, c) => {
                 const posX = c * CELL_SIZE + PADDING;
@@ -354,19 +330,10 @@ export function BaghBakriBoard() {
                   <g key={`point-${r}-${c}`} onClick={() => handleSquareClick(r, c)} className="cursor-pointer group">
                     <circle cx={posX} cy={posY} r={CELL_SIZE / 2.5} fill="transparent" />
                     {cell && (
-                      <circle
-                        cx={posX} cy={posY}
-                        r={POINT_RADIUS}
-                        fill={cell === 'T' ? TIGER_COLOR_FILL : GOAT_COLOR_FILL}
-                        stroke={isSelected ? SELECTED_PIECE_STROKE : 'hsl(var(--foreground))'}
-                        strokeWidth={isSelected ? 3 : 1.5}
-                        className="transition-all duration-150 group-hover:opacity-80"
-                      />
+                      <circle cx={posX} cy={posY} r={POINT_RADIUS} fill={cell === 'T' ? TIGER_COLOR_FILL : GOAT_COLOR_FILL} stroke={isSelected ? SELECTED_PIECE_STROKE : 'hsl(var(--foreground))'} strokeWidth={isSelected ? 3 : 1.5} className="transition-all duration-150 group-hover:opacity-80"/>
                     )}
                      {cell && (
-                        <text x={posX} y={posY} dy=".35em" textAnchor="middle" 
-                              fill={cell === 'T' ? 'hsl(var(--destructive-foreground))' : 'hsl(var(--primary-foreground))'} 
-                              fontSize="12" fontWeight="bold" pointerEvents="none" className="transition-opacity duration-150 group-hover:opacity-100">
+                        <text x={posX} y={posY} dy=".35em" textAnchor="middle" fill={cell === 'T' ? 'hsl(var(--destructive-foreground))' : 'hsl(var(--primary-foreground))'} fontSize="12" fontWeight="bold" pointerEvents="none" className="transition-opacity duration-150 group-hover:opacity-100">
                             {cell}
                         </text>
                      )}
@@ -379,29 +346,26 @@ export function BaghBakriBoard() {
             )}
           </svg>
         </div>
-
         <div className="mt-6 text-center space-y-3">
           <p className={`text-lg font-medium min-h-[2.5em] p-2 rounded-md ${winner ? (winner === 'T' ? 'bg-destructive/20 text-destructive' : 'bg-primary/20 text-primary') : 'bg-secondary text-secondary-foreground'}`}>
             {gameMessage || " "}
           </p>
-          
           {winner && (
             <p className="text-2xl font-bold">
-              🎉 {winner === 'T' ? 'Tigers' : 'Goats'} Win! 🎉
+              🎉 {winner === 'T' ? (t('tigersWinCelebration') || 'Tigers Win!') : (t('goatsWinCelebration') || 'Goats Win!')} 🎉
             </p>
           )}
            <Button onClick={resetGame} variant="outline">
-            <RotateCcw className="mr-2 h-4 w-4" /> Reset Game
+            <RotateCcw className="mr-2 h-4 w-4" /> {t('resetGameButton') || 'Reset Game'}
           </Button>
         </div>
-        
         <div className="mt-4 p-4 border rounded-md bg-card text-sm text-muted-foreground">
-            <h4 className="font-semibold text-foreground mb-2">How to Play:</h4>
+            <h4 className="font-semibold text-foreground mb-2">{t('howToPlayTitle') || 'How to Play'}:</h4>
             <p className="mb-1 whitespace-pre-line">{getHowToPlayText()}</p>
-            <p className="mt-2"><strong>Winning Conditions:</strong></p>
+            <p className="mt-2"><strong>{t('winningConditionsTitle') || 'Winning Conditions'}:</strong></p>
             <ul className="list-disc list-inside ml-4">
-                <li><strong>Tigers Win:</strong> By capturing {TIGERS_WIN_CAPTURES} goats.</li>
-                <li><strong>Goats Win:</strong> By blocking all tigers so they cannot make a valid move.</li>
+                <li><strong>{t('tigersWinConditionLabel') || 'Tigers Win'}:</strong> {t('tigersWinConditionText', { count: TIGERS_WIN_CAPTURES }) || `By capturing ${TIGERS_WIN_CAPTURES} goats.`}</li>
+                <li><strong>{t('goatsWinConditionLabel') || 'Goats Win'}:</strong> {t('goatsWinConditionText') || 'By blocking all tigers so they cannot make a valid move.'}</li>
             </ul>
         </div>
       </CardContent>

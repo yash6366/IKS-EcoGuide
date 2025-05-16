@@ -6,23 +6,26 @@ import { traditionalGames } from '@/content/traditionalGames';
 import { Input } from '@/components/ui/input';
 import { useState, useMemo } from 'react';
 import { Search } from 'lucide-react';
+import { useLanguage } from '@/contexts/LanguageContext'; // Import useLanguage
 
 export default function TraditionalGamesPage() {
   const [searchTerm, setSearchTerm] = useState('');
+  const { language, t } = useLanguage(); // Use language context
 
   const filteredGames = useMemo(() => {
     return traditionalGames.filter(game => 
-      game.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      game.description.toLowerCase().includes(searchTerm.toLowerCase())
+      // Search in English content for simplicity
+      game.name.en.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      game.description.en.toLowerCase().includes(searchTerm.toLowerCase())
     );
   }, [searchTerm]);
 
   return (
     <div className="container mx-auto space-y-8">
       <header className="space-y-2">
-        <h1 className="text-4xl font-bold tracking-tight text-foreground">Explore Traditional Indian Games</h1>
+        <h1 className="text-4xl font-bold tracking-tight text-foreground">{t('traditionalGamesPageTitle') || 'Explore Traditional Indian Games'}</h1>
         <p className="text-lg text-muted-foreground">
-          Discover the wisdom, strategy, and fun embedded in ancient and traditional Indian games.
+          {t('traditionalGamesPageDescription') || 'Discover the wisdom, strategy, and fun embedded in ancient and traditional Indian games.'}
         </p>
       </header>
 
@@ -30,7 +33,7 @@ export default function TraditionalGamesPage() {
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
         <Input 
           type="search"
-          placeholder="Search games..."
+          placeholder={t('searchGamesPlaceholder') || "Search games..."}
           className="pl-10 w-full md:w-1/2 lg:w-1/3"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
@@ -45,7 +48,7 @@ export default function TraditionalGamesPage() {
         </div>
       ) : (
         <p className="text-center text-muted-foreground py-10">
-          No traditional games found matching your search. Try a different term!
+          {t('noTraditionalGamesFoundMessage') || 'No traditional games found matching your search. Try a different term!'}
         </p>
       )}
     </div>

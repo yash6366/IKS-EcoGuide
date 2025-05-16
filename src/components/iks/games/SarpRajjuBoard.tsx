@@ -6,51 +6,23 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { SarpRajjuSquare, SarpRajjuPlayer, SarpRajjuSquareData } from '@/types/iks';
 import { Dices, RotateCcw } from 'lucide-react';
+import { useLanguage } from '@/contexts/LanguageContext'; // Import useLanguage
 
 const BOARD_SIZE = 72;
 const NUM_ROWS = 9;
 const NUM_COLS = 8;
 
-// Define LadderIcon component
 const LadderIcon = ({ className }: { className?: string }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="1em"
-    height="1em"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-  >
-    <path d="M8 3v18" />
-    <path d="M16 3v18" />
-    <path d="M5 8h14" />
-    <path d="M5 16h14" />
-    <path d="M5 12h14" />
+  <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <path d="M8 3v18" /><path d="M16 3v18" /><path d="M5 8h14" /><path d="M5 16h14" /><path d="M5 12h14" />
   </svg>
 );
 
-// Define SnakeIcon component (simple wavy line)
 const SnakeIcon = ({ className }: { className?: string }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="1em"
-    height="1em"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-  >
+  <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
     <path d="M3 10s2-3 5-3 5 3 5 3 3-3 5-3" />
   </svg>
 );
-
 
 // Data based on the provided image and OCR
 const FINAL_SQUARE_DETAILS: Record<number, SarpRajjuSquareData> = {
@@ -98,7 +70,7 @@ const FINAL_SQUARE_DETAILS: Record<number, SarpRajjuSquareData> = {
   42: { devanagari: 'पृथ्वी', transliteration: 'pṛthvī', category: 'neutral' },
   43: { devanagari: 'हिंसा', transliteration: 'hiṃsā', category: 'vice' }, // Snake
   44: { devanagari: 'जललोक', transliteration: 'jalaloka', category: 'neutral' },
-  45: { devanagari: 'भक्ति', transliteration: 'bhakti', category: 'virtue' }, // Was 55 in OCR, image shows 45
+  45: { devanagari: 'भक्ति', transliteration: 'bhakti', category: 'virtue' }, 
   46: { devanagari: 'विवेक', transliteration: 'viveka', category: 'virtue' },
   47: { devanagari: 'सरस्वती', transliteration: 'sarasvatī', category: 'virtue' },
   48: { devanagari: 'यमुना', transliteration: 'yamunā', category: 'neutral' }, // Snake
@@ -108,39 +80,36 @@ const FINAL_SQUARE_DETAILS: Record<number, SarpRajjuSquareData> = {
   52: { devanagari: 'वायुलोक', transliteration: 'vāyuloka', category: 'neutral' },
   53: { devanagari: 'ओङ्कार', transliteration: 'oṅkāra', category: 'virtue' }, // Rope
   54: { devanagari: 'अहङ्कार', transliteration: 'ahaṅkāra', category: 'vice' }, // Snake
-  55: { devanagari: 'भक्ति', transliteration: 'bhakti', category: 'virtue' }, // Image clearly shows भक्ति at 55
+  55: { devanagari: 'भक्ति', transliteration: 'bhakti', category: 'virtue' }, 
   56: { devanagari: 'सत्यलोक', transliteration: 'satyaloka', category: 'special-loka' }, // Satyaloka
   57: { devanagari: 'सुबुद्धि', transliteration: 'subuddhi', category: 'virtue' }, // Rope
   58: { devanagari: 'दुर्बुद्धि', transliteration: 'durbuddhi', category: 'vice' }, // Snake
   59: { devanagari: 'सुखलोक', transliteration: 'sukhaloka', category: 'neutral' },
   60: { devanagari: 'तामसलोक', transliteration: 'tāmasaloka', category: 'neutral' }, // Snake
   61: { devanagari: 'प्रकृतिलोक', transliteration: 'prakṛtiloka', category: 'neutral' },
-  62: { devanagari: 'दुष्कृतलोक', transliteration: 'duṣkṛtaloka', category: 'virtue' }, // Rope
+  62: { devanagari: 'दुष्कृतलोक', transliteration: 'duṣkṛtaloka', category: 'virtue' }, // Rope - should be सुकृत (Sukrita)
   63: { devanagari: 'आनन्दलोक', transliteration: 'ānandaloka', category: 'neutral' }, // Snake
   64: { devanagari: 'रुद्रलोक', transliteration: 'rudraloka', category: 'neutral' },
   65: { devanagari: 'ब्रह्मलोक', transliteration: 'brahmaloka', category: 'goal' },
   66: { devanagari: 'सत्त्वगुण', transliteration: 'sattvaguṇa', category: 'virtue' },
   67: { devanagari: 'रजोगुण', transliteration: 'rajoguṇa', category: 'neutral' },
   68: { devanagari: 'वैकुण्ठ', transliteration: 'vaikuṇṭha', category: 'goal' },
-  69: { devanagari: 'सत्त्वगुण', transliteration: 'sattvaguṇa', category: 'virtue'}, // Image re-uses sattvaguna, rajoguna, tamoguna as names for 70, 71, 72
+  69: { devanagari: 'सत्त्वगुण', transliteration: 'sattvaguṇa', category: 'virtue'},
   70: { devanagari: 'रजोगुण', transliteration: 'rajoguṇa', category: 'neutral'},
   71: { devanagari: 'तमोगुण', transliteration: 'tamoguṇa', category: 'goal'}, 
-  72: { devanagari: 'तमोगुण', transliteration: 'tamoguṇa', category: 'goal' } // Final square
+  72: { devanagari: 'तमोगुण', transliteration: 'tamoguṇa', category: 'goal' }
 };
 
 const FINAL_ROPES: Record<number, number> = {
     14: 31, 17: 37, 20: 38, 22: 40, 27: 46, 30: 51, 45: 55, 53: 68, 57: 66, 62: 70,
-    9: 26, 
-    37: 49, 
-    40: 59, 
+    9: 26, 37: 49, 40: 59, 
 };
 
-const CURRENT_SNAKES: Record<number, number> = {
+const CURRENT_SNAKES: Record<number, number> = { // Note: Renamed from FINAL_SNAKES for clarity
     13: 3, 23: 6, 24: 7, 29: 8, 32: 11, 43: 2, 48: 15, 54: 35, 58: 5, 60: 21, 63: 26,
-    3: 1, 
-    4: 1, 
-    7: 1, 
+    3: 1, 4: 1, 7: 1, 
 };
+
 
 const initialPlayers: SarpRajjuPlayer[] = [
   { id: 0, position: 0, color: 'bg-rose-600', textColor: 'text-white' },
@@ -153,7 +122,13 @@ export function SarpRajjuBoard() {
   const [currentPlayerIndex, setCurrentPlayerIndex] = useState(0);
   const [diceRoll, setDiceRoll] = useState<number | null>(null);
   const [winner, setWinner] = useState<SarpRajjuPlayer | null>(null);
-  const [gameMessage, setGameMessage] = useState<string>(`Player 1's turn. Roll the dice!`);
+  const [gameMessage, setGameMessage] = useState<string>('');
+  const { t } = useLanguage(); // Use language context
+
+  useEffect(() => {
+    setGameMessage(t('sarpRajjuInitialMessage_player1') || "Player 1's turn. Roll the dice!");
+  }, [t]);
+
 
   useEffect(() => {
     const newBoard: SarpRajjuSquare[] = [];
@@ -170,7 +145,6 @@ export function SarpRajjuBoard() {
 
   const displayBoard = useMemo(() => {
     if (boardData.length === 0) return [];
-    
     const grid: (SarpRajjuSquare | null)[][] = Array(NUM_ROWS).fill(null).map(() => Array(NUM_COLS).fill(null));
     let currentSquareId = 1;
     for (let r = NUM_ROWS - 1; r >= 0; r--) { 
@@ -191,7 +165,6 @@ export function SarpRajjuBoard() {
     return grid;
   }, [boardData]);
 
-
   const rollDice = () => {
     if (winner) return;
     const roll = Math.floor(Math.random() * 6) + 1;
@@ -202,13 +175,13 @@ export function SarpRajjuBoard() {
   const movePlayer = (steps: number) => {
     const playerToMove = players[currentPlayerIndex];
     let newPosition = playerToMove.position === 0 ? steps : playerToMove.position + steps;
-    let message = `Player ${playerToMove.id + 1} rolled a ${steps}.`;
+    let message = t('sarpRajjuPlayerRolled', { playerNum: playerToMove.id + 1, steps });
     
     if (newPosition > BOARD_SIZE) {
       newPosition = BOARD_SIZE - (newPosition - BOARD_SIZE); 
-      message += ` Overshot! Bounced back to ${newPosition}`;
+      message += ` ${t('sarpRajjuOvershot', { newPosition })}`;
     } else {
-      message += ` Moved to square ${newPosition}`;
+      message += ` ${t('sarpRajjuMovedTo', { position: newPosition })}`;
     }
     
     const currentSquareData = boardData.find(sq => sq.id === newPosition);
@@ -218,13 +191,13 @@ export function SarpRajjuBoard() {
 
     if (currentSquareData?.isRopeStart) {
       const ropeEndPosition = currentSquareData.isRopeStart;
-      message += `. Climbed a Ladder (Virtue) from ${newPosition} to ${ropeEndPosition}!`;
+      message += `. ${t('sarpRajjuClimbedLadder', { from: newPosition, to: ropeEndPosition })}`;
       newPosition = ropeEndPosition;
       const destSquareData = boardData.find(sq => sq.id === newPosition);
       if (destSquareData?.details) message += ` (${destSquareData.details.devanagari})`;
     } else if (currentSquareData?.isSnakeHead) {
       const snakeEndPosition = currentSquareData.isSnakeHead;
-      message += `. Slid down a Snake (Vice) from ${newPosition} to ${snakeEndPosition}!`;
+      message += `. ${t('sarpRajjuSlidSnake', { from: newPosition, to: snakeEndPosition })}`;
       newPosition = snakeEndPosition;
       const destSquareData = boardData.find(sq => sq.id === newPosition);
       if (destSquareData?.details) message += ` (${destSquareData.details.devanagari})`;
@@ -237,12 +210,12 @@ export function SarpRajjuBoard() {
 
     if (newPosition === BOARD_SIZE) {
       setWinner(playerToMove);
-      const finalSquareName = FINAL_SQUARE_DETAILS[BOARD_SIZE]?.devanagari || 'the end';
-      setGameMessage(`Player ${playerToMove.id + 1} attains ${finalSquareName}! 🎉`);
+      const finalSquareName = FINAL_SQUARE_DETAILS[BOARD_SIZE]?.devanagari || t('sarpRajjuTheEnd');
+      setGameMessage(t('sarpRajjuWinner', { playerNum: playerToMove.id + 1, finalSquareName }));
     } else {
       const nextPlayerIndex = (currentPlayerIndex + 1) % players.length;
       setCurrentPlayerIndex(nextPlayerIndex);
-      setGameMessage(message + `\nPlayer ${nextPlayerIndex + 1}'s turn.`);
+      setGameMessage(message + `\n${t('sarpRajjuNextPlayerTurn', { playerNum: nextPlayerIndex + 1 })}`);
     }
   };
 
@@ -251,13 +224,13 @@ export function SarpRajjuBoard() {
     setCurrentPlayerIndex(0);
     setDiceRoll(null);
     setWinner(null);
-    setGameMessage(`Player 1's turn. Roll the dice!`);
+    setGameMessage(t('sarpRajjuInitialMessage_player1') || "Player 1's turn. Roll the dice!");
   };
   
   const getSquareClasses = (square: SarpRajjuSquare | null): string => {
     if (!square || !square.details) return 'bg-amber-50 dark:bg-stone-700'; 
     
-    let classes = "border border-amber-700 dark:border-amber-500 aspect-square flex flex-col items-center justify-center p-0.5 relative text-center shadow-sm hover:shadow-md transition-shadow text-[0.45rem] leading-tight ";
+    let classes = "border border-amber-700 dark:border-amber-500 aspect-square flex flex-col items-center justify-center p-0.5 relative text-center shadow-sm hover:shadow-md transition-shadow text-[0.45rem] leading-none ";
 
     const category = square.details.category;
     const isSnake = square.isSnakeHead;
@@ -276,7 +249,7 @@ export function SarpRajjuBoard() {
     } else if (category === 'special-loka') {
         if (square.id === 6) classes += "bg-yellow-300 dark:bg-yellow-500"; 
         else if (square.id === 12) classes += "bg-orange-300 dark:bg-orange-500"; 
-        else if (square.id === 14) classes += "bg-pink-300 dark:bg-pink-500"; 
+        else if (square.id === 14) classes += "bg-pink-300 dark:bg-pink-500"; // 14 is Susangati, not typically a loka
         else if (square.id === 28) classes += "bg-green-400 dark:bg-green-600"; 
         else if (square.id === 41) classes += "bg-blue-400 dark:bg-blue-600";   
         else if (square.id === 50) classes += "bg-indigo-400 dark:bg-indigo-600"; 
@@ -292,22 +265,22 @@ export function SarpRajjuBoard() {
   }
 
   if (displayBoard.length === 0) {
-    return <div className="text-center p-8">Loading Sarp-Rajju board...</div>;
+    return <div className="text-center p-8">{t('sarpRajjuLoadingBoard') || 'Loading Sarp-Rajju board...'}</div>;
   }
 
   return (
     <Card className="mt-8 shadow-xl overflow-hidden bg-amber-50 dark:bg-stone-800">
       <CardHeader className="bg-gradient-to-r from-amber-200 via-amber-100 to-amber-200 dark:from-stone-700 dark:via-stone-800 dark:to-stone-700 border-b border-amber-400 dark:border-stone-600">
-        <CardTitle className="text-2xl font-semibold text-amber-800 dark:text-amber-200">Sarp-Rajju Game</CardTitle>
+        <CardTitle className="text-2xl font-semibold text-amber-800 dark:text-amber-200">{t('sarpRajjuGameTitle') || 'Sarp-Rajju Game'}</CardTitle>
         <CardDescription className="text-amber-700 dark:text-amber-300">
-          Navigate the karmic path. Ladders ascend, Snakes descend. Reach {FINAL_SQUARE_DETAILS[BOARD_SIZE]?.devanagari || 'the end'} (Square {BOARD_SIZE}).
+          {t('sarpRajjuGameDescription', { finalSquareName: FINAL_SQUARE_DETAILS[BOARD_SIZE]?.devanagari || t('sarpRajjuTheEnd'), boardSize: BOARD_SIZE })}
         </CardDescription>
       </CardHeader>
       <CardContent className="p-2 sm:p-4 md:p-6">
         <div 
             className="grid gap-px border-2 border-amber-600 dark:border-amber-400 rounded-sm p-0.5 shadow-xl bg-amber-200 dark:bg-stone-900"
             style={{ gridTemplateColumns: `repeat(${NUM_COLS}, minmax(0, 1fr))` }}
-            aria-label="Sarp-Rajju game board"
+            aria-label={t('sarpRajjuBoardAriaLabel') || "Sarp-Rajju game board"}
         >
           {displayBoard.map((row, rowIndex) => 
             row.map((square, colIndex) => {
@@ -318,7 +291,7 @@ export function SarpRajjuBoard() {
                   className={getSquareClasses(square)}
                   title={`${square.id}: ${square.details.devanagari} (${square.details.transliteration})`}
                   role="gridcell"
-                  aria-label={`Square ${square.id}, ${square.details.devanagari}, ${square.details.transliteration}`}
+                  aria-label={`${t('squareLabel') || 'Square'} ${square.id}, ${square.details.devanagari}, ${square.details.transliteration}`}
                 >
                   <span className="absolute top-[1px] left-[1px] text-black/60 dark:text-white/60 text-[0.4rem] font-mono">{square.id}</span>
                   
@@ -328,8 +301,8 @@ export function SarpRajjuBoard() {
                   </div>
 
                   <div className="absolute bottom-0.5 right-0.5 flex">
-                    {square.isRopeStart && <LadderIcon className="h-3 w-3 text-emerald-700 dark:text-emerald-300" title={`Ladder to ${square.isRopeStart}`} />}
-                    {square.isSnakeHead && <SnakeIcon className="h-3 w-3 text-red-700 dark:text-red-300" title={`Snake to ${square.isSnakeHead}`} />}
+                    {square.isRopeStart && <LadderIcon className="h-3 w-3 text-emerald-700 dark:text-emerald-300" title={`${t('ladderToLabel') || 'Ladder to'} ${square.isRopeStart}`} />}
+                    {square.isSnakeHead && <SnakeIcon className="h-3 w-3 text-red-700 dark:text-red-300" title={`${t('snakeToLabel') || 'Snake to'} ${square.isSnakeHead}`} />}
                   </div>
                   
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
@@ -338,7 +311,7 @@ export function SarpRajjuBoard() {
                         <div 
                             key={`player-${p.id}-at-${square.id}`} 
                             className={`w-3 h-3 sm:w-4 sm:h-4 rounded-full ${p.color} border-2 border-white dark:border-gray-900 shadow-lg flex items-center justify-center ${p.textColor} text-[0.5rem] sm:text-xs font-bold transform scale-110`}
-                            title={`Player ${p.id + 1}`}
+                            title={`${t('playerLabel') || 'Player'} ${p.id + 1}`}
                         >
                           P{p.id + 1}
                         </div>
@@ -358,38 +331,37 @@ export function SarpRajjuBoard() {
           
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             {diceRoll !== null && !winner && (
-                <p className="text-xl text-foreground">Dice Roll: <span className="font-bold text-accent text-3xl">{diceRoll}</span></p>
+                <p className="text-xl text-foreground">{t('diceRollLabel') || 'Dice Roll'}: <span className="font-bold text-accent text-3xl">{diceRoll}</span></p>
             )}
             {!winner ? (
               <Button onClick={rollDice} className="bg-accent hover:bg-accent/90 text-accent-foreground px-6 py-3 text-lg shadow-md">
-                <Dices className="mr-2 h-6 w-6" /> Roll (Player {players[currentPlayerIndex].id + 1})
+                <Dices className="mr-2 h-6 w-6" /> {t('sarpRajjuRollButton', { playerNum: players[currentPlayerIndex].id + 1})}
               </Button>
             ) : (
                  <p className="text-2xl font-bold text-green-500">
-                    Player {winner.id + 1} is the Winner!
+                    {t('sarpRajjuWinnerMessage', { playerNum: winner.id + 1 })}
                 </p>
             )}
             <Button onClick={resetGame} variant="outline" className="border-amber-600 text-amber-700 hover:bg-amber-100 dark:border-amber-400 dark:text-amber-300 dark:hover:bg-stone-700 px-6 py-3 text-lg shadow-md">
-              <RotateCcw className="mr-2 h-5 w-5" /> Reset
+              <RotateCcw className="mr-2 h-5 w-5" /> {t('resetButtonLabel') || 'Reset'}
             </Button>
           </div>
         </div>
         
         <div className="mt-6 p-3 border border-dashed border-amber-500/50 dark:border-stone-600/50 rounded-md bg-amber-50 dark:bg-stone-800 text-xs text-amber-700 dark:text-amber-300">
-            <h4 className="font-semibold text-amber-800 dark:text-amber-200 mb-1">Legend:</h4>
+            <h4 className="font-semibold text-amber-800 dark:text-amber-200 mb-1">{t('legendTitle') || 'Legend'}:</h4>
             <div className="grid grid-cols-2 gap-x-2 gap-y-1">
-                <p><LadderIcon className="inline h-4 w-4 mr-1 text-emerald-600 dark:text-emerald-400" /> Ladder (Virtue) - Ascend</p>
-                <p><SnakeIcon className="inline h-4 w-4 mr-1 text-red-600 dark:text-red-400" /> Snake (Vice) - Descend</p>
-                <p><span className="inline-block w-3 h-3 rounded-sm bg-yellow-400 align-middle mr-1 border border-amber-600"></span> Goal Squares</p>
-                <p><span className="inline-block w-3 h-3 rounded-sm bg-lime-200 align-middle mr-1 border border-amber-600"></span> Virtue Squares</p>
-                <p><span className="inline-block w-3 h-3 rounded-sm bg-rose-300 align-middle mr-1 border border-amber-600"></span> Vice Squares</p>
-                <p><span className="inline-block w-3 h-3 rounded-sm bg-sky-200 align-middle mr-1 border border-amber-600"></span> Loka Squares</p>
+                <p><LadderIcon className="inline h-4 w-4 mr-1 text-emerald-600 dark:text-emerald-400" /> {t('legendLadder') || 'Ladder (Virtue) - Ascend'}</p>
+                <p><SnakeIcon className="inline h-4 w-4 mr-1 text-red-600 dark:text-red-400" /> {t('legendSnake') || 'Snake (Vice) - Descend'}</p>
+                <p><span className="inline-block w-3 h-3 rounded-sm bg-yellow-400 align-middle mr-1 border border-amber-600"></span> {t('legendGoalSquares') || 'Goal Squares'}</p>
+                <p><span className="inline-block w-3 h-3 rounded-sm bg-lime-200 align-middle mr-1 border border-amber-600"></span> {t('legendVirtueSquares') || 'Virtue Squares'}</p>
+                <p><span className="inline-block w-3 h-3 rounded-sm bg-rose-300 align-middle mr-1 border border-amber-600"></span> {t('legendViceSquares') || 'Vice Squares'}</p>
+                <p><span className="inline-block w-3 h-3 rounded-sm bg-sky-200 align-middle mr-1 border border-amber-600"></span> {t('legendLokaSquares') || 'Loka Squares'}</p> {/* Generic 'Loka' since colors vary */}
             </div>
-            <p className="mt-2">Player 1: <span className={`inline-block w-3 h-3 rounded-full ${initialPlayers[0]?.color} align-middle mr-1 shadow`}></span> Player 2: <span className={`inline-block w-3 h-3 rounded-full ${initialPlayers[1]?.color} align-middle mr-1 shadow`}></span></p>
-            <p className="mt-1">Goal: Be the first to reach square {BOARD_SIZE} ({FINAL_SQUARE_DETAILS[BOARD_SIZE]?.devanagari || 'the end'}).</p>
+            <p className="mt-2">{t('player1Label') || 'Player 1'}: <span className={`inline-block w-3 h-3 rounded-full ${initialPlayers[0]?.color} align-middle mr-1 shadow`}></span> {t('player2Label') || 'Player 2'}: <span className={`inline-block w-3 h-3 rounded-full ${initialPlayers[1]?.color} align-middle mr-1 shadow`}></span></p>
+            <p className="mt-1">{t('sarpRajjuGoalDescription', { boardSize: BOARD_SIZE, finalSquareName: FINAL_SQUARE_DETAILS[BOARD_SIZE]?.devanagari || t('sarpRajjuTheEnd') })}</p>
         </div>
       </CardContent>
     </Card>
   );
 }
-

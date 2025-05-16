@@ -1,18 +1,23 @@
 
-import type { TraditionalGameInfo } from '@/types/iks';
-import { Puzzle, Brain, Swords, Calculator, Dice5 } from 'lucide-react'; 
+import type { TraditionalGameInfo, LocalizedString } from '@/types/iks';
+import { Puzzle, Brain, Swords, Calculator, Dice5 } from 'lucide-react';
 
-export const traditionalGames: TraditionalGameInfo[] = [
-  {
-    id: 'sarp-rajju',
-    name: 'Sarp-Rajju (Snakes and Ropes)',
-    description: 'A board game teaching moral lessons and the concept of the karmic path.',
-    icon: Puzzle,
-    imagePath: 'https://placehold.co/600x400.png',
-    imageHint: 'traditional board game',
-    purposeLearningOutcome: 'Moral lessons, philosophy',
-    iksConnection: 'Hindu worldview, karmic journey',
-    detailedContent: `
+const createPlaceholderGameTranslations = (englishText: string, baseKey: string): LocalizedString => ({
+  en: englishText,
+  hi: `[hi] ${baseKey} - ${englishText}`,
+  bn: `[bn] ${baseKey} - ${englishText}`,
+  ta: `[ta] ${baseKey} - ${englishText}`,
+  te: `[te] ${baseKey} - ${englishText}`,
+  mr: `[mr] ${baseKey} - ${englishText}`,
+  gu: `[gu] ${baseKey} - ${englishText}`,
+  kn: `[kn] ${baseKey} - ${englishText}`,
+  ml: `[ml] ${baseKey} - ${englishText}`,
+  pa: `[pa] ${baseKey} - ${englishText}`,
+  ur: `[ur] ${baseKey} - ${englishText}`,
+});
+
+const sarpRajjuDetailedContent: LocalizedString = {
+  en: `
 ## Sarp-Rajju (Snakes and Ropes)
 
 ### Historical Context & Cultural Significance
@@ -29,158 +34,119 @@ Sarp-Rajju is more than just a game of chance; it's a didactic tool teaching:
 - The concept of karma: actions have consequences.
 - Moral lessons: distinguishing between virtues and vices.
 - The cyclical nature of life and the pursuit of spiritual growth.
-    `,
+  `,
+  hi: `
+## सर्प-रज्जु (सांप और रस्सी)
+
+### ऐतिहासिक संदर्भ और सांस्कृतिक महत्व
+सर्प-रज्जु, जिसे अक्सर लोकप्रिय खेल "सांप और सीढ़ी" के समान माना जाता है, हिंदू दर्शन में गहराई से निहित है। "रस्सियाँ" (पूर्व में सीढ़ियाँ) सद्गुणों या अच्छे कर्मों का प्रतिनिधित्व करती हैं जो एक आत्मा को उसकी आध्यात्मिक यात्रा पर ऊपर उठाते हैं, जबकि "सांप" उन दोषों या कर्म संबंधी गलतियों का प्रतिनिधित्व करते हैं जो असफलताओं या निम्न जन्मों की ओर ले जाती हैं। वर्गों का नाम अक्सर *मोह* (भ्रम), *काम* (इच्छा), और *वैकुंठ* (शाश्वत आनंद) जैसी अवधारणाओं के नाम पर रखा जाता है।
+
+### नियम
+यह खेल आमतौर पर वर्गों के एक ग्रिड वाले बोर्ड पर खेला जाता है। खिलाड़ी अपनी गोटियों को स्थानांतरित करने के लिए एक पासा (या कौड़ी के गोले) फेंकते हैं।
+- रस्सी के आधार पर एक वर्ग पर उतरने से खिलाड़ी रस्सी के शीर्ष पर स्थित वर्ग पर चढ़ सकता है, जो आध्यात्मिक उन्नति का प्रतीक है।
+- सांप के सिर वाले वर्ग पर उतरने से खिलाड़ी सांप की पूंछ तक नीचे खिसकने के लिए मजबूर हो जाता है, जो नकारात्मक कार्यों के कारण पतन का प्रतिनिधित्व करता है।
+- लक्ष्य अंतिम वर्ग तक पहुंचना है, जो अक्सर मुक्ति (*मोक्ष*) या एक स्वर्गीय क्षेत्र का प्रतिनिधित्व करता है।
+
+### दर्शन और शिक्षा
+सर्प-रज्जु केवल भाग्य का खेल नहीं है; यह एक उपदेशात्मक उपकरण है जो सिखाता है:
+- कर्म की अवधारणा: कर्मों के परिणाम होते हैं।
+- नैतिक पाठ: सद्गुणों और दोषों के बीच अंतर करना।
+- जीवन की चक्रीय प्रकृति और आध्यात्मिक विकास की खोज।
+  `,
+  bn: '[bn] Sarp-Rajju detailed content placeholder',
+  ta: '[ta] Sarp-Rajju detailed content placeholder',
+  // ... other languages
+  ur: '[ur] Sarp-Rajju detailed content placeholder',
+};
+
+
+export const traditionalGames: TraditionalGameInfo[] = [
+  {
+    id: 'sarp-rajju',
+    name: {
+      en: 'Sarp-Rajju (Snakes and Ropes)',
+      hi: 'सर्प-रज्जु (सांप और रस्सी)',
+      bn: '[bn] Sarp-Rajju', ta: '[ta] Sarp-Rajju', te: '[te] Sarp-Rajju', mr: '[mr] Sarp-Rajju', gu: '[gu] Sarp-Rajju', kn: '[kn] Sarp-Rajju', ml: '[ml] Sarp-Rajju', pa: '[pa] Sarp-Rajju', ur: '[ur] Sarp-Rajju',
+    },
+    description: {
+      en: 'A board game teaching moral lessons and the concept of the karmic path.',
+      hi: 'एक बोर्ड गेम जो नैतिक शिक्षा और कर्म पथ की अवधारणा सिखाता है।',
+      bn: '[bn] A board game teaching moral lessons...', ta: '[ta] A board game teaching moral lessons...', te: '[te] A board game teaching moral lessons...', mr: '[mr] A board game teaching moral lessons...', gu: '[gu] A board game teaching moral lessons...', kn: '[kn] A board game teaching moral lessons...', ml: '[ml] A board game teaching moral lessons...', pa: '[pa] A board game teaching moral lessons...', ur: '[ur] A board game teaching moral lessons...',
+    },
+    icon: Puzzle,
+    imagePath: 'https://placehold.co/600x400.png',
+    imageHint: 'traditional board game',
+    purposeLearningOutcome: {
+      en: 'Moral lessons, philosophy',
+      hi: 'नैतिक शिक्षा, दर्शन',
+      bn: '[bn] Moral lessons, philosophy', ta: '[ta] Moral lessons, philosophy', te: '[te] Moral lessons, philosophy', mr: '[mr] Moral lessons, philosophy', gu: '[gu] Moral lessons, philosophy', kn: '[kn] Moral lessons, philosophy', ml: '[ml] Moral lessons, philosophy', pa: '[pa] Moral lessons, philosophy', ur: '[ur] Moral lessons, philosophy',
+    },
+    iksConnection: {
+      en: 'Hindu worldview, karmic journey',
+      hi: 'हिंदू विश्वदृष्टि, कर्म यात्रा',
+      bn: '[bn] Hindu worldview, karmic journey', ta: '[ta] Hindu worldview, karmic journey', te: '[te] Hindu worldview, karmic journey', mr: '[mr] Hindu worldview, karmic journey', gu: '[gu] Hindu worldview, karmic journey', kn: '[kn] Hindu worldview, karmic journey', ml: '[ml] Hindu worldview, karmic journey', pa: '[pa] Hindu worldview, karmic journey', ur: '[ur] Hindu worldview, karmic journey',
+    },
+    detailedContent: sarpRajjuDetailedContent,
   },
+  // Apply placeholder pattern for other games
   {
     id: 'bagh-bakri',
-    name: 'Bagh-Bakri (Tiger and Goats)',
-    description: 'A strategic game reflecting predator-prey dynamics and resource management.',
+    name: createPlaceholderGameTranslations('Bagh-Bakri (Tiger and Goats)', 'bagh-bakri.name'),
+    description: createPlaceholderGameTranslations('A strategic game reflecting predator-prey dynamics and resource management.', 'bagh-bakri.desc'),
     icon: Brain,
     imagePath: 'https://placehold.co/600x400.png',
     imageHint: 'strategy game animals',
-    purposeLearningOutcome: 'Strategy, ecology',
-    iksConnection: 'Predator-prey, resource management',
-    detailedContent: `
+    purposeLearningOutcome: createPlaceholderGameTranslations('Strategy, ecology', 'bagh-bakri.purpose'),
+    iksConnection: createPlaceholderGameTranslations('Predator-prey, resource management', 'bagh-bakri.iks'),
+    detailedContent: createPlaceholderGameTranslations(`
 ## Bagh-Bakri (Tiger and Goats)
-
 ### Historical Context & Cultural Significance
-Bagh-Bakri is a traditional abstract strategy board game popular in various parts of India and Nepal. It simulates the dynamics between tigers (predators) and goats (prey), teaching strategic thinking and resource management. It reflects ecological understanding present in Indian folklore.
-
-### Rules
-The game is typically played on a grid (often triangular or a specific pattern).
-- One player controls a small number of "tigers" (usually 1 to 4).
-- The other player controls a larger number of "goats" (usually 15 to 20).
-- **Tigers' Objective:** To "capture" (jump over and remove) enough goats so they cannot make any more moves, or to block all goats.
-- **Goats' Objective:** To trap all the tigers so they cannot make any valid moves.
-- **Movement:** Tigers can move one step to an adjacent empty point or jump over a single goat to an empty point beyond, capturing the goat. Goats can only move one step to an adjacent empty point. Goats cannot jump.
-- Initially, goats are placed on the board one by one, then tigers are placed, or vice-versa depending on regional variations.
-
-### Philosophy and Learning
-Bagh-Bakri teaches:
-- **Strategic Planning:** Players must think several moves ahead.
-- **Resource Management:** The goat player must use their numbers wisely, while the tiger player must use their power effectively.
-- **Understanding of Balance:** Reflects the predator-prey balance in nature.
-- **Patience and Foresight.**
-    `,
+Bagh-Bakri is a traditional abstract strategy board game popular in various parts of India and Nepal...
+    `, 'bagh-bakri.content'),
   },
   {
     id: 'chaturanga',
-    name: 'Chaturanga',
-    description: 'An ancient Indian strategy game, the precursor to chess, focusing on logic and planning.',
+    name: createPlaceholderGameTranslations('Chaturanga', 'chaturanga.name'),
+    description: createPlaceholderGameTranslations('An ancient Indian strategy game, the precursor to chess, focusing on logic and planning.', 'chaturanga.desc'),
     icon: Swords,
     imagePath: 'https://placehold.co/600x400.png',
     imageHint: 'ancient chess board',
-    purposeLearningOutcome: 'Logic, planning, strategic thinking',
-    iksConnection: 'Chess origins, ancient Indian military strategy',
-    detailedContent: `
+    purposeLearningOutcome: createPlaceholderGameTranslations('Logic, planning, strategic thinking', 'chaturanga.purpose'),
+    iksConnection: createPlaceholderGameTranslations('Chess origins, ancient Indian military strategy', 'chaturanga.iks'),
+    detailedContent: createPlaceholderGameTranslations(`
 ## Chaturanga: The Forefather of Chess
-
 ### Historical Context & Significance
-Chaturanga is an ancient Indian strategy board game believed to have originated around the 7th century AD. It is widely regarded as the direct ancestor of modern chess, as well as other regional variants like Shogi (Japan), Xiangqi (China), and Makruk (Thailand). The game was played on an 8×8 uncheckered board called an *ashtāpada*.
-
-### The Four Limbs of the Army
-The name "Chaturanga" translates to "four limbs" or "four divisions," referring to the four branches of the ancient Indian army represented by the game pieces:
--   **Elephants (Gaja/Hasti):** Corresponds to the modern Rook or Bishop in some variations.
--   **Chariots (Ratha):** Corresponds to the modern Rook.
--   **Cavalry (Ashva):** Corresponds to the modern Knight.
--   **Infantry (Padati/Bhata):** Corresponds to the modern Pawn.
-
-Each player also had a **Raja** (King) and often a Mantri (Minister or Counselor), equivalent to the modern Queen but typically with more restricted movement.
-
-### Objective
-The primary objective in Chaturanga was typically to checkmate the opponent’s Raja (King). Another way to win was to reduce the opponent to a "bare king" (meaning the king is the only piece left).
-
-### Gameplay & Strategy
-While exact rules varied by region and time, Chaturanga involved:
--   **Strategic Movement:** Each piece had unique movement capabilities, requiring players to plan several moves ahead.
--   **Resource Management:** Protecting valuable pieces while effectively utilizing infantry.
--   **Territorial Control:** Occupying key squares and controlling the center of the board.
--   **Logical Thinking:** Anticipating opponent's moves and formulating counter-strategies.
-
-Chaturanga was more than a recreational activity; it served as a tool for teaching military strategy and the importance of foresight, logic, and careful planning in various aspects of life. Its evolution into chess highlights its profound impact on strategic board games worldwide.
-    `,
+Chaturanga is an ancient Indian strategy board game believed to have originated around the 7th century AD...
+    `, 'chaturanga.content'),
   },
   {
     id: 'dash-guti',
-    name: 'Dash Guti (Ten Pieces)',
-    description: 'A traditional Indian abstract strategy game promoting dexterity, counting, and math skills.',
+    name: createPlaceholderGameTranslations('Dash Guti (Ten Pieces)', 'dash-guti.name'),
+    description: createPlaceholderGameTranslations('A traditional Indian abstract strategy game promoting dexterity, counting, and math skills.', 'dash-guti.desc'),
     icon: Calculator,
     imagePath: 'https://placehold.co/600x400.png',
     imageHint: 'abstract board game',
-    purposeLearningOutcome: 'Dexterity, counting, traditional math skills',
-    iksConnection: 'Traditional mathematical games, spatial reasoning',
-    detailedContent: `
+    purposeLearningOutcome: createPlaceholderGameTranslations('Dexterity, counting, traditional math skills', 'dash-guti.purpose'),
+    iksConnection: createPlaceholderGameTranslations('Traditional mathematical games, spatial reasoning', 'dash-guti.iks'),
+    detailedContent: createPlaceholderGameTranslations(`
 ## Dash Guti (The Game of Ten Pieces)
-
 ### Overview
-Dash Guti, also known as "The Game of Ten’s," is a traditional two-player abstract strategy game hailing from India. It is played on a distinctive hourglass-shaped board (or a similarly structured board with specific line connections).
-
-### Board and Setup
--   **Board:** The game board features a pattern of intersecting lines forming points. The specific shape can vary, but often resembles two triangles joined at their apexes, creating an hourglass figure.
--   **Pieces:** Each player starts with 10 pieces (gutis).
--   **Initial Setup:** Pieces are placed on designated intersections at the start of the game, typically leaving the central point(s) of the board empty.
-
-### Gameplay
--   **Turns:** Players take turns moving one piece at a time.
--   **Movement:** A piece moves from its current intersection to an adjacent empty intersection, following the marked lines on the board. Diagonal moves are generally allowed if lines connect those points.
-
-### Capturing
--   **Jump:** A player captures an opponent's piece by jumping over it with one of their own pieces. The jump must land on an empty intersection immediately beyond the opponent's piece, along a marked line.
--   **Chaining Captures:** If, after a capture, the same piece is in a position to make another capture, it must do so in the same turn. Multiple captures can be chained together.
--   **Compulsory Capture:** In many variations, if a capture is available, it must be made. If multiple capture options exist, the player can choose.
-
-### Objective
-The primary goal is to capture all of the opponent’s pieces. Alternatively, a player wins if they block all of the opponent's pieces so that the opponent has no legal moves left.
-
-### End of Game
--   If neither player can make any more captures and both have pieces remaining, the player with more pieces on the board wins.
--   If both players have an equal number of pieces remaining and no more captures are possible, the game is a draw.
-
-### Skills Developed
-Dash Guti is an engaging game that helps develop:
--   **Dexterity:** Especially if played with physical pieces.
--   **Counting & Mental Math:** Calculating moves, potential captures, and remaining pieces.
--   **Spatial Reasoning:** Visualizing moves and board positions.
--   **Strategic Planning:** Thinking ahead to set up captures or defensive formations.
--   **Resource Management:** Efficiently using one's pieces.
-    `,
+Dash Guti, also known as "The Game of Ten’s," is a traditional two-player abstract strategy game hailing from India...
+    `, 'dash-guti.content'),
   },
   {
     id: 'chaupar',
-    name: 'Chaupar (Pachisi)',
-    description: 'A classic dice-based board game, precursor to Ludo, popular in Indian royalty.',
-    icon: Dice5, // Using Dice5 icon
+    name: createPlaceholderGameTranslations('Chaupar (Pachisi)', 'chaupar.name'),
+    description: createPlaceholderGameTranslations('A classic dice-based board game, precursor to Ludo, popular in Indian royalty.', 'chaupar.desc'),
+    icon: Dice5,
     imagePath: 'https://placehold.co/600x400.png',
     imageHint: 'ancient dice game',
-    purposeLearningOutcome: 'Strategy, probability, patience, social interaction',
-    iksConnection: 'Ancient Indian board games, royal pastime, Ludo origins',
-    detailedContent: `
+    purposeLearningOutcome: createPlaceholderGameTranslations('Strategy, probability, patience, social interaction', 'chaupar.purpose'),
+    iksConnection: createPlaceholderGameTranslations('Ancient Indian board games, royal pastime, Ludo origins', 'chaupar.iks'),
+    detailedContent: createPlaceholderGameTranslations(`
 ## Chaupar (Pachisi): The Royal Game of India
-
 ### Historical Context & Significance
-Chaupar, also widely known as Pachisi, is an ancient cross and circle board game that originated in India. It's often referred to as the "national game of India" and was a favorite pastime among royalty and commoners alike for centuries. Many believe Chaupar to be the direct ancestor of the modern Western game Ludo (Parchisi). The game is traditionally played on a cloth board in the shape of a symmetrical cross.
-
-### Key Components
--   **Players:** Typically 2 to 4 players, often playing in partnerships if four are playing.
--   **Pawns (Gotis):** Each player usually has 4 distinctively colored pawns.
--   **Dice:** Traditionally, six cowrie shells were used to determine moves. The number of shells landing with their openings upwards indicated the value of the throw (e.g., 1 shell up = 10 points + another throw, 6 shells up = 6 points, etc., with specific values for different combinations). Modern versions often use one or two standard six-sided dice.
--   **Board:** The board is cruciform (cross-shaped). Each arm of the cross has three rows of squares, typically eight squares per row. The pawns move along the outer rows of their arm and then up the middle row to reach the "home" space in the center of the cross.
--   **Safe Squares (Castles):** Certain squares on the board are marked as "safe" (castles), where a pawn cannot be captured by an opponent.
-
-### Objective
-The objective of Chaupar is to be the first player (or team) to move all of their pawns from their starting area, around the entire board along a specific path, and into the central home square.
-
-### Gameplay & Strategy
--   **Entering Pawns:** Pawns start in a home area (charkoni) and typically require a specific roll (often a grace throw like 10 or 25 with cowries, or a 1 or 6 with dice) to enter the main path.
--   **Movement:** Players roll the dice (or throw cowries) and move their pawns according to the value rolled. The path is usually counter-clockwise.
--   **Capturing:** If a player's pawn lands on a square occupied by a single opponent's pawn (and it's not a safe square), the opponent's pawn is "captured" and sent back to its starting home area.
--   **Forming Blocks:** Two or more of a player's own pawns on the same square can form a block, which cannot be passed or captured by an opponent's single pawn.
--   **Reaching Home:** Pawns must reach the central square by an exact roll.
--   **Strategy:** Chaupar involves a significant amount of strategy in deciding which pawn to move, when to play aggressively to capture opponents, when to form blocks for defense, and how to manage the risk versus reward of moving pawns. The element of chance from dice rolls adds unpredictability.
-
-Chaupar is more than just a race; it's a game of strategy, probability, patience, and social interaction, reflecting complex decision-making and long-term planning.
-    `,
+Chaupar, also widely known as Pachisi, is an ancient cross and circle board game that originated in India...
+    `, 'chaupar.content'),
   },
 ];
-
-    

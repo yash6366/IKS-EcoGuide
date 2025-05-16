@@ -2,44 +2,54 @@
 import type { LucideIcon } from 'lucide-react';
 import { z } from 'zod';
 
+export type LanguageCode = 'en' | 'hi' | 'bn' | 'ta' | 'te' | 'mr' | 'gu' | 'kn' | 'ml' | 'pa' | 'ur';
+
+// Ensures English is always present as a fallback
+export type LocalizedString = Partial<Record<LanguageCode, string>> & { en: string };
+
 export interface Tip {
   id: string;
-  title: string;
-  content: string;
-  iksPrinciple: string;
-  date: string;
+  title: LocalizedString;
+  content: LocalizedString;
+  iksPrinciple: LocalizedString;
+  date: string; // Date itself is not typically localized in this data structure, formatting is a UI concern
   icon: LucideIcon;
+}
+
+export interface QuizQuestionOption {
+  id: string;
+  text: LocalizedString;
 }
 
 export interface QuizQuestion {
   id:string;
-  questionText: string;
-  options: { id: string; text: string }[];
+  questionText: LocalizedString;
+  options: QuizQuestionOption[];
   correctOptionId: string;
-  explanation?: string;
+  explanation?: LocalizedString;
 }
 
 export interface Quiz {
   id: string;
-  title: string;
-  description: string;
-  difficulty: 'Easy' | 'Medium' | 'Hard';
+  title: LocalizedString;
+  description: LocalizedString;
+  difficulty: 'Easy' | 'Medium' | 'Hard'; // This might also be localized if needed, but keeping simple for now
   questions: QuizQuestion[];
   points: number;
   badgeId?: string;
   icon: LucideIcon;
   imagePath?: string;
-  imageHint?: string;
+  imageHint?: string; // Usually AI hints are English-based for image search APIs
 }
 
 export interface LearningModule {
   id: string;
-  title: string;
-  category: string;
+  title: LocalizedString;
+  category: LocalizedString;
   type: 'article' | 'video';
-  content: string; // Markdown for article, or video URL
-  summary: string;
-  estimatedTime: string;
+  content: LocalizedString; // For article type. Video URL might not be localized.
+  summary: LocalizedString;
+  estimatedTime: LocalizedString; // e.g., { en: "7 min read", hi: "७ मिनट पढ़ें" }
   icon: LucideIcon;
   imagePath?: string;
   imageHint?: string;
@@ -47,50 +57,50 @@ export interface LearningModule {
 
 export interface Badge {
   id: string;
-  name: string;
-  description: string;
+  name: LocalizedString;
+  description: LocalizedString;
   icon: LucideIcon;
-  color: string;
+  color: string; // UI color, typically not localized
 }
 
 export interface UserProfile {
-  name: string;
+  name: string; // User's actual name, not localized by the system
   points: number;
-  completedQuizzes: string[];
-  earnedBadges: string[];
+  completedQuizzes: string[]; // IDs
+  earnedBadges: string[]; // IDs
   dailyChallengeStreak: number;
 }
 
 export interface TraditionalGameInfo {
   id: string;
-  name: string;
-  description: string; // Short description for the card
+  name: LocalizedString;
+  description: LocalizedString;
   icon: LucideIcon;
   imagePath?: string;
   imageHint?: string;
-  purposeLearningOutcome: string; // From user's table
-  iksConnection: string; // From user's table
-  detailedContent?: string; // For the detail page - rules, history etc.
+  purposeLearningOutcome: LocalizedString;
+  iksConnection: LocalizedString;
+  detailedContent?: LocalizedString;
 }
 
 // Sarp Rajju Game Specific Types
 export interface SarpRajjuSquareData {
-  devanagari: string;
-  transliteration: string;
-  category?: 'virtue' | 'vice' | 'loka' | 'goal' | 'neutral' | 'special-loka'; // For styling
+  devanagari: string; // This is script-specific, not a translation key in the same sense
+  transliteration: string; // Usually to Latin/English for broader understanding
+  category?: 'virtue' | 'vice' | 'loka' | 'goal' | 'neutral' | 'special-loka';
 }
 
 export interface SarpRajjuSquare {
   id: number;
   details?: SarpRajjuSquareData;
-  isRopeStart?: number; // End of rope
-  isSnakeHead?: number; // Tail of snake
+  isRopeStart?: number;
+  isSnakeHead?: number;
 }
 
 export interface SarpRajjuPlayer {
   id: number;
   position: number;
-  color: string; // For UI representation
+  color: string;
   textColor?: string;
 }
 
@@ -145,14 +155,14 @@ export type SingleBookDisplayItem = z.infer<typeof singleBookItemSchema>;
 
 // Chaturanga Game Specific Types
 export type ChaturangaPieceSymbol = '♔' | '♕' | '♖' | '♗' | '♘' | '♙' | '♚' | '♛' | '♜' | '♝' | '♞' | '♟︎';
-export type ChaturangaPieceName = 'King' | 'Queen' | 'Chariot' | 'Elephant' | 'Horse' | 'Pawn'; // Queen is Mantri, Elephant is Bishop-like, Chariot is Rook
+export type ChaturangaPieceName = 'King' | 'Queen' | 'Chariot' | 'Elephant' | 'Horse' | 'Pawn';
 export type ChaturangaPlayerColor = 'White' | 'Black';
 
 export interface ChaturangaPiece {
   name: ChaturangaPieceName;
   color: ChaturangaPlayerColor;
   symbol: ChaturangaPieceSymbol;
-  hasMoved?: boolean; // For pawn's first move, king/rook castling if implemented
+  hasMoved?: boolean;
 }
 
 export type ChaturangaSquare = ChaturangaPiece | null;
@@ -160,33 +170,40 @@ export type ChaturangaBoardState = ChaturangaSquare[][];
 export type ChaturangaPosition = { r: number; c: number };
 
 // Dash Guti Game Specific Types
-export type DashGutiPlayer = 'X' | 'O'; // Player X (human), Player O (AI or second player)
+export type DashGutiPlayer = 'X' | 'O';
 export type DashGutiCell = DashGutiPlayer | null;
-// export type DashGutiBoard = DashGutiCell[]; // Array of 21 cells - No longer a simple array
 
 export interface DashGutiMove {
-  from: number; // point index
-  to: number; // point index
+  from: number;
+  to: number;
   isCapture: boolean;
-  capturedPieceIndex?: number; // point index of the piece being captured
+  capturedPieceIndex?: number;
 }
 
 // Chaupar (Pachisi) Game Specific Types
 export interface ChauparPawn {
-  id: number; // 0-3
-  position: number; // -1 for home, -2 for completed, 0 to PATH_LENGTH-1 for on board track
-  color: string; // e.g., 'bg-red-500'
+  id: number;
+  position: number; // -1 home, -2 completed, 0+ on track
+  color: string; // player's visual color
+  canvasPos: { x: number, y: number }; // For drawing on canvas
 }
 
 export interface ChauparPlayer {
-  id: number; // 0 for Player 1, 1 for Player 2
-  name: string;
+  id: number;
+  name: LocalizedString; // Player 1, Player 2, etc.
   pawns: ChauparPawn[];
   completedPawns: number;
-  startSquareOnTrack: number; // The square index on the common track where this player's specific path begins
-  homeExitSquare: number; // The square on their path that represents exiting home and starting the main journey
-  color: string; // e.g., 'bg-red-500'
-  textColor: string; // e.g., 'text-white'
+  color: string;
+  textColor: string;
+  // Removed startSquareOffset and homeArmDirection as path logic is embedded
 }
 
-    
+export interface ChauparSquareDefinition {
+    visualCol: number;
+    visualRow: number;
+    type: 'path' | 'charkoni' | 'empty' | 'safe-zone-placeholder';
+    isSafe: boolean;
+    x: number; // canvas x center
+    y: number; // canvas y center
+    visualIndex: number; // for easy lookup
+}
