@@ -14,6 +14,7 @@ import Link from 'next/link';
 // 1. Restrict it in Google Cloud Console (HTTP referrers, API restrictions).
 // 2. Ideally, use it only on a backend server and proxy API requests.
 // Exposing it client-side like this is a security risk.
+// 3. Ensure billing is enabled for the Google Cloud Project associated with this key.
 const GOOGLE_MAPS_API_KEY = "AIzaSyDh7EA2vee9rUHoDnI5WCZ1mBknpOpoBa0";
 
 const mapContainerStyle = {
@@ -105,14 +106,13 @@ export default function LocationsPage() {
         </p>
         <Card className="mt-2 bg-destructive/10 border-destructive/50">
           <CardHeader>
-            <CardTitle className="text-destructive text-lg">Important: API Key Security</CardTitle>
+            <CardTitle className="text-destructive text-lg">Important: API Key & Billing</CardTitle>
           </CardHeader>
           <CardContent>
-            <CardDescription className="text-destructive/90">
-              The Google Maps API key used on this page is for demonstration purposes only.
-              In a real application, API keys must be secured by restricting them in the Google Cloud Console
-              and/or using them only via backend services to prevent unauthorized use and potential billing charges.
-              Ensure the key is only enabled for "Maps JavaScript API" and has HTTP referrer restrictions.
+            <CardDescription className="text-destructive/90 space-y-1">
+              <p>The Google Maps API key used on this page is for demonstration purposes only. In a real application, API keys must be secured (e.g., HTTP referrer restrictions) in the Google Cloud Console to prevent unauthorized use.</p>
+              <p><strong>Additionally, Google Maps Platform services require billing to be enabled for the associated Google Cloud Project. If the map doesn't load, please ensure billing is active for your project.</strong></p>
+              <p>This example uses a client-side key which is a security risk for production. For production, consider backend proxying for API calls.</p>
             </CardDescription>
           </CardContent>
         </Card>
@@ -133,12 +133,18 @@ export default function LocationsPage() {
             <LoadScript
               googleMapsApiKey={GOOGLE_MAPS_API_KEY}
               libraries={['places']} // Include 'places' if planning to use Places API later
-              loadingElement={<div className="text-center p-4">Loading Map...</div>}
+              loadingElement={<div className="text-center p-4">Loading Map... (Ensure API key is valid and billing is enabled in Google Cloud)</div>}
+              onError={(error) => {
+                console.error("Google Maps LoadScript Error:", error);
+                // Potentially set a state here to show a more user-friendly error message in the UI
+              }}
             >
               <GoogleMap
                 mapContainerStyle={mapContainerStyle}
                 center={center}
                 zoom={5}
+                onLoad={() => console.log("Map loaded successfully")}
+                onUnmount={() => console.log("Map unmounted")}
               >
                 {iksLocations.map((location) => (
                   <Marker
