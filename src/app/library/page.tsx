@@ -52,18 +52,18 @@ const BookResultCard: React.FC<BookResultCardProps> = ({ book }) => {
       </CardHeader>
       <CardContent className="p-4 pt-0 flex-grow">
         <p className="text-sm text-muted-foreground line-clamp-4">
-          {book.description || t('libraryNoDescription') || 'No description available.'}
+          {book.description || t('libraryNoDescription')}
         </p>
       </CardContent>
       <CardFooter className="p-4 border-t">
         {book.previewLink ? (
           <Button asChild variant="outline" className="w-full text-xs">
             <Link href={book.previewLink} target="_blank" rel="noopener noreferrer">
-              {t('libraryPreviewButton') || 'Preview'} <ExternalLink className="ml-1 h-3 w-3" />
+              {t('libraryPreviewButton')} <ExternalLink className="ml-1 h-3 w-3" />
             </Link>
           </Button>
         ) : (
-          <Button variant="outline" disabled className="w-full text-xs">{t('libraryNoPreviewButton') || 'No Preview'}</Button>
+          <Button variant="outline" disabled className="w-full text-xs">{t('libraryNoPreviewButton')}</Button>
         )}
       </CardFooter>
     </Card>
@@ -80,7 +80,7 @@ export default function LibraryPage() {
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!searchQuery.trim()) {
-      setError(t('libraryErrorEnterSearchTerm') || 'Please enter a search term.');
+      setError(t('libraryErrorEnterSearchTerm'));
       setSearchResults(null);
       return;
     }
@@ -97,11 +97,11 @@ export default function LibraryPage() {
       } else if (results.items && results.items.length > 0) {
         setSearchResults(results.items);
       } else {
-        setSearchResults([]); // No items found
+        setSearchResults([]); 
       }
     } catch (err: any) {
       console.error("Search failed:", err);
-      setError(err.message || t('libraryErrorFetchFailed') || 'Failed to fetch books. Please try again.');
+      setError(err.message || t('libraryErrorFetchFailed'));
       setSearchResults(null);
     } finally {
       setIsLoading(false);
@@ -116,26 +116,26 @@ export default function LibraryPage() {
           <h1 className="text-4xl font-bold tracking-tight text-foreground">{t('iksLibraryTitle')}</h1>
         </div>
         <p className="text-lg text-muted-foreground">
-          {t('libraryPageDescription') || 'Search for books and publications on Indian Knowledge Systems, traditional games, and Indian heritage.'}
+          {t('libraryPageDescription')}
         </p>
       </header>
 
       <Card className="shadow-xl">
         <CardHeader>
-          <CardTitle className="text-xl font-semibold text-primary">{t('librarySearchCardTitle') || 'Search the Library'}</CardTitle>
+          <CardTitle className="text-xl font-semibold text-primary">{t('librarySearchCardTitle')}</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3">
             <Input
               type="search"
-              placeholder={t('librarySearchPlaceholder') || "Enter keywords, title, author (e.g., 'Yoga philosophy', 'Vedas')"}
+              placeholder={t('librarySearchPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="flex-grow text-base"
-              aria-label={t('librarySearchAriaLabel') || "Search for books"}
+              aria-label={t('librarySearchAriaLabel')}
             />
             <Button type="submit" disabled={isLoading} className="px-6 bg-accent hover:bg-accent/90 text-accent-foreground">
-              <Search className="mr-2 h-5 w-5" /> {isLoading ? (t('librarySearchingButton') || 'Searching...') : (t('librarySearchButton') || 'Search Books')}
+              <Search className="mr-2 h-5 w-5" /> {isLoading ? t('librarySearchingButton') : t('librarySearchButton')}
             </Button>
           </form>
         </CardContent>
@@ -144,7 +144,7 @@ export default function LibraryPage() {
       {error && (
         <Card className="bg-destructive/10 border-destructive text-destructive-foreground">
           <CardHeader>
-            <CardTitle>{t('libraryErrorCardTitle') || 'Search Error'}</CardTitle>
+            <CardTitle>{t('libraryErrorCardTitle')}</CardTitle>
           </CardHeader>
           <CardContent>
             <p>{error}</p>
@@ -177,11 +177,11 @@ export default function LibraryPage() {
       {searchResults && searchResults.length === 0 && !isLoading && (
         <Card className="mt-8">
           <CardHeader>
-            <CardTitle>{t('libraryNoResultsCardTitle') || 'No Results'}</CardTitle>
+            <CardTitle>{t('libraryNoResultsCardTitle')}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-muted-foreground">
-              {t('libraryNoResultsMessage', { searchQuery: searchQuery }) || `No books found matching your query "${searchQuery}". Please try different keywords.`}
+              {t('libraryNoResultsMessage', { searchQuery: searchQuery })}
             </p>
           </CardContent>
         </Card>
@@ -200,10 +200,10 @@ export default function LibraryPage() {
             <CardContent className="pt-6">
                 <Library className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
                 <p className="text-lg text-muted-foreground">
-                    {t('libraryInitialPrompt') || 'Enter a search term above to find books related to Indian Knowledge Systems.'}
+                    {t('libraryInitialPrompt')}
                 </p>
                 <p className="text-sm text-muted-foreground mt-2">
-                    {t('libraryInitialPromptExamples') || 'For example, try "Ayurveda", "Chaturanga history", or "Yoga Sutras".'}
+                    {t('libraryInitialPromptExamples')}
                 </p>
             </CardContent>
         </Card>
@@ -211,3 +211,5 @@ export default function LibraryPage() {
     </div>
   );
 }
+
+    
