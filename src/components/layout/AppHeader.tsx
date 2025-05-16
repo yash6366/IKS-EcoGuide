@@ -63,12 +63,7 @@ export function AppHeader() {
             <DropdownMenuItem onClick={() => setLanguage('ml')} disabled={language === 'ml'}>
               {t('malayalam')}
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setLanguage('pa')} disabled={language === 'pa'}>
-              {t('punjabi')}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setLanguage('ur')} disabled={language === 'ur'}>
-              {t('urdu')}
-            </DropdownMenuItem>
+            {/* Punjabi and Urdu removed from here */}
           </DropdownMenuContent>
         </DropdownMenu>
 
@@ -87,3 +82,4 @@ export function AppHeader() {
     </header>
   );
 }
+

@@ -3,7 +3,7 @@
 
 import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect } from 'react';
 
-export type LanguageCode = 'en' | 'hi' | 'bn' | 'ta' | 'te' | 'mr' | 'gu' | 'kn' | 'ml' | 'pa' | 'ur';
+export type LanguageCode = 'en' | 'hi' | 'bn' | 'ta' | 'te' | 'mr' | 'gu' | 'kn' | 'ml';
 
 interface Translations {
   [key: string]: string | ((params: Record<string, string | number>) => string);
@@ -41,27 +41,22 @@ const translationsData: Record<LanguageCode, Translations> = {
     gujarati: "ગુજરાતી",
     kannada: "ಕನ್ನಡ",
     malayalam: "മലയാളം",
-    punjabi: "ਪੰਜਾਬੀ",
-    urdu: "اردو",
-    // DailyTipCard specific
+    // Punjabi and Urdu were here
     sharingFailedTitle: "Sharing Failed",
     sharingFailedDescription: "Could not share the tip. Please try again or check your browser permissions.",
     shareNotSupportedTitle: "Share Not Supported",
     shareNotSupportedDescription: "Your browser does not support this share feature.",
     shareTipAriaLabel: "Share tip",
     noTipAvailable: 'No tip available for today. Check back soon!',
-    // TipsPage specific
     dailyTipsArchiveTitle: 'IKS Daily Tips Archive',
     dailyTipsArchiveDescription: 'Browse through our collection of tips inspired by Indian Knowledge Systems.',
     searchTipsPlaceholder: "Search tips...",
     allIKSPrinciplesPlaceholder: "All IKS Principles",
     allIKSPrinciplesItem: "All IKS Principles",
     noTipsFoundMessage: 'No tips found matching your filters. Try adjusting your search!',
-    // LearningModuleCard specific
     articleType: 'Article',
     videoType: 'Video',
     startLearningButton: 'Start Learning',
-    // LearningModulesPage specific
     exploreIKSLearningModulesTitle: 'Explore IKS Learning Modules',
     exploreIKSLearningModulesDescription: 'Deepen your understanding of traditional Indian wisdom for a sustainable future.',
     searchModulesPlaceholder: "Search modules...",
@@ -70,7 +65,6 @@ const translationsData: Record<LanguageCode, Translations> = {
     allTypesPlaceholder: "All Types",
     allTypesItem: "All Types",
     noLearningModulesFoundMessage: 'No learning modules found matching your filters. Try adjusting your search!',
-    // LearningModulePage specific
     loadingModuleMessage: 'Loading module or module not found...',
     backToModulesButton: 'Back to Modules',
     estimatedTimePrefix: 'Estimated time',
@@ -80,18 +74,15 @@ const translationsData: Record<LanguageCode, Translations> = {
     moduleCompleteDescriptionSuffix: "Great job!",
     exploreMoreButton: 'Explore More',
     markAsCompleteButton: 'Mark as Complete',
-    // QuizCard specific
     quizDifficultyEasy: 'Easy',
     quizDifficultyMedium: 'Medium',
     quizDifficultyHard: 'Hard',
     pointsSuffix: 'Points',
     startQuizButton: 'Start Quiz',
-    // QuizzesPage specific
     quizzesPageTitle: 'IKS Quizzes',
     quizzesPageDescription: 'Challenge yourself and learn about Indian Knowledge Systems for sustainable living.',
     searchQuizzesPlaceholder: "Search quizzes...",
     noQuizzesFoundMessage: 'No quizzes found matching your search. Try a different term!',
-    // QuizPage specific
     loadingQuizMessage: 'Loading quiz or quiz not found...',
     quizCompleteToastTitle: "Quiz Completed!",
     quizCompleteToastDescPrefix: "You earned",
@@ -118,23 +109,19 @@ const translationsData: Record<LanguageCode, Translations> = {
     nextQuestionButton: 'Next Question',
     finishQuizButton: 'Finish Quiz',
     loadingQuestionsMessage: 'Loading questions...',
-    // TraditionalGameCard specific
     learningOutcomeLabel: 'Learning',
     iksConnectLabel: 'IKS Connect',
     learnMoreButton: 'Learn More',
-    // TraditionalGamesPage specific
     traditionalGamesPageTitle: 'Explore Traditional Indian Games',
     traditionalGamesPageDescription: 'Discover the wisdom, strategy, and fun embedded in ancient and traditional Indian games.',
     searchGamesPlaceholder: "Search games...",
     noTraditionalGamesFoundMessage: 'No traditional games found matching your search. Try a different term!',
-    // Game Detail Page specific (used by SarpRajju, BaghBakri, etc.)
     loadingGameMessage: 'Loading game details or game not found...',
     backToGamesButton: 'Back to Games',
     traditionalIndianGameLabel: 'Traditional Indian Game',
     purposeLearningOutcomeHeading: 'Purpose & Learning Outcome',
     iksConnectionHeading: 'IKS Connection',
     detailedInfoComingSoon: 'Detailed information for this game is coming soon!',
-    // Profile Page specific
     myEcoProfileTitle: 'My Eco Profile',
     editDisplayNameAriaLabel: "Edit display name",
     saveNameButtonAriaLabel: "Save name",
@@ -148,7 +135,6 @@ const translationsData: Record<LanguageCode, Translations> = {
     noBadgesEarnedMessage: 'No badges earned yet. Complete quizzes and challenges to earn them!',
     darkModeLabel: 'Dark Mode',
     toggleDarkModeAriaLabel: "Toggle dark mode",
-    // SarpRajjuBoard specific
     sarpRajjuInitialMessage_player1: "Player 1's turn. Roll the dice!",
     sarpRajjuPlayerRolled: (params) => `Player ${params.playerNum} rolled a ${params.steps}.`,
     sarpRajjuOvershot: (params) => `Overshot! Bounced back to ${params.newPosition}`,
@@ -162,10 +148,8 @@ const translationsData: Record<LanguageCode, Translations> = {
     sarpRajjuGameTitle: 'Sarp-Rajju Game',
     sarpRajjuGameDescription: (params) => `Navigate the karmic path. Ladders ascend, Snakes descend. Reach ${params.finalSquareName} (Square ${params.boardSize}).`,
     sarpRajjuBoardAriaLabel: "Sarp-Rajju game board",
-    // squareLabel: 'Square', // Already exists from QuizPage
     ladderToLabel: 'Ladder to',
     snakeToLabel: 'Snake to',
-    // playerLabel: 'Player', // Already exists from SarpRajju
     diceRollLabel: 'Dice Roll',
     sarpRajjuRollButton: (params) => `Roll (Player ${params.playerNum})`,
     sarpRajjuWinnerMessage: (params) => `Player ${params.playerNum} is the Winner!`,
@@ -180,7 +164,6 @@ const translationsData: Record<LanguageCode, Translations> = {
     player1Label: 'Player 1',
     player2Label: 'Player 2',
     sarpRajjuGoalDescription: (params) => `Goal: Be the first to reach square ${params.boardSize} (${params.finalSquareName}).`,
-    // BaghBakriBoard specific
     baghBakriInitialMessage_goatPlacement: (params) => `Goat's turn: ${params.count} of ${params.total} goats remaining to place. Click an empty spot.`,
     baghBakriAllGoatsPlaced_tigerTurn: (params) => `All ${params.total} goats placed. Tiger's turn to move. Select a Tiger.`,
     baghBakriGoatPlaced_remaining: (params) => `Goat placed. ${params.count} of ${params.total} goats remaining to place. Click an empty spot.`,
@@ -219,7 +202,6 @@ const translationsData: Record<LanguageCode, Translations> = {
     goatsWinConditionText: 'By blocking all tigers so they cannot make a valid move.',
     tigerLabel: 'Tiger (T)',
     goatLabel: 'Goat (G)',
-    // ChaturangaBoard specific
     chaturangaInitialMessage_whiteTurn: "White's turn. Select a piece.",
     chaturangaAiThinking: "AI (Black) is thinking...",
     chaturangaKingCaptureWin: (params) => `${params.winner} wins by capturing the King!`,
@@ -242,13 +224,11 @@ const translationsData: Record<LanguageCode, Translations> = {
     chaturangaKingRuleDesc: 'Moves one square in any direction (horizontal, vertical, or diagonal).',
     chaturangaWinCondition: "Win by capturing the opponent's King.",
     chaturangaOtherPiecesNote: 'Other pieces (Chariot ♖/♜, Horse ♘/♞, Elephant ♗/♝) are on the board but their movement is not yet implemented in this version.',
-    // DashGutiBoard specific
     dashGutiInitialMessage_redTurn: "Red's turn (X). Select a piece.",
     dashGutiPlayerMoved: (params) => `${params.player} moved.`,
     dashGutiPlayerCaptured: (params) => `${params.player} captured a piece!`,
     dashGutiWin_noOpponentPieces: (params) => `${params.player} wins! Opponent has no pieces left.`,
     dashGutiWin_opponentBlocked: (params) => `${params.player} wins! Opponent is blocked.`,
-    // dashGutiPlayerTurn: (params) => `${params.player}'s turn.`, // Duplicates chaturangaPlayerTurn
     dashGutiInvalidMove: (params) => `Invalid move for ${params.player}. Try again or select another piece.`,
     dashGutiPieceSelected: (params) => `${params.player} selected piece at point ${params.point}. Click a destination.`,
     dashGutiSelectYourPiece: (params) => `It's ${params.player}'s turn. Select one of your pieces.`,
@@ -270,7 +250,6 @@ const translationsData: Record<LanguageCode, Translations> = {
     dashGutiRule2: "To capture, jump over an opponent's piece to an empty point immediately beyond it along a marked line.",
     dashGutiRule3: 'If a capture is available, you must take it. Chaining multiple captures in one turn is possible (feature in development).',
     dashGutiRule4: 'Win by capturing all opponent pieces or by blocking all their moves.',
-    // ChauparBoard specific
     chauparPlayer1Name: 'Player 1 (Brown)',
     chauparPlayer2Name: 'Player 2 (Green)',
     chauparInitialMessage_player1Turn: "Player 1's turn. Roll the dice!",
@@ -313,7 +292,6 @@ const translationsData: Record<LanguageCode, Translations> = {
     chauparCanvasRule9: 'A roll of 6 or 8 grants an extra turn.',
     chauparCanvasRule10: 'First player to get all 4 pawns to the Charkoni wins.',
     playerColorsLabel: 'Player Colors',
-    // Homepage
     viewAllQuizzesButton: 'View All Quizzes',
     exploreModulesButton: 'Explore Modules',
     joinEcoMovementTitle: 'Join the Eco Movement!',
@@ -321,7 +299,6 @@ const translationsData: Record<LanguageCode, Translations> = {
     joinEcoMovementSuffix: 'to connect with our community!',
     shareOnXButton: 'Share on X (Twitter)',
     shareOnFacebookButton: 'Share on Facebook',
-    // UserProgressSummary
     userProgressLoadingTitle: 'Your Eco Journey',
     userProgressGreeting: (params) => `Namaste, ${params.name}!`,
     userProgressSubGreeting: "Here's your eco progress:",
@@ -329,7 +306,6 @@ const translationsData: Record<LanguageCode, Translations> = {
     userProgressDayStreakLabel: 'Day Streak',
     userProgressBadgesTitle: 'Your Badges:',
     userProgressViewAllBadgesTooltip: (params) => `View all ${params.count} badges on your profile!`,
-    // Library Page
     libraryPageDescription: 'Search for books and publications on Indian Knowledge Systems, traditional games, and Indian heritage.',
     librarySearchCardTitle: 'Search the Library',
     librarySearchPlaceholder: "Enter keywords, title, author (e.g., 'Yoga philosophy', 'Vedas')",
@@ -346,7 +322,6 @@ const translationsData: Record<LanguageCode, Translations> = {
     libraryNoPreviewButton: 'No Preview',
     libraryErrorEnterSearchTerm: 'Please enter a search term.',
     libraryErrorFetchFailed: 'Failed to fetch books. Please try again.',
-    // Locations Page
     locationsPageDescription: 'Discover historical sites, traditional game origins, ecological landmarks, and IKS research centers.',
     locationsFilterTitle: 'Filter Map Layers',
     locationsFilterHistorical: 'Historical Sites',
@@ -384,8 +359,7 @@ const translationsData: Record<LanguageCode, Translations> = {
     gujarati: "ગુજરાતી",
     kannada: "ಕನ್ನಡ",
     malayalam: "മലയാളം",
-    punjabi: "ਪੰਜਾਬੀ",
-    urdu: "اردو",
+    // Punjabi and Urdu were here
     sharingFailedTitle: "शेयरिंग विफल",
     sharingFailedDescription: "टिप साझा नहीं की जा सकी। कृपया पुनः प्रयास करें या अपनी ब्राउज़र अनुमतियाँ जांचें।",
     shareNotSupportedTitle: "शेयर समर्थित नहीं है",
@@ -492,10 +466,8 @@ const translationsData: Record<LanguageCode, Translations> = {
     sarpRajjuGameTitle: 'सर्प-रज्जु खेल',
     sarpRajjuGameDescription: (params) => `कर्म पथ पर नेविगेट करें। सीढ़ियाँ चढ़ती हैं, साँप उतरते हैं। ${params.finalSquareName} (वर्ग ${params.boardSize}) तक पहुँचें।`,
     sarpRajjuBoardAriaLabel: "सर्प-रज्जु खेल बोर्ड",
-    // squareLabel: 'वर्ग', // Already exists from QuizPage
     ladderToLabel: 'सीढ़ी',
     snakeToLabel: 'सांप',
-    // playerLabel: 'खिलाड़ी', // Already exists from SarpRajju
     diceRollLabel: 'पासा रोल',
     sarpRajjuRollButton: (params) => `रोल (खिलाड़ी ${params.playerNum})`,
     sarpRajjuWinnerMessage: (params) => `खिलाड़ी ${params.playerNum} विजेता है!`,
@@ -575,7 +547,6 @@ const translationsData: Record<LanguageCode, Translations> = {
     dashGutiPlayerCaptured: (params) => `${params.player} ने एक गोटी पकड़ी!`,
     dashGutiWin_noOpponentPieces: (params) => `${params.player} जीता! प्रतिद्वंद्वी के पास कोई गोटी नहीं बची।`,
     dashGutiWin_opponentBlocked: (params) => `${params.player} जीता! प्रतिद्वंद्वी अवरुद्ध है।`,
-    // dashGutiPlayerTurn: (params) => `${params.player} की बारी।`, // Duplicates chaturangaPlayerTurn
     dashGutiInvalidMove: (params) => `${params.player} के लिए अमान्य चाल। पुनः प्रयास करें या दूसरी गोटी चुनें।`,
     dashGutiPieceSelected: (params) => `${params.player} ने बिंदु ${params.point} पर गोटी चुनी। एक गंतव्य पर क्लिक करें।`,
     dashGutiSelectYourPiece: (params) => `यह ${params.player} की बारी है। अपनी कोई एक गोटी चुनें।`,
@@ -639,7 +610,6 @@ const translationsData: Record<LanguageCode, Translations> = {
     chauparCanvasRule9: '6 या 8 का रोल एक अतिरिक्त बारी देता है।',
     chauparCanvasRule10: 'चरकोनी में सभी 4 प्यादे लाने वाला पहला खिलाड़ी जीतता है।',
     playerColorsLabel: 'खिलाड़ी रंग',
-    // Homepage
     viewAllQuizzesButton: 'सभी प्रश्नोत्तरी देखें',
     exploreModulesButton: 'मॉड्यूल खोजें',
     joinEcoMovementTitle: 'इको आंदोलन में शामिल हों!',
@@ -647,7 +617,6 @@ const translationsData: Record<LanguageCode, Translations> = {
     joinEcoMovementSuffix: 'हमारे समुदाय से जुड़ने के लिए!',
     shareOnXButton: 'X (ट्विटर) पर साझा करें',
     shareOnFacebookButton: 'फेसबुक पर साझा करें',
-    // UserProgressSummary
     userProgressLoadingTitle: 'आपकी इको यात्रा',
     userProgressGreeting: (params) => `नमस्ते, ${params.name}!`,
     userProgressSubGreeting: "यहां आपकी इको प्रगति है:",
@@ -655,7 +624,6 @@ const translationsData: Record<LanguageCode, Translations> = {
     userProgressDayStreakLabel: 'दिन की स्ट्रीक',
     userProgressBadgesTitle: 'आपके बैज:',
     userProgressViewAllBadgesTooltip: (params) => `अपनी प्रोफ़ाइल पर सभी ${params.count} बैज देखें!`,
-    // Library Page
     libraryPageDescription: 'भारतीय ज्ञान प्रणालियों, पारंपरिक खेलों और भारतीय विरासत पर पुस्तकों और प्रकाशनों की खोज करें।',
     librarySearchCardTitle: 'पुस्तकालय खोजें',
     librarySearchPlaceholder: "कीवर्ड, शीर्षक, लेखक दर्ज करें (जैसे, 'योग दर्शन', 'वेद')",
@@ -672,7 +640,6 @@ const translationsData: Record<LanguageCode, Translations> = {
     libraryNoPreviewButton: 'कोई पूर्वावलोकन नहीं',
     libraryErrorEnterSearchTerm: 'कृपया एक खोज शब्द दर्ज करें।',
     libraryErrorFetchFailed: 'पुस्तकें लाने में विफल। कृपया पुनः प्रयास करें।',
-    // Locations Page
     locationsPageDescription: 'ऐतिहासिक स्थलों, पारंपरिक खेल मूलों, पारिस्थितिक स्थलों और IKS अनुसंधान केंद्रों की खोज करें।',
     locationsFilterTitle: 'मानचित्र परतें फ़िल्टर करें',
     locationsFilterHistorical: 'ऐतिहासिक स्थल',
@@ -687,16 +654,13 @@ const translationsData: Record<LanguageCode, Translations> = {
     locationsMapLoading: 'मानचित्र लोड हो रहा है...',
     locationsMapInitializing: 'मानचित्र घटक प्रारंभ हो रहे हैं...',
   },
-  // Provide placeholder structures for other languages
-  bn: { appName: '[bn] IKS EcoGuide', /* other keys with [bn] prefix */ },
-  ta: { appName: '[ta] IKS EcoGuide', /* other keys with [ta] prefix */ },
-  te: { appName: '[te] IKS EcoGuide', /* other keys with [te] prefix */ },
-  mr: { appName: '[mr] IKS EcoGuide', /* other keys with [mr] prefix */ },
-  gu: { appName: '[gu] IKS EcoGuide', /* other keys with [gu] prefix */ },
-  kn: { appName: '[kn] IKS EcoGuide', /* other keys with [kn] prefix */ },
-  ml: { appName: '[ml] IKS EcoGuide', /* other keys with [ml] prefix */ },
-  pa: { appName: '[pa] IKS EcoGuide', /* other keys with [pa] prefix */ },
-  ur: { appName: '[ur] IKS EcoGuide', /* other keys with [ur] prefix */ },
+  bn: { appName: '[bn] IKS EcoGuide', tagline: '[bn] Promoting sustainable practices inspired by Indian Knowledge Systems.', dashboardTitle: '[bn] Dashboard', learnIKSTitle: '[bn] Learn IKS', quizzesTitle: '[bn] Quizzes', dailyTipsTitle: '[bn] Daily Tips', traditionalGamesTitle: '[bn] Traditional Games', iksLocationsTitle: '[bn] Explore IKS Locations', iksLibraryTitle: '[bn] IKS Library', myProfileTitle: '[bn] My Profile', settingsTitle: '[bn] Settings', todaysWisdom: "[bn] Today's IKS Wisdom", switchLanguage: "[bn] Switch Language", english: "[bn] English", hindi: "[bn] हिन्दी", bengali: "[bn] বাংলা", tamil: "[bn] தமிழ்", telugu: "[bn] తెలుగు", marathi: "[bn] मराठी", gujarati: "[bn] ગુજરાતી", kannada: "[bn] ಕನ್ನಡ", malayalam: "[bn] മലയാളം", /* other keys with [bn] prefix */ },
+  ta: { appName: '[ta] IKS EcoGuide', tagline: '[ta] Promoting sustainable practices inspired by Indian Knowledge Systems.', dashboardTitle: '[ta] Dashboard', learnIKSTitle: '[ta] Learn IKS', quizzesTitle: '[ta] Quizzes', dailyTipsTitle: '[ta] Daily Tips', traditionalGamesTitle: '[ta] Traditional Games', iksLocationsTitle: '[ta] Explore IKS Locations', iksLibraryTitle: '[ta] IKS Library', myProfileTitle: '[ta] My Profile', settingsTitle: '[ta] Settings', todaysWisdom: "[ta] Today's IKS Wisdom", switchLanguage: "[ta] Switch Language", english: "[ta] English", hindi: "[ta] हिन्दी", bengali: "[ta] বাংলা", tamil: "[ta] தமிழ்", telugu: "[ta] తెలుగు", marathi: "[ta] मराठी", gujarati: "[ta] ગુજરાતી", kannada: "[ta] ಕನ್ನಡ", malayalam: "[ta] മലയാളം", /* other keys with [ta] prefix */ },
+  te: { appName: '[te] IKS EcoGuide', tagline: '[te] Promoting sustainable practices inspired by Indian Knowledge Systems.', dashboardTitle: '[te] Dashboard', learnIKSTitle: '[te] Learn IKS', quizzesTitle: '[te] Quizzes', dailyTipsTitle: '[te] Daily Tips', traditionalGamesTitle: '[te] Traditional Games', iksLocationsTitle: '[te] Explore IKS Locations', iksLibraryTitle: '[te] IKS Library', myProfileTitle: '[te] My Profile', settingsTitle: '[te] Settings', todaysWisdom: "[te] Today's IKS Wisdom", switchLanguage: "[te] Switch Language", english: "[te] English", hindi: "[te] हिन्दी", bengali: "[te] বাংলা", tamil: "[te] தமிழ்", telugu: "[te] తెలుగు", marathi: "[te] मराठी", gujarati: "[te] ગુજરાતી", kannada: "[te] ಕನ್ನಡ", malayalam: "[te] മലയാളം", /* other keys with [te] prefix */ },
+  mr: { appName: '[mr] IKS EcoGuide', tagline: '[mr] Promoting sustainable practices inspired by Indian Knowledge Systems.', dashboardTitle: '[mr] Dashboard', learnIKSTitle: '[mr] Learn IKS', quizzesTitle: '[mr] Quizzes', dailyTipsTitle: '[mr] Daily Tips', traditionalGamesTitle: '[mr] Traditional Games', iksLocationsTitle: '[mr] Explore IKS Locations', iksLibraryTitle: '[mr] IKS Library', myProfileTitle: '[mr] My Profile', settingsTitle: '[mr] Settings', todaysWisdom: "[mr] Today's IKS Wisdom", switchLanguage: "[mr] Switch Language", english: "[mr] English", hindi: "[mr] हिन्दी", bengali: "[mr] বাংলা", tamil: "[mr] தமிழ்", telugu: "[mr] తెలుగు", marathi: "[mr] मराठी", gujarati: "[mr] ગુજરાતી", kannada: "[mr] ಕನ್ನಡ", malayalam: "[mr] മലയാളം", /* other keys with [mr] prefix */ },
+  gu: { appName: '[gu] IKS EcoGuide', tagline: '[gu] Promoting sustainable practices inspired by Indian Knowledge Systems.', dashboardTitle: '[gu] Dashboard', learnIKSTitle: '[gu] Learn IKS', quizzesTitle: '[gu] Quizzes', dailyTipsTitle: '[gu] Daily Tips', traditionalGamesTitle: '[gu] Traditional Games', iksLocationsTitle: '[gu] Explore IKS Locations', iksLibraryTitle: '[gu] IKS Library', myProfileTitle: '[gu] My Profile', settingsTitle: '[gu] Settings', todaysWisdom: "[gu] Today's IKS Wisdom", switchLanguage: "[gu] Switch Language", english: "[gu] English", hindi: "[gu] हिन्दी", bengali: "[gu] বাংলা", tamil: "[gu] தமிழ்", telugu: "[gu] తెలుగు", marathi: "[gu] मराठी", gujarati: "[gu] ગુજરાતી", kannada: "[gu] ಕನ್ನಡ", malayalam: "[gu] മലയാളം", /* other keys with [gu] prefix */ },
+  kn: { appName: '[kn] IKS EcoGuide', tagline: '[kn] Promoting sustainable practices inspired by Indian Knowledge Systems.', dashboardTitle: '[kn] Dashboard', learnIKSTitle: '[kn] Learn IKS', quizzesTitle: '[kn] Quizzes', dailyTipsTitle: '[kn] Daily Tips', traditionalGamesTitle: '[kn] Traditional Games', iksLocationsTitle: '[kn] Explore IKS Locations', iksLibraryTitle: '[kn] IKS Library', myProfileTitle: '[kn] My Profile', settingsTitle: '[kn] Settings', todaysWisdom: "[kn] Today's IKS Wisdom", switchLanguage: "[kn] Switch Language", english: "[kn] English", hindi: "[kn] हिन्दी", bengali: "[kn] বাংলা", tamil: "[kn] தமிழ்", telugu: "[kn] తెలుగు", marathi: "[kn] मराठी", gujarati: "[gu] ગુજરાતી", kannada: "[kn] ಕನ್ನಡ", malayalam: "[kn] മലയാളം", /* other keys with [kn] prefix */ },
+  ml: { appName: '[ml] IKS EcoGuide', tagline: '[ml] Promoting sustainable practices inspired by Indian Knowledge Systems.', dashboardTitle: '[ml] Dashboard', learnIKSTitle: '[ml] Learn IKS', quizzesTitle: '[ml] Quizzes', dailyTipsTitle: '[ml] Daily Tips', traditionalGamesTitle: '[ml] Traditional Games', iksLocationsTitle: '[ml] Explore IKS Locations', iksLibraryTitle: '[ml] IKS Library', myProfileTitle: '[ml] My Profile', settingsTitle: '[ml] Settings', todaysWisdom: "[ml] Today's IKS Wisdom", switchLanguage: "[ml] Switch Language", english: "[ml] English", hindi: "[ml] हिन्दी", bengali: "[ml] বাংলা", tamil: "[ml] தமிழ்", telugu: "[ml] తెలుగు", marathi: "[ml] मराठी", gujarati: "[ml] ગુજરાતી", kannada: "[ml] ಕನ್ನಡ", malayalam: "[ml] മലയാളം", /* other keys with [ml] prefix */ },
 };
 
 interface LanguageProviderProps {
@@ -709,7 +673,7 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
   useEffect(() => {
     if (typeof window !== 'undefined') {
         const savedLanguage = localStorage.getItem('iks-ecoguide-lang') as LanguageCode;
-        if (savedLanguage && ['en', 'hi', 'bn', 'ta', 'te', 'mr', 'gu', 'kn', 'ml', 'pa', 'ur'].includes(savedLanguage)) {
+        if (savedLanguage && ['en', 'hi', 'bn', 'ta', 'te', 'mr', 'gu', 'kn', 'ml'].includes(savedLanguage)) {
             setLanguageState(savedLanguage);
         }
     }
