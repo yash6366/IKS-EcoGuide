@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState } from 'react'; // Added React import
+import React, { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
