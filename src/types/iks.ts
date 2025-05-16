@@ -143,3 +143,29 @@ export const BookSearchOutputSchema = z.object({
 export type BookSearchOutput = z.infer<typeof BookSearchOutputSchema>;
 export type SingleBookDisplayItem = z.infer<typeof singleBookItemSchema>;
 
+// Chaturanga Game Specific Types
+export type ChaturangaPieceSymbol = '♔' | '♕' | '♖' | '♗' | '♘' | '♙' | '♚' | '♛' | '♜' | '♝' | '♞' | '♟';
+export type ChaturangaPieceName = 'King' | 'Queen' | 'Chariot' | 'Elephant' | 'Horse' | 'Pawn'; // Queen is Mantri, Elephant is Bishop-like, Chariot is Rook
+export type ChaturangaPlayerColor = 'White' | 'Black';
+
+export interface ChaturangaPiece {
+  name: ChaturangaPieceName;
+  color: ChaturangaPlayerColor;
+  symbol: ChaturangaPieceSymbol;
+  hasMoved?: boolean; // For pawn's first move, king/rook castling if implemented
+}
+
+export type ChaturangaSquare = ChaturangaPiece | null;
+export type ChaturangaBoardState = ChaturangaSquare[][];
+export type ChaturangaPosition = { r: number; c: number };
+
+// Dash Guti Game Specific Types
+export type DashGutiPlayerType = 'X' | 'O';
+export type DashGutiCellState = DashGutiPlayerType | null;
+export type DashGutiBoardType = Record<number, DashGutiCellState>; // 0-20 for the 21 points
+export interface DashGutiMove {
+  from: number;
+  to: number;
+  isCapture: boolean;
+  capturedPieceIndex?: number;
+}
