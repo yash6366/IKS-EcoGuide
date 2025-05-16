@@ -197,7 +197,7 @@ const sampleLocations: Location[] = [
     name: 'IKS Center - IIT Guwahati',
     position: { lat: 26.1804, lng: 91.6954 },
     type: 'iks-research-center',
-    description: 'The Centre for Indian Knowledge Systems at IIT Guwahati is dedicated to preserving, documenting, and understanding Indian Traditional Knowledge Systems.',
+    description: 'The Centre for Indian Knowledge Systems at IIT Guwahati is an academic center dedicated to preserving, documenting, and building upon a philosophic and scientific understanding of Indian Traditional Knowledge Systems.', // Updated description
     image: 'https://placehold.co/150x100.png',
     dataAiHint: 'university building',
     link: 'https://www.iitg.ac.in/iks/',
@@ -240,7 +240,7 @@ const getMarkerIconUrl = (type: Location['type']) => {
     case 'game-origin': return 'https://maps.google.com/mapfiles/ms/icons/green-dot.png';
     case 'ecological-landmark': return 'https://maps.google.com/mapfiles/ms/icons/yellow-dot.png';
     case 'festival-site': return 'https://maps.google.com/mapfiles/ms/icons/purple-dot.png';
-    case 'iks-research-center': return 'https://maps.google.com/mapfiles/ms/icons/orange-dot.png'; // New icon color
+    case 'iks-research-center': return 'https://maps.google.com/mapfiles/ms/icons/orange-dot.png'; 
     default: return 'https://maps.google.com/mapfiles/ms/icons/red-dot.png';
   }
 };
@@ -255,7 +255,7 @@ export default function LocationsPage() {
     gameOrigins: true,
     ecologicalLandmarks: true,
     festivalSites: true,
-    iksResearchCenters: true, // New filter
+    iksResearchCenters: true, 
   });
 
   const [isClient, setIsClient] = useState(false);
@@ -282,7 +282,7 @@ export default function LocationsPage() {
     if (loc.type === 'game-origin' && !filterState.gameOrigins) return false;
     if (loc.type === 'ecological-landmark' && !filterState.ecologicalLandmarks) return false;
     if (loc.type === 'festival-site' && !filterState.festivalSites) return false;
-    if (loc.type === 'iks-research-center' && !filterState.iksResearchCenters) return false; // Filter for new type
+    if (loc.type === 'iks-research-center' && !filterState.iksResearchCenters) return false; 
     return true;
   });
 
