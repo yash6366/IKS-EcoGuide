@@ -38,9 +38,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const isAuthPage = authRoutes.includes(pathname);
     const isProtectedRoute = protectedRoutes.some(route => pathname.startsWith(route));
 
+    // If there is no user and they are on a protected page, redirect to signin
     if (!user && isProtectedRoute) {
       router.push('/auth/signin');
     }
+
+    // If there is a user and they are on an auth page, redirect to home
     if (user && isAuthPage) {
       router.push('/');
     }
