@@ -80,6 +80,41 @@ const sampleLocations: Location[] = [
         position: { lat: 22.3145, lng: 87.3091 },
         type: 'iks-research-center',
         description: { en: 'A leading center dedicated to the scientific research and validation of Indian Knowledge Systems.', hi: 'भारतीय ज्ञान प्रणालियों के वैज्ञानिक अनुसंधान और सत्यापन के लिए समर्पित एक प्रमुख केंद्र।' },
+    },
+    {
+        id: 'varanasi-ghats',
+        name: { en: 'Varanasi Ghats, Uttar Pradesh', hi: 'वाराणसी घाट, उत्तर प्रदेश' },
+        position: { lat: 25.3109, lng: 83.0104 },
+        type: 'historical',
+        description: { en: 'One of the oldest continuously inhabited cities in the world, renowned for its ghats along the Ganges and its spiritual significance.', hi: 'दुनिया के सबसे पुराने लगातार बसे शहरों में से एक, गंगा के किनारे अपने घाटों और अपने आध्यात्मिक महत्व के लिए प्रसिद्ध है।' },
+    },
+    {
+        id: 'konark-sun-temple',
+        name: { en: 'Konark Sun Temple, Odisha', hi: 'कोणार्क सूर्य मंदिर, ओडिशा' },
+        position: { lat: 19.8876, lng: 86.0945 },
+        type: 'historical',
+        description: { en: 'A 13th-century CE temple dedicated to the sun god Surya, an architectural marvel of Kalinga architecture.', hi: 'सूर्य देव को समर्पित 13वीं शताब्दी का मंदिर, कलिंग वास्तुकला का एक वास्तुशिल्प चमत्कार है।' },
+    },
+    {
+        id: 'auroville',
+        name: { en: 'Auroville, Tamil Nadu', hi: 'ऑरोविले, तमिलनाडु' },
+        position: { lat: 12.0068, lng: 79.8094 },
+        type: 'ecological-landmark',
+        description: { en: 'An experimental township dedicated to human unity and sustainable living, based on the vision of Sri Aurobindo and The Mother.', hi: 'श्री अरबिंदो और द मदर के दृष्टिकोण के आधार पर मानव एकता और टिकाऊ जीवन के लिए समर्पित एक प्रयोगात्मक टाउनशिप।' },
+    },
+    {
+        id: 'takshashila',
+        name: { en: 'Takshashila (Taxila), Pakistan', hi: 'तक्षशिला, पाकिस्तान' },
+        position: { lat: 33.7461, lng: 72.7893 },
+        type: 'historical',
+        description: { en: 'An ancient center of learning that predates Nalanda, a cornerstone of ancient Indian knowledge systems.', hi: 'नालंदा से पहले का एक प्राचीन शिक्षण केंद्र, जो प्राचीन भारतीय ज्ञान प्रणालियों का एक आधारशिला है।' },
+    },
+    {
+        id: 'bylakuppe',
+        name: { en: 'Bylakuppe, Karnataka', hi: 'बायलकुप्पे, कर्नाटक' },
+        position: { lat: 12.4439, lng: 76.1362 },
+        type: 'iks-research-center',
+        description: { en: 'The largest Tibetan settlement outside of Tibet, a major center for the study of Buddhist philosophy and tradition.', hi: 'तिब्बत के बाहर सबसे बड़ी तिब्बती बस्ती, बौद्ध दर्शन और परंपरा के अध्ययन का एक प्रमुख केंद्र है।' },
     }
 ];
 
