@@ -27,20 +27,24 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setUser(user);
       setLoading(false);
-      
-      const isAuthPage = authRoutes.includes(pathname);
-      const isProtectedRoute = protectedRoutes.includes(pathname);
-
-      if (user && isAuthPage) {
-        router.push('/');
-      }
-      if (!user && isProtectedRoute) {
-        router.push('/auth/signin');
-      }
     });
 
     return () => unsubscribe();
-  }, [router, pathname]);
+  }, []);
+
+  useEffect(() => {
+    if (loading) return; // Wait until authentication state is determined
+
+    const isAuthPage = authRoutes.includes(pathname);
+    const isProtectedRoute = protectedRoutes.some(route => pathname.startsWith(route));
+
+    if (!user && isProtectedRoute) {
+      router.push('/auth/signin');
+    }
+    if (user && isAuthPage) {
+      router.push('/');
+    }
+  }, [user, loading, pathname, router]);
 
   const signOutUser = async () => {
     await signOut(auth);
