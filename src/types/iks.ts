@@ -103,6 +103,7 @@ export interface SarpRajjuPlayer {
   position: number;
   color: string;
   textColor?: string;
+  name: string;
 }
 
 // Google Books API Types

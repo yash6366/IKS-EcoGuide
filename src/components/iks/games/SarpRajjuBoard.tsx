@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { SarpRajjuSquare, SarpRajjuPlayer, SarpRajjuSquareData } from '@/types/iks';
@@ -111,8 +111,8 @@ const CURRENT_SNAKES: Record<number, number> = {
 };
 
 const initialPlayers: SarpRajjuPlayer[] = [
-  { id: 0, position: 0, color: 'bg-rose-600', textColor: 'text-white' },
-  { id: 1, position: 0, color: 'bg-sky-600', textColor: 'text-white' },
+  { id: 0, position: 0, color: 'bg-rose-600', textColor: 'text-white', name: 'Player 1' },
+  { id: 1, position: 0, color: 'bg-sky-600', textColor: 'text-white', name: 'Player 2' },
 ];
 
 export function SarpRajjuBoard() {
@@ -123,6 +123,8 @@ export function SarpRajjuBoard() {
   const [winner, setWinner] = useState<SarpRajjuPlayer | null>(null);
   const [gameMessage, setGameMessage] = useState<string>('');
   const { t } = useLanguage();
+  const [isAiOpponent, setIsAiOpponent] = useState(true);
+  const aiPlayerIndex = 1;
 
   useEffect(() => {
     setGameMessage(t('sarpRajjuInitialMessage_player1') || "Player 1's turn. Roll the dice!");
@@ -167,15 +169,10 @@ export function SarpRajjuBoard() {
     return grid;
   }, [boardData]);
 
-  const rollDice = () => {
+  const movePlayer = useCallback((playerIndex: number, steps: number) => {
     if (winner) return;
-    const roll = Math.floor(Math.random() * 6) + 1;
-    setDiceRoll(roll);
-    movePlayer(roll);
-  };
 
-  const movePlayer = (steps: number) => {
-    const playerToMove = players[currentPlayerIndex];
+    const playerToMove = players[playerIndex];
     let newPosition = playerToMove.position === 0 ? steps : playerToMove.position + steps;
     let message = t('sarpRajjuPlayerRolled', { playerNum: playerToMove.id + 1, steps });
     
@@ -221,11 +218,30 @@ export function SarpRajjuBoard() {
       const finalSquareName = FINAL_SQUARE_DETAILS[BOARD_SIZE]?.devanagari || t('sarpRajjuTheEnd');
       setGameMessage(t('sarpRajjuWinner', { playerNum: playerToMove.id + 1, finalSquareName }));
     } else {
-      const nextPlayerIndex = (currentPlayerIndex + 1) % players.length;
+      const nextPlayerIndex = (playerIndex + 1) % players.length;
       setCurrentPlayerIndex(nextPlayerIndex);
       setGameMessage(message + `\n${t('sarpRajjuNextPlayerTurn', { playerNum: nextPlayerIndex + 1 })}`);
     }
+  }, [players, boardData, winner, t]);
+
+  const rollDice = () => {
+    if (winner || (isAiOpponent && currentPlayerIndex === aiPlayerIndex)) return;
+    const roll = Math.floor(Math.random() * 6) + 1;
+    setDiceRoll(roll);
+    movePlayer(currentPlayerIndex, roll);
   };
+  
+  useEffect(() => {
+    if (isAiOpponent && currentPlayerIndex === aiPlayerIndex && !winner) {
+        const aiPlayerName = players[aiPlayerIndex]?.name || `Player ${aiPlayerIndex + 1}`;
+        setGameMessage(t('sarpRajjuAiThinking', { playerName: aiPlayerName }));
+        setTimeout(() => {
+            const roll = Math.floor(Math.random() * 6) + 1;
+            setDiceRoll(roll);
+            movePlayer(aiPlayerIndex, roll);
+        }, 1200);
+    }
+  }, [currentPlayerIndex, isAiOpponent, winner, players, movePlayer, t, aiPlayerIndex]);
 
   const resetGame = () => {
     setPlayers(initialPlayers.map(p => ({...p, position: 0})));
@@ -343,7 +359,7 @@ export function SarpRajjuBoard() {
                 <p className="text-xl text-foreground">{t('diceRollLabel') || 'Dice Roll'}: <span className="font-bold text-accent text-3xl">{diceRoll}</span></p>
             )}
             {!winner ? (
-              <Button onClick={rollDice} className="bg-accent hover:bg-accent/90 text-accent-foreground px-6 py-3 text-lg shadow-md">
+              <Button onClick={rollDice} disabled={isAiOpponent && currentPlayerIndex === aiPlayerIndex} className="bg-accent hover:bg-accent/90 text-accent-foreground px-6 py-3 text-lg shadow-md">
                 <Dices className="mr-2 h-6 w-6" /> {t('sarpRajjuRollButton', { playerNum: players[currentPlayerIndex].id + 1})}
               </Button>
             ) : (
@@ -355,6 +371,12 @@ export function SarpRajjuBoard() {
               <RotateCcw className="mr-2 h-5 w-5" /> {t('resetButtonLabel') || 'Reset'}
             </Button>
           </div>
+            <div className="mt-2">
+                <label htmlFor="aiToggleSarpRajju" className="flex items-center justify-center gap-2 text-sm text-muted-foreground cursor-pointer">
+                    <input type="checkbox" id="aiToggleSarpRajju" checked={isAiOpponent} onChange={() => setIsAiOpponent(!isAiOpponent)} className="form-checkbox h-4 w-4 text-accent focus:ring-accent border-muted-foreground rounded"/>
+                    {t('aiForPlayer2Label', { playerName: players[aiPlayerIndex]?.name || 'Player 2' })}
+                </label>
+            </div>
         </div>
         
         <div className="mt-6 p-3 border border-dashed border-amber-500/50 dark:border-stone-600/50 rounded-md bg-amber-50 dark:bg-stone-800 text-xs text-amber-700 dark:text-amber-300">
@@ -374,3 +396,4 @@ export function SarpRajjuBoard() {
     </Card>
   );
 }
+

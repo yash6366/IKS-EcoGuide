@@ -338,6 +338,7 @@ const translationsData: Record<LanguageCode, Translations> = {
     locationsMapErrorGuidance: 'This usually means there\'s an issue with the Google Maps API key or billing is not enabled on the associated Google Cloud Project. Please check the browser console for more specific error messages from Google.',
     locationsMapLoading: 'Loading map...',
     locationsMapInitializing: 'Initializing map components...',
+    sarpRajjuAiThinking: (params) => `AI (${params.playerName}) is thinking...`,
   },
   hi: { 
     appName: 'IKS इकोगाइड',
@@ -659,6 +660,7 @@ const translationsData: Record<LanguageCode, Translations> = {
     locationsMapErrorGuidance: 'आमतौर पर इसका मतलब है कि Google मानचित्र API कुंजी के साथ कोई समस्या है या संबंधित Google क्लाउड प्रोजेक्ट पर बिलिंग सक्षम नहीं है। कृपया Google से अधिक विशिष्ट त्रुटि संदेशों के लिए ब्राउज़र कंसोल देखें।',
     locationsMapLoading: 'मानचित्र लोड हो रहा है...',
     locationsMapInitializing: 'मानचित्र घटक प्रारंभ हो रहे हैं...',
+    sarpRajjuAiThinking: (params) => `एआई (${params.playerName}) सोच रहा है...`,
   },
   bn: { appName: '[bn] IKS EcoGuide', tagline: '[bn] Promoting sustainable practices inspired by Indian Knowledge Systems.', dashboardTitle: '[bn] Dashboard', learnIKSTitle: '[bn] Learn IKS', quizzesTitle: '[bn] Quizzes', dailyTipsTitle: '[bn] Daily Tips', traditionalGamesTitle: '[bn] Traditional Games', iksLocationsTitle: '[bn] Explore IKS Locations', iksLibraryTitle: '[bn] IKS Library', myProfileTitle: '[bn] My Profile', settingsTitle: '[bn] Settings', todaysWisdom: "[bn] Today's IKS Wisdom", switchLanguage: "[bn] Switch Language", english: "[bn] English", hindi: "[bn] हिन्दी", bengali: "[bn] বাংলা", tamil: "[bn] தமிழ்", telugu: "[bn] తెలుగు", marathi: "[bn] मराठी", gujarati: "[bn] ગુજરાતી", kannada: "[bn] ಕನ್ನಡ", malayalam: "[bn] മലയാളം", /* other keys with [bn] prefix */ },
   ta: { appName: '[ta] IKS EcoGuide', tagline: '[ta] Promoting sustainable practices inspired by Indian Knowledge Systems.', dashboardTitle: '[ta] Dashboard', learnIKSTitle: '[ta] Learn IKS', quizzesTitle: '[ta] Quizzes', dailyTipsTitle: '[ta] Daily Tips', traditionalGamesTitle: '[ta] Traditional Games', iksLocationsTitle: '[ta] Explore IKS Locations', iksLibraryTitle: '[ta] IKS Library', myProfileTitle: '[ta] My Profile', settingsTitle: '[ta] Settings', todaysWisdom: "[ta] Today's IKS Wisdom", switchLanguage: "[ta] Switch Language", english: "[ta] English", hindi: "[ta] हिन्दी", bengali: "[ta] বাংলা", tamil: "[ta] தமிழ்", telugu: "[ta] తెలుగు", marathi: "[ta] मराठी", gujarati: "[ta] ગુજરાતી", kannada: "[ta] ಕನ್ನಡ", malayalam: "[ta] മലയാളം", /* other keys with [ta] prefix */ },
