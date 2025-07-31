@@ -13,41 +13,43 @@ export function useUserData() {
   const [userData, setUserData] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const fetchUserData = useCallback(async () => {
-    if (!user) {
-      setUserData(null);
-      setIsLoading(false);
-      return;
-    }
-
-    setIsLoading(true);
-    const userDocRef = doc(db, 'users', user.uid);
-    const userDoc = await getDoc(userDocRef);
-
-    if (userDoc.exists()) {
-      setUserData(userDoc.data() as UserProfile);
-    } else {
-      const newUserProfile: UserProfile = {
-        name: user.displayName || 'Eco Warrior',
-        email: user.email || '',
-        points: 0,
-        completedQuizzes: [],
-        earnedBadges: [],
-        dailyChallengeStreak: 0,
-      };
-      try {
-        await setDoc(userDocRef, newUserProfile);
-        setUserData(newUserProfile);
-      } catch (error) {
-        console.error("Error creating user profile:", error);
-      }
-    }
-    setIsLoading(false);
-  }, [user]);
-
   useEffect(() => {
+    const fetchUserData = async () => {
+        if (!user) {
+          setUserData(null);
+          setIsLoading(false);
+          return;
+        }
+
+        setIsLoading(true);
+        const userDocRef = doc(db, 'users', user.uid);
+        const userDoc = await getDoc(userDocRef);
+
+        if (userDoc.exists()) {
+          setUserData(userDoc.data() as UserProfile);
+        } else {
+          // This case handles a newly signed-up user.
+          // The sign-up flow should ideally create this document.
+          const newUserProfile: UserProfile = {
+            name: user.displayName || 'Eco Warrior',
+            email: user.email || '',
+            points: 0,
+            completedQuizzes: [],
+            earnedBadges: [],
+            dailyChallengeStreak: 0,
+          };
+          try {
+            await setDoc(userDocRef, newUserProfile);
+            setUserData(newUserProfile);
+          } catch (error) {
+            console.error("Error creating user profile:", error);
+          }
+        }
+        setIsLoading(false);
+    };
+
     fetchUserData();
-  }, [fetchUserData]);
+  }, [user]); // Rerunning the effect only when the user object instance changes (login/logout)
 
   const updateUserProfile = useCallback(async (updatedData: Partial<UserProfile>) => {
     if (!user) return;
