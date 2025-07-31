@@ -1,6 +1,6 @@
 
 import type { LearningModule } from '@/types/iks';
-import { Droplets, Sprout, Recycle, Wheat, Mountain } from 'lucide-react';
+import { Droplets, Sprout, Recycle, Mountain } from 'lucide-react';
 
 export const learningModules: LearningModule[] = [
   {

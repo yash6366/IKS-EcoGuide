@@ -1,6 +1,6 @@
 
 import type { Quiz } from '@/types/iks';
-import { Water, Sprout, Recycle, Wheat, Droplets, Leaf, BookOpen, Sun } from 'lucide-react';
+import { Droplets, Sprout, Recycle, Leaf, BookOpen, Sun } from 'lucide-react';
 
 export const quizzes: Quiz[] = [
   {
