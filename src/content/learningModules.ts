@@ -1,6 +1,6 @@
 
 import type { LearningModule } from '@/types/iks';
-import { Water, Forest, Recycle, Wheat, Mountain } from 'lucide-react';
+import { Water, Sprout, Recycle, Wheat, Mountain } from 'lucide-react';
 
 export const learningModules: LearningModule[] = [
   {
@@ -111,7 +111,7 @@ The concept of sacred groves is rooted in the deep-seated Indian belief that nat
       en: '6 min read',
       hi: '६ मिनट पढ़ें',
     },
-    icon: Forest,
+    icon: Sprout,
     imagePath: 'https://placehold.co/600x400.png',
     imageHint: 'ancient forest',
   },
