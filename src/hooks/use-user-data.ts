@@ -13,42 +13,41 @@ export function useUserData() {
   const [userData, setUserData] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchUserData = async () => {
-      if (!user) {
-        setUserData(null);
-        setIsLoading(false);
-        return;
-      }
-      
-      setIsLoading(true);
-      const userDocRef = doc(db, 'users', user.uid);
-      const userDoc = await getDoc(userDocRef);
-
-      if (userDoc.exists()) {
-        setUserData(userDoc.data() as UserProfile);
-      } else {
-        // Create a new user profile if it doesn't exist
-        const newUserProfile: UserProfile = {
-          name: user.displayName || 'Eco Warrior',
-          email: user.email || '',
-          points: 0,
-          completedQuizzes: [],
-          earnedBadges: [],
-          dailyChallengeStreak: 0,
-        };
-        try {
-          await setDoc(userDocRef, newUserProfile);
-          setUserData(newUserProfile);
-        } catch (error) {
-          console.error("Error creating user profile:", error);
-        }
-      }
+  const fetchUserData = useCallback(async () => {
+    if (!user) {
+      setUserData(null);
       setIsLoading(false);
-    };
+      return;
+    }
 
-    fetchUserData();
+    setIsLoading(true);
+    const userDocRef = doc(db, 'users', user.uid);
+    const userDoc = await getDoc(userDocRef);
+
+    if (userDoc.exists()) {
+      setUserData(userDoc.data() as UserProfile);
+    } else {
+      const newUserProfile: UserProfile = {
+        name: user.displayName || 'Eco Warrior',
+        email: user.email || '',
+        points: 0,
+        completedQuizzes: [],
+        earnedBadges: [],
+        dailyChallengeStreak: 0,
+      };
+      try {
+        await setDoc(userDocRef, newUserProfile);
+        setUserData(newUserProfile);
+      } catch (error) {
+        console.error("Error creating user profile:", error);
+      }
+    }
+    setIsLoading(false);
   }, [user]);
+
+  useEffect(() => {
+    fetchUserData();
+  }, [fetchUserData]);
 
   const updateUserProfile = useCallback(async (updatedData: Partial<UserProfile>) => {
     if (!user) return;
@@ -72,8 +71,8 @@ export function useUserData() {
       completedQuizzes: arrayUnion(quizId),
     };
     
-    if (badgeId) {
-      updates.earnedBadges = arrayUnion(badgeId);
+    if (badgeId && !userData.earnedBadges.includes(badgeId)) {
+        updates.earnedBadges = arrayUnion(badgeId);
     }
     
     await updateDoc(userDocRef, updates);
@@ -83,7 +82,7 @@ export function useUserData() {
         return {
             ...prev,
             completedQuizzes: [...new Set([...prev.completedQuizzes, quizId])],
-            earnedBadges: badgeId ? [...new Set([...prev.earnedBadges, badgeId])] : prev.earnedBadges
+            earnedBadges: badgeId && !prev.earnedBadges.includes(badgeId) ? [...prev.earnedBadges, badgeId] : prev.earnedBadges
         }
     });
   }, [userData, user]);

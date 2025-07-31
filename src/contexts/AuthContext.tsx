@@ -33,21 +33,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   useEffect(() => {
-    if (loading) return; // Wait until authentication state is determined
+    if (loading) return; 
 
     const isAuthPage = authRoutes.includes(pathname);
     const isProtectedRoute = protectedRoutes.some(route => pathname.startsWith(route));
 
-    // If there is no user and they are on a protected page, redirect to signin
     if (!user && isProtectedRoute) {
       router.push('/auth/signin');
     }
-
-    // If there is a user and they are on an auth page, redirect to home
+    
     if (user && isAuthPage) {
       router.push('/');
     }
   }, [user, loading, pathname, router]);
+
 
   const signOutUser = async () => {
     await signOut(auth);
