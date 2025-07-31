@@ -254,7 +254,7 @@ export function SarpRajjuBoard() {
   const getSquareClasses = (square: SarpRajjuSquare | null): string => {
     if (!square || !square.details) return 'bg-amber-50 dark:bg-stone-700'; 
     
-    let classes = "border border-amber-700 dark:border-amber-500 aspect-square flex flex-col items-center justify-center p-0.5 relative text-center shadow-sm hover:shadow-md transition-shadow text-[0.5rem] sm:text-xs leading-tight ";
+    let classes = "border border-amber-700 dark:border-amber-500 aspect-square flex flex-col items-center justify-center p-0.5 relative text-center shadow-sm hover:shadow-md transition-shadow text-[0.6rem] sm:text-xs leading-tight ";
 
     const category = square.details.category;
     const isSnake = square.isSnakeHead;
@@ -318,16 +318,16 @@ export function SarpRajjuBoard() {
                   role="gridcell"
                   aria-label={`${t('squareLabel') || 'Square'} ${square.id}, ${square.details.devanagari}, ${square.details.transliteration}`}
                 >
-                  <span className="absolute top-[2px] left-[2px] text-black/60 dark:text-white/60 text-[0.6rem] font-mono">{square.id}</span>
+                  <span className="absolute top-0.5 left-0.5 text-black/60 dark:text-white/60 text-[0.7rem] font-mono">{square.id}</span>
                   
-                  <div className="flex flex-col items-center justify-center w-full h-full pt-2">
-                    <span className="font-medium text-[0.7rem] sm:text-[0.75rem] leading-tight">{square.details.devanagari}</span>
-                    <span className="text-[0.5rem] sm:text-[0.6rem] opacity-80 leading-tight">{square.details.transliteration}</span>
+                  <div className="flex flex-col items-center justify-center w-full h-full pt-2.5">
+                    <span className="font-medium text-xs sm:text-sm leading-tight">{square.details.devanagari}</span>
+                    <span className="text-[0.6rem] sm:text-xs opacity-80 leading-tight">{square.details.transliteration}</span>
                   </div>
 
                   <div className="absolute bottom-1 right-1 flex">
-                    {square.isRopeStart && <LadderIcon className="inline h-4 w-4 text-emerald-700 dark:text-emerald-300" title={`${t('ladderToLabel') || 'Ladder to'} ${square.isRopeStart}`} />}
-                    {square.isSnakeHead && <SnakeIcon className="inline h-4 w-4 text-red-700 dark:text-red-300" title={`${t('snakeToLabel') || 'Snake to'} ${square.isSnakeHead}`} />}
+                    {square.isRopeStart && <LadderIcon className="inline h-5 w-5 text-emerald-700 dark:text-emerald-300" title={`${t('ladderToLabel') || 'Ladder to'} ${square.isRopeStart}`} />}
+                    {square.isSnakeHead && <SnakeIcon className="inline h-5 w-5 text-red-700 dark:text-red-300" title={`${t('snakeToLabel') || 'Snake to'} ${square.isSnakeHead}`} />}
                   </div>
                   
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
