@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Leaf, LayoutDashboard, Lightbulb, Puzzle, GraduationCap, User, Settings, Gamepad2, MapPin, Library } from 'lucide-react';
+import { Leaf, LayoutDashboard, Lightbulb, Puzzle, GraduationCap, User, Settings, Gamepad2, MapPin, Library, ShieldCheck } from 'lucide-react';
 import {
   Sidebar,
   SidebarHeader,
@@ -16,10 +16,12 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext'; // Import useLanguage
+import { useAuth } from '@/contexts/AuthContext';
 
 export function AppSidebar() {
   const pathname = usePathname();
   const { t } = useLanguage(); // Use the language context
+  const { isAdmin } = useAuth();
 
   const navItems = [
     { href: '/', labelKey: 'dashboardTitle', icon: LayoutDashboard },
@@ -30,6 +32,10 @@ export function AppSidebar() {
     { href: '/locations', labelKey: 'iksLocationsTitle', icon: MapPin },
     { href: '/library', labelKey: 'iksLibraryTitle', icon: Library },
     { href: '/profile', labelKey: 'myProfileTitle', icon: User },
+  ];
+  
+  const adminNavItems = [
+      { href: '/admin', labelKey: 'adminDashboardTitle', icon: ShieldCheck }
   ];
 
   return (
@@ -49,6 +55,23 @@ export function AppSidebar() {
                 <SidebarMenuButton
                   asChild
                   isActive={pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href))}
+                  tooltip={{ children: t(item.labelKey), className: "bg-sidebar-accent text-sidebar-accent-foreground border-sidebar-border" }}
+                >
+                  <a>
+                    <item.icon />
+                    <span>{t(item.labelKey)}</span>
+                  </a>
+                </SidebarMenuButton>
+              </Link>
+            </SidebarMenuItem>
+          ))}
+           {isAdmin && <Separator className="bg-sidebar-border my-2" />}
+           {isAdmin && adminNavItems.map((item) => (
+            <SidebarMenuItem key={item.href}>
+              <Link href={item.href} passHref legacyBehavior>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname.startsWith(item.href)}
                   tooltip={{ children: t(item.labelKey), className: "bg-sidebar-accent text-sidebar-accent-foreground border-sidebar-border" }}
                 >
                   <a>
