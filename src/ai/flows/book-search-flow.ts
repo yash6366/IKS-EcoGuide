@@ -37,35 +37,25 @@ const bookSearchFlow = ai.defineFlow(
     try {
       const response = await fetch(searchUrl);
       if (!response.ok) {
-        let apiErrorMessage = response.statusText || 'Failed to fetch books'; // Default message
-        let detailedLogMessage = `Google Books API request failed with status ${response.status}`;
+        let apiErrorMessage = `API Error: ${response.statusText || 'Failed to fetch books'}`;
+        
+        if (response.status === 400) {
+            apiErrorMessage = 'API Error: Bad Request (400). This is often caused by an invalid or incorrect GOOGLE_BOOKS_API_KEY. Please verify your key.'
+        } else {
+             try {
+                const errorData = await response.json();
+                console.error('Full Google Books API Error Response:', errorData); // Log the full error data
 
-        try {
-          const errorData = await response.json();
-          console.error('Full Google Books API Error Response:', errorData); // Log the full error data
-
-          if (errorData.error && errorData.error.message) {
-            apiErrorMessage = errorData.error.message;
-          } else if (errorData.message) {
-            apiErrorMessage = errorData.message;
-          }
-          
-          if (errorData.error && errorData.error.errors && Array.isArray(errorData.error.errors)) {
-            const specificErrors = errorData.error.errors.map((err: any) => 
-              `${err.domain} - ${err.reason}: ${err.message}`
-            ).join('; ');
-            if (specificErrors) {
-              apiErrorMessage += ` (Details: ${specificErrors})`;
-            }
-          }
-        } catch (e) {
-          console.error('Failed to parse Google Books API error response as JSON:', e);
-          // apiErrorMessage remains response.statusText or a generic message
+                if (errorData.error && errorData.error.message) {
+                    apiErrorMessage = `API Error: ${errorData.error.message}`;
+                }
+             } catch (e) {
+                console.error('Failed to parse Google Books API error response as JSON:', e);
+             }
         }
         
-        detailedLogMessage += ` - Message: ${apiErrorMessage}`;
-        console.error(detailedLogMessage); // Log detailed message to server console
-        return { error: `API Error: ${apiErrorMessage}` }; // Return a potentially more user-friendly part
+        console.error(`Google Books API request failed with status ${response.status}: ${apiErrorMessage}`);
+        return { error: apiErrorMessage };
       }
 
       const data = await response.json();
