@@ -186,25 +186,31 @@ export function SarpRajjuBoard() {
       message += ` ${t('sarpRajjuMovedTo', { position: newPosition })}`;
     }
     
-    const currentSquareData = boardData.find(sq => sq.id === newPosition);
-    if (currentSquareData?.details) {
-        message += ` (${currentSquareData.details.devanagari} - ${currentSquareData.details.transliteration})`;
+    let finalPosition = newPosition;
+    let landedOnSpecial = true;
+    
+    // Loop to handle chain reactions (e.g., ladder to snake)
+    while (landedOnSpecial) {
+        const currentSquareData = boardData.find(sq => sq.id === finalPosition);
+        if (currentSquareData?.isRopeStart) {
+            const ropeEndPosition = currentSquareData.isRopeStart;
+            message += `. ${t('sarpRajjuClimbedLadder', { from: finalPosition, to: ropeEndPosition })}`;
+            finalPosition = ropeEndPosition;
+        } else if (currentSquareData?.isSnakeHead) {
+            const snakeEndPosition = currentSquareData.isSnakeHead;
+            message += `. ${t('sarpRajjuSlidSnake', { from: finalPosition, to: snakeEndPosition })}`;
+            finalPosition = snakeEndPosition;
+        } else {
+            landedOnSpecial = false;
+        }
+    }
+    newPosition = finalPosition;
+    
+    const finalSquareData = boardData.find(sq => sq.id === newPosition);
+    if (finalSquareData?.details) {
+        message += ` (${finalSquareData.details.devanagari} - ${finalSquareData.details.transliteration})`;
     }
 
-    if (currentSquareData?.isRopeStart) {
-      const ropeEndPosition = currentSquareData.isRopeStart;
-      message += `. ${t('sarpRajjuClimbedLadder', { from: newPosition, to: ropeEndPosition })}`;
-      newPosition = ropeEndPosition;
-      const destSquareData = boardData.find(sq => sq.id === newPosition);
-      if (destSquareData?.details) message += ` (${destSquareData.details.devanagari})`;
-    } else if (currentSquareData?.isSnakeHead) {
-      const snakeEndPosition = currentSquareData.isSnakeHead;
-      message += `. ${t('sarpRajjuSlidSnake', { from: newPosition, to: snakeEndPosition })}`;
-      newPosition = snakeEndPosition;
-      const destSquareData = boardData.find(sq => sq.id === newPosition);
-      if (destSquareData?.details) message += ` (${destSquareData.details.devanagari})`;
-    }
-    
     const updatedPlayers = players.map(p =>
       p.id === playerToMove.id ? { ...p, position: newPosition } : p
     );
@@ -304,8 +310,8 @@ export function SarpRajjuBoard() {
                   </div>
 
                   <div className="absolute bottom-0.5 right-0.5 flex">
-                    {square.isRopeStart && <LadderIcon className="h-3 w-3 text-emerald-700 dark:text-emerald-300" title={`${t('ladderToLabel') || 'Ladder to'} ${square.isRopeStart}`} />}
-                    {square.isSnakeHead && <SnakeIcon className="h-3 w-3 text-red-700 dark:text-red-300" title={`${t('snakeToLabel') || 'Snake to'} ${square.isSnakeHead}`} />}
+                    {square.isRopeStart && <LadderIcon className="inline h-3 w-3 text-emerald-700 dark:text-emerald-300" title={`${t('ladderToLabel') || 'Ladder to'} ${square.isRopeStart}`} />}
+                    {square.isSnakeHead && <SnakeIcon className="inline h-3 w-3 text-red-700 dark:text-red-300" title={`${t('snakeToLabel') || 'Snake to'} ${square.isSnakeHead}`} />}
                   </div>
                   
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">

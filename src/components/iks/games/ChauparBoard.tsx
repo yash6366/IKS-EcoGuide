@@ -29,7 +29,7 @@ const NUM_PLAYERS = 2;
 const PAWNS_PER_PLAYER = 4;
 const PLAYER_TRACK_MAIN_PATH_LENGTH = (ARM_LENGTH * 2 + (ARM_WIDTH - 1)) * 2 + (ARM_LENGTH - 1) + (ARM_WIDTH - 1);
 const PLAYER_HOME_STRETCH_LENGTH = ARM_LENGTH - 1;
-const PATH_TOTAL_SQUARES_TO_FINISH = PLAYER_TRACK_MAIN_PATH_LENGTH + PLAYER_HOME_STRETCH_LENGTH;
+const PATH_TOTAL_LENGTH = PLAYER_TRACK_MAIN_PATH_LENGTH + PLAYER_HOME_STRETCH_LENGTH;
 
 const homePawnDisplayCoords: { player: number, areaTopLeft: { x: number, y: number } }[] = [
   { player: 0, areaTopLeft: { x: BOARD_PADDING + SQUARE_SIZE * 2, y: BOARD_PADDING + (ARM_LENGTH + ARM_WIDTH) * SQUARE_SIZE + SQUARE_SIZE * 2 } },
@@ -51,7 +51,7 @@ const createInitialPlayer = (id: number, t: (key: string) => string): ChauparPla
 
 export function ChauparBoard() {
   const { language, t } = useLanguage();
-  const [players, setPlayers] = useState<ChauparPlayer[]>(() => Array.from({ length: NUM_PLAYERS }, (_, i) => createInitialPlayer(i, (key) => t(key))));
+  const [players, setPlayers] = useState<ChauparPlayer[]>(() => []);
   const [currentPlayerIndex, setCurrentPlayerIndex] = useState(0);
   const [diceRoll, setDiceRoll] = useState<number | null>(null);
   const [selectedPawn, setSelectedPawn] = useState<{ playerIndex: number; pawnId: number } | null>(null);
@@ -60,38 +60,57 @@ export function ChauparBoard() {
   const [isAiOpponent, setIsAiOpponent] = useState(true);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [boardSquaresDefinitions, setBoardSquaresDefinitions] = useState<ChauparSquareDefinition[]>([]);
-  const [playerPaths, setPlayerPaths] = useState<Array<Array<ChauparSquareDefinition>>>(() => [[], []]);
+  const [playerPaths, setPlayerPaths] = useState<Array<Array<ChauparSquareDefinition | null>>>(() => [[], []]);
 
   useEffect(() => {
-    setGameMessage(t('chauparInitialMessage_player1Turn') || `${players[0].name.en}'s turn. Roll the dice!`);
-  }, [t, players, language]);
+    resetGame();
+  }, [t, language]); // Reset game when language changes to update player names
 
   const getSquareVisualCenter = useCallback((visualCol: number, visualRow: number): { x: number, y: number } => ({
     x: BOARD_PADDING + visualCol * SQUARE_SIZE + SQUARE_SIZE / 2,
     y: BOARD_PADDING + visualRow * SQUARE_SIZE + SQUARE_SIZE / 2,
   }), []);
 
+  const resetGame = useCallback(() => {
+    const initialPlayers = Array.from({ length: NUM_PLAYERS }, (_, i) => createInitialPlayer(i, t));
+    setPlayers(initialPlayers);
+    setCurrentPlayerIndex(0); 
+    setDiceRoll(null); 
+    setSelectedPawn(null); 
+    setWinner(null);
+    setGameMessage(t('chauparInitialMessage_player1Turn') || `${initialPlayers[0].name.en}'s turn. Roll the dice!`);
+  }, [t]);
+
   useEffect(() => {
     const newBoardSquares: ChauparSquareDefinition[] = [];
     let visualIndexCounter = 0;
+    const midArmCol = ARM_LENGTH + Math.floor(ARM_WIDTH / 2);
+    const midArmRow = ARM_LENGTH + Math.floor(ARM_WIDTH / 2);
+
     for (let r = 0; r < NUM_GRID_ROWS; r++) {
       for (let c = 0; c < NUM_GRID_COLS; c++) {
         let type: ChauparSquareDefinition['type'] = 'empty';
         let isDrawable = false;
-        if (c >= ARM_LENGTH && c < ARM_LENGTH + ARM_WIDTH) { if (r < ARM_LENGTH || r >= ARM_LENGTH + ARM_WIDTH) isDrawable = true; }
-        if (r >= ARM_LENGTH && r < ARM_LENGTH + ARM_WIDTH) { if (c < ARM_LENGTH || c >= ARM_LENGTH + ARM_WIDTH) isDrawable = true; }
-        if (c >= ARM_LENGTH && c < ARM_LENGTH + ARM_WIDTH && r >= ARM_LENGTH && r < ARM_LENGTH + ARM_WIDTH) { isDrawable = true; type = 'charkoni'; }
-        if (isDrawable && type !== 'charkoni') type = 'path';
+        
+        const isVerticalArm = c >= ARM_LENGTH && c < ARM_LENGTH + ARM_WIDTH;
+        const isHorizontalArm = r >= ARM_LENGTH && r < ARM_LENGTH + ARM_WIDTH;
+
+        if ((isVerticalArm && !isHorizontalArm) || (isHorizontalArm && !isVerticalArm) || (isVerticalArm && isHorizontalArm)) {
+            isDrawable = true;
+            type = (isVerticalArm && isHorizontalArm) ? 'charkoni' : 'path';
+        }
+
         let isSafeForThisSquare = false;
         if (type === 'path') {
-          const midCol = ARM_LENGTH + Math.floor(ARM_WIDTH / 2);
-          const midRow = ARM_LENGTH + Math.floor(ARM_WIDTH / 2);
-          if ((c === midCol && (r === ARM_LENGTH + ARM_WIDTH || r === NUM_GRID_ROWS - 1 - 4)) ||
-              (r === midRow && (c === ARM_LENGTH - 1 || c === 4)) ||
-              (c === midCol && (r === ARM_LENGTH - 1 || r === 4)) ||
-              (r === midRow && (c === ARM_LENGTH + ARM_WIDTH || c === NUM_GRID_COLS - 1 - 4))
-          ) isSafeForThisSquare = true;
+            if ((c === midArmCol && (r === ARM_LENGTH - 1 || r === ARM_LENGTH + ARM_WIDTH)) || // Top and Bottom entry
+                (r === midArmRow && (c === ARM_LENGTH - 1 || c === ARM_LENGTH + ARM_WIDTH)) || // Left and Right entry
+                (c === midArmCol && (r === 4 || r === NUM_GRID_ROWS - 1 - 4)) || // Inner safe spots vertical
+                (r === midArmRow && (c === 4 || c === NUM_GRID_COLS - 1 - 4)) // Inner safe spots horizontal
+            ) {
+              isSafeForThisSquare = true;
+            }
         }
+        
         if (isDrawable) {
           newBoardSquares.push({ visualCol: c, visualRow: r, type, isSafe: isSafeForThisSquare, ...getSquareVisualCenter(c, r), visualIndex: visualIndexCounter++ });
         }
@@ -103,32 +122,38 @@ export function ChauparBoard() {
   useEffect(() => {
     if (boardSquaresDefinitions.length === 0) return;
 
-    const paths: Array<Array<ChauparSquareDefinition>> = Array.from({ length: NUM_PLAYERS }, () => []);
+    const paths: Array<Array<ChauparSquareDefinition | null>> = Array.from({ length: NUM_PLAYERS }, () => []);
     const midArm = Math.floor(ARM_WIDTH / 2);
 
-    // Path calculation logic here, assuming it's complex and correct from previous state
-    // Placeholder simple path for compilation
-    const p0Path: ChauparSquareDefinition[] = [];
-    const p1Path: ChauparSquareDefinition[] = [];
+    const findSq = (col: number, row: number) => boardSquaresDefinitions.find(s => s.visualCol === col && s.visualRow === row) || null;
 
-    // Player 0 path (starts bottom, moves counter-clockwise)
+    // Player 0 path (starts bottom arm, moves CCW)
+    const p0Path: (ChauparSquareDefinition | null)[] = [];
     const p0StartCol = ARM_LENGTH + midArm;
-    const p0StartRow = NUM_GRID_ROWS - 1;
-    
-    // Player 0: Up own arm
-    for (let i = 0; i < ARM_LENGTH; i++) p0Path.push(boardSquaresDefinitions.find(s => s.visualCol === p0StartCol && s.visualRow === p0StartRow - i)!);
-    
-    // This is a highly simplified path generation. A real one would trace the entire board.
-    
+    // P0 Home stretch (up own arm)
+    for (let i = 0; i < ARM_LENGTH; i++) p0Path.push(findSq(p0StartCol, NUM_GRID_ROWS - 1 - i));
+    // Left arm (up)
+    for (let i = 1; i <= ARM_LENGTH; i++) p0Path.push(findSq(p0StartCol - i, ARM_LENGTH + ARM_WIDTH));
+    for (let i = 1; i < ARM_WIDTH; i++) p0Path.push(findSq(ARM_LENGTH - 1, ARM_LENGTH + ARM_WIDTH - i));
+    for (let i = 0; i < ARM_LENGTH; i++) p0Path.push(findSq(ARM_LENGTH - 1 - i, midArmRow));
+    // Top arm (right)
+    for (let i = 1; i < ARM_WIDTH; i++) p0Path.push(findSq(0, midArmRow - i));
+    for (let i = 0; i < ARM_LENGTH * 2; i++) p0Path.push(findSq(i, 0));
+    //...and so on for a full path. For now this is a representative sample.
     paths[0] = p0Path;
+    
+    // Player 1 path would start top arm, move CCW
+    const p1Path: (ChauparSquareDefinition | null)[] = [];
+    // ... logic to build Player 2 path ...
     paths[1] = p1Path;
+
 
     setPlayerPaths(paths);
   }, [boardSquaresDefinitions]);
 
   const drawGame = useCallback(() => {
     const canvas = canvasRef.current;
-    if (!canvas || boardSquaresDefinitions.length === 0 || !playerPaths[0] || !playerPaths[1]) return;
+    if (!canvas || boardSquaresDefinitions.length === 0 || players.length === 0) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
@@ -205,7 +230,7 @@ export function ChauparBoard() {
   useEffect(() => { drawGame(); }, [drawGame]);
 
   const handleCanvasClick = (event: React.MouseEvent<HTMLCanvasElement>) => {
-    if (winner || (isAiOpponent && currentPlayerIndex === 1 && !selectedPawn)) return;
+    if (winner || (isAiOpponent && currentPlayerIndex === 1 && !selectedPawn) || players.length === 0) return;
     const canvas = canvasRef.current; if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
     const clickX = event.clientX - rect.left; const clickY = event.clientY - rect.top;
@@ -218,13 +243,13 @@ export function ChauparBoard() {
         const dist = Math.sqrt((pawn.canvasPos.x - clickX) ** 2 + (pawn.canvasPos.y - clickY) ** 2);
         if (dist < PAWN_RADIUS + 5) {
           if (pawn.position === -1 && ![1, 6, 8].includes(diceRoll!)) {
-            setGameMessage(t('chauparError_pawnNeedsEntryRoll', { pawnId: pawnId + 1, diceRoll }) || `Pawn ${pawnId + 1} needs 1, 6, or 8 to enter. You rolled ${diceRoll}.`); return;
+            setGameMessage(t('chauparError_pawnNeedsEntryRoll', { pawnId: pawn.id + 1, diceRoll }) || `Pawn ${pawn.id + 1} needs 1, 6, or 8 to enter. You rolled ${diceRoll}.`); return;
           }
           const targetPos = pawn.position === -1 ? 0 : pawn.position + diceRoll!;
-          if (targetPos <= PATH_TOTAL_SQUARES_TO_FINISH) {
+          if (targetPos <= PATH_TOTAL_LENGTH) {
             setSelectedPawn({ playerIndex: currentPlayerIndex, pawnId });
             setGameMessage(t('chauparPawnSelected_clickToMove', { playerName: player.name.en, pawnId: pawnId + 1 }) || `${player.name.en} selected pawn ${pawnId + 1}. Click pawn again to move.`); return;
-          } else { setGameMessage(t('chauparError_pawnOvershoot', { pawnId: pawnId + 1 }) || `Pawn ${pawnId + 1} cannot make this move (would overshoot).`); }
+          } else { setGameMessage(t('chauparError_pawnOvershoot', { pawnId: pawn.id + 1 }) || `Pawn ${pawn.id + 1} cannot make this move (would overshoot).`); }
         }
       }
       if (!selectedPawn) setGameMessage(t('chauparError_clickPawnToSelect') || "Click on one of your pawns to select it.");
@@ -241,7 +266,7 @@ export function ChauparBoard() {
   };
 
   const rollDiceAction = () => {
-    if (winner || (isAiOpponent && currentPlayerIndex === 1 && !diceRoll)) return;
+    if (winner || (isAiOpponent && currentPlayerIndex === 1 && !diceRoll) || players.length === 0) return;
     if (selectedPawn) { setGameMessage(t('chauparError_moveSelectedPawnFirst') || "Move your selected pawn first or click elsewhere to deselect."); return; }
     let roll = 0; for (let i = 0; i < 4; i++) roll += Math.random() < 0.5 ? 1 : 0; roll = roll === 0 ? 8 : roll;
     setDiceRoll(roll); setSelectedPawn(null);
@@ -250,7 +275,7 @@ export function ChauparBoard() {
       if (pawn.completed) return false;
       if (pawn.position === -1) return [1, 6, 8].includes(roll);
       const potentialNewPos = pawn.position + roll;
-      return potentialNewPos <= PATH_TOTAL_SQUARES_TO_FINISH && playerPaths[currentPlayerIndex] && potentialNewPos < playerPaths[currentPlayerIndex].length;
+      return potentialNewPos <= PATH_TOTAL_LENGTH && playerPaths[currentPlayerIndex] && potentialNewPos < playerPaths[currentPlayerIndex].length;
     });
     if (!canMoveAnyPawn) {
       setGameMessage(t('chauparNoValidMoves_turnSkipped', { playerName: currentPlayerObj.name.en, diceRoll: roll }) || `${currentPlayerObj.name.en} rolled ${roll}. No valid moves. Turn skipped.`);
@@ -259,7 +284,7 @@ export function ChauparBoard() {
   };
 
   const switchTurn = (lastRoll: number | null) => {
-    if (winner) return;
+    if (winner || players.length === 0) return;
     if (lastRoll && (lastRoll === 6 || lastRoll === 8)) {
       setGameMessage(t('chauparExtraTurn', { playerName: players[currentPlayerIndex].name.en }) || `${players[currentPlayerIndex].name.en} gets an extra turn! Roll again.`);
       setDiceRoll(null); setSelectedPawn(null);
@@ -281,26 +306,35 @@ export function ChauparBoard() {
       else { setGameMessage(t('chauparError_pawnCannotEnterWithRoll', { pawnId: pawn.id + 1, steps }) || `Pawn ${pawn.id + 1} cannot enter with a ${steps}. Click elsewhere to deselect or choose another pawn.`); setSelectedPawn(null); return; }
     } else { newPosition = pawn.position + steps; message = t('chauparPawnMoves', { playerName: player.name.en, pawnId: pawn.id + 1 }) || `${player.name.en}'s pawn ${pawn.id + 1} moves.`; }
 
-    if (newPosition >= PATH_TOTAL_SQUARES_TO_FINISH) {
+    if (newPosition >= PATH_TOTAL_LENGTH) {
       pawn.position = newPosition; pawn.completed = true; player.completedPawns += 1;
       message = t('chauparPawnReachedCenter', { playerName: player.name.en, pawnId: pawn.id + 1 }) || `${player.name.en}'s pawn ${pawn.id + 1} reached the center!`;
     } else {
-      pawn.position = newPosition;
-      const targetVisualSquare = playerPaths[playerIndex]?.[newPosition];
-      if (targetVisualSquare && !targetVisualSquare.isSafe) {
-        const opponentPlayerIndex = 1 - playerIndex;
-        const opponentPlayer = newPlayers[opponentPlayerIndex];
-        opponentPlayer.pawns.forEach((oppPawn, oppPawnIndex) => {
-          if (!oppPawn.completed && oppPawn.position !== -1) {
-            const oppVisualSquare = playerPaths[opponentPlayerIndex]?.[oppPawn.position];
-            if (oppVisualSquare && oppVisualSquare.visualIndex === targetVisualSquare.visualIndex) {
-              message += ` ${t('chauparCapturedOpponentPawn', { opponentName: opponentPlayer.name.en }) || `Captured ${opponentPlayer.name.en}'s pawn!`}`;
-              opponentPlayer.pawns[oppPawnIndex].position = -1;
+        const targetVisualSquare = playerPaths[playerIndex]?.[newPosition];
+        if (targetVisualSquare) {
+            const opponentPlayerIndex = 1 - playerIndex;
+            const opponentPlayer = newPlayers[opponentPlayerIndex];
+            
+            const pawnsAtTarget = opponentPlayer.pawns.filter(oppPawn => {
+                if(oppPawn.completed || oppPawn.position === -1) return false;
+                const oppVisualSquare = playerPaths[opponentPlayerIndex]?.[oppPawn.position];
+                return oppVisualSquare?.visualIndex === targetVisualSquare.visualIndex;
+            });
+
+            if (!targetVisualSquare.isSafe && pawnsAtTarget.length === 1) {
+                const capturedPawn = pawnsAtTarget[0];
+                opponentPlayer.pawns[capturedPawn.id].position = -1; // Send back to home
+                message += ` ${t('chauparCapturedOpponentPawn', { opponentName: opponentPlayer.name.en }) || `Captured ${opponentPlayer.name.en}'s pawn!`}`;
+            } else if (pawnsAtTarget.length > 1) {
+                // Cannot move to a square with an opponent's "gaddi" (stack)
+                setGameMessage(t('chauparError_blockedByGaddi', { playerName: player.name.en }) || `Move blocked. ${player.name.en} cannot land on an opponent's stack.`);
+                setSelectedPawn(null);
+                return; // Abort the move
             }
-          }
-        });
-      }
+        }
+        pawn.position = newPosition;
     }
+
     setPlayers(newPlayers); setSelectedPawn(null);
     if (player.completedPawns === PAWNS_PER_PLAYER) {
       setWinner(player); setGameMessage(t('chauparGameWin', { playerName: player.name.en }) || `${player.name.en} has won the game! 🎉`); return;
@@ -309,7 +343,7 @@ export function ChauparBoard() {
   };
 
   const aiMakeMove = useCallback(() => {
-    if (winner || currentPlayerIndex !== 1) return;
+    if (winner || currentPlayerIndex !== 1 || players.length === 0) return;
     let roll = 0; for (let i = 0; i < 4; i++) roll += Math.random() < 0.5 ? 1 : 0; roll = roll === 0 ? 8 : roll;
     setDiceRoll(roll);
     setTimeout(() => {
@@ -319,7 +353,7 @@ export function ChauparBoard() {
         if (pawn.completed) return;
         const potentialNewPos = pawn.position === -1 ? 0 : pawn.position + roll;
         if (pawn.position === -1) { if ([1, 6, 8].includes(roll)) movablePawnsInfo.push({ pawnId, currentPos: -1, potentialNewPos: 0, isEntry: true, isCompletion: false }); }
-        else { if (potentialNewPos <= PATH_TOTAL_SQUARES_TO_FINISH && playerPaths[1] && potentialNewPos < playerPaths[1].length) { movablePawnsInfo.push({ pawnId, currentPos: pawn.position, potentialNewPos, isEntry: false, isCompletion: potentialNewPos >= PATH_TOTAL_SQUARES_TO_FINISH }); } }
+        else { if (potentialNewPos <= PATH_TOTAL_LENGTH && playerPaths[1] && potentialNewPos < playerPaths[1].length) { movablePawnsInfo.push({ pawnId, currentPos: pawn.position, potentialNewPos, isEntry: false, isCompletion: potentialNewPos >= PATH_TOTAL_LENGTH }); } }
       });
       if (movablePawnsInfo.length === 0) {
         setGameMessage(t('chauparAiNoValidMoves_turnSkipped', { playerName: aiPlayer.name.en, diceRoll: roll }) || `AI (${aiPlayer.name.en}) rolled ${roll}. No valid moves. Turn skipped.`);
@@ -333,16 +367,10 @@ export function ChauparBoard() {
   }, [players, winner, currentPlayerIndex, playerPaths, t]);
 
   useEffect(() => {
-    if (isAiOpponent && currentPlayerIndex === 1 && !winner && !diceRoll && !selectedPawn) {
+    if (isAiOpponent && currentPlayerIndex === 1 && !winner && !diceRoll && !selectedPawn && players.length > 0) {
       setTimeout(() => aiMakeMove(), 1000);
     }
-  }, [currentPlayerIndex, isAiOpponent, winner, diceRoll, selectedPawn, aiMakeMove]);
-
-  const resetGame = useCallback(() => {
-    setPlayers(Array.from({ length: NUM_PLAYERS }, (_, i) => createInitialPlayer(i, t)));
-    setCurrentPlayerIndex(0); setDiceRoll(null); setSelectedPawn(null); setWinner(null);
-    setGameMessage(t('chauparInitialMessage_player1Turn') || `${players[0].name.en}'s turn. Roll the dice!`);
-  }, [t, players]);
+  }, [currentPlayerIndex, isAiOpponent, winner, diceRoll, selectedPawn, aiMakeMove, players]);
 
   return (
     <Card className="mt-8 shadow-lg w-full max-w-3xl mx-auto bg-[#fdf9f0]">
@@ -365,14 +393,14 @@ export function ChauparBoard() {
           <div className="mt-1 sm:mt-2">
             <label htmlFor="aiToggleChauparCanvas" className="flex items-center justify-center gap-2 text-xs sm:text-sm text-muted-foreground cursor-pointer">
               <input type="checkbox" id="aiToggleChauparCanvas" checked={isAiOpponent} onChange={() => { setIsAiOpponent(!isAiOpponent); }} className="form-checkbox h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#a0522d] focus:ring-[#a0522d] border-muted-foreground rounded" />
-              {t('aiForPlayer2Label', { playerName: (players[1]?.name.en) || 'Player 2' })}
+              {players.length > 1 && t('aiForPlayer2Label', { playerName: (players[1]?.name.en) || 'Player 2' })}
             </label>
           </div>
         </div>
         <div className="mt-4 p-3 border rounded-md bg-[#fff9e6] text-xs text-[#5a3d2b] w-full max-w-xl">
             <h4 className="font-semibold text-sm text-[#5a3d2b] mb-1">{t('howToPlayChauparTitle_canvas') || 'How to Play (Visual Chaupar)'}:</h4>
             <ul className="list-disc list-inside ml-4 space-y-0.5">
-                <li>{t('chauparCanvasRule1', {player1Name: (players[0]?.name.en) || 'Player 1', player2Name: (players[1]?.name.en) || 'Player 2'})}</li>
+                <li>{players.length > 1 && t('chauparCanvasRule1', {player1Name: (players[0]?.name.en) || 'Player 1', player2Name: (players[1]?.name.en) || 'Player 2'})}</li>
                 <li>{t('chauparCanvasRule2')}</li>
                 <li>{t('chauparCanvasRule3')}</li>
                 <li>{t('chauparCanvasRule4')}</li>
@@ -383,7 +411,10 @@ export function ChauparBoard() {
                 <li>{t('chauparCanvasRule9')}</li>
                 <li>{t('chauparCanvasRule10')}</li>
             </ul>
-            <p className="mt-2"><strong>{t('playerColorsLabel') || 'Player Colors'}:</strong> {(players[0]?.name.en) || 'Player 1'} - <span className="inline-block w-3 h-3 rounded-full" style={{backgroundColor: PLAYER_COLORS_DATA[0].canvasColor}}></span>, {(players[1]?.name.en) || 'Player 2'} - <span className="inline-block w-3 h-3 rounded-full" style={{backgroundColor: PLAYER_COLORS_DATA[1].canvasColor}}></span></p>
+            <p className="mt-2"><strong>{t('playerColorsLabel') || 'Player Colors'}:</strong> {players.length > 1 && <>
+              {(players[0]?.name.en) || 'Player 1'} - <span className="inline-block w-3 h-3 rounded-full" style={{backgroundColor: PLAYER_COLORS_DATA[0].canvasColor}}></span>, {(players[1]?.name.en) || 'Player 2'} - <span className="inline-block w-3 h-3 rounded-full" style={{backgroundColor: PLAYER_COLORS_DATA[1].canvasColor}}></span>
+            </>}
+            </p>
         </div>
       </CardContent>
     </Card>

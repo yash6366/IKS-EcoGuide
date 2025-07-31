@@ -66,14 +66,39 @@ export function ChaturangaBoard() {
   const getValidMovesForPiece = useCallback((r: number, c: number, piece: ChaturangaPiece, currentBoard: ChaturangaBoardState): ChaturangaPosition[] => {
     const moves: ChaturangaPosition[] = [];
     if (!piece) return moves;
+
+    const addMove = (row: number, col: number) => {
+        if (row >= 0 && row < BOARD_SIZE && col >= 0 && col < BOARD_SIZE) {
+            const targetPiece = currentBoard[row][col];
+            if (!targetPiece || targetPiece.color !== piece.color) {
+                moves.push({ r: row, c: col });
+            }
+        }
+    };
+    
+    const addSlidingMoves = (dr: number, dc: number) => {
+        let nr = r + dr;
+        let nc = c + dc;
+        while (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE) {
+            const targetPiece = currentBoard[nr][nc];
+            if (!targetPiece) {
+                moves.push({ r: nr, c: nc });
+            } else {
+                if (targetPiece.color !== piece.color) {
+                    moves.push({ r: nr, c: nc });
+                }
+                break;
+            }
+            nr += dr;
+            nc += dc;
+        }
+    };
+
     if (piece.name === 'Pawn') {
       const direction = piece.color === 'White' ? -1 : 1;
       const startRow = piece.color === 'White' ? 6 : 1;
       if (r + direction >= 0 && r + direction < BOARD_SIZE && !currentBoard[r + direction][c]) {
         moves.push({ r: r + direction, c });
-        if (r === startRow && !currentBoard[r + 2 * direction][c]) {
-          moves.push({ r: r + 2 * direction, c });
-        }
       }
       for (const dc of [-1, 1]) {
         if (c + dc >= 0 && c + dc < BOARD_SIZE && r + direction >= 0 && r + direction < BOARD_SIZE) {
@@ -87,16 +112,27 @@ export function ChaturangaBoard() {
       for (const dr of [-1, 0, 1]) {
         for (const dc of [-1, 0, 1]) {
           if (dr === 0 && dc === 0) continue;
-          const nr = r + dr;
-          const nc = c + dc;
-          if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE) {
-            const targetPiece = currentBoard[nr][nc];
-            if (!targetPiece || targetPiece.color !== piece.color) {
-              moves.push({ r: nr, c: nc });
-            }
-          }
+          addMove(r + dr, c + dc);
         }
       }
+    } else if (piece.name === 'Chariot') {
+        addSlidingMoves(1, 0); addSlidingMoves(-1, 0);
+        addSlidingMoves(0, 1); addSlidingMoves(0, -1);
+    } else if (piece.name === 'Horse') {
+        const horseMoves = [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]];
+        horseMoves.forEach(([dr, dc]) => addMove(r + dr, c + dc));
+    } else if (piece.name === 'Elephant') {
+        const elephantMoves = [[-2, -2], [-2, 2], [2, -2], [2, 2]];
+        elephantMoves.forEach(([dr, dc]) => {
+            const nr = r + dr;
+            const nc = c + dc;
+            if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE) {
+                const targetPiece = currentBoard[nr][nc];
+                if (!targetPiece || targetPiece.color !== piece.color) {
+                    moves.push({ r: nr, c: nc });
+                }
+            }
+        });
     }
     return moves;
   }, []);
