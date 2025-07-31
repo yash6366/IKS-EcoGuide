@@ -43,7 +43,7 @@ const sampleLocations: Location[] = [
     id: 'mysore-palace',
     name: { 
       en: 'Mysore Palace (Amba Vilas Palace)',
-      hi: '[hi] मैसूर महल (अंबा विलास पैलेस)',
+      hi: 'मैसूर महल (अंबा विलास पैलेस)',
       bn: '[bn] Mysore Palace (Amba Vilas Palace)',
       ta: '[ta] Mysore Palace (Amba Vilas Palace)',
       te: '[te] Mysore Palace (Amba Vilas Palace)',
@@ -51,14 +51,12 @@ const sampleLocations: Location[] = [
       gu: '[gu] Mysore Palace (Amba Vilas Palace)',
       kn: '[kn] Mysore Palace (Amba Vilas Palace)',
       ml: '[ml] Mysore Palace (Amba Vilas Palace)',
-      pa: '[pa] Mysore Palace (Amba Vilas Palace)',
-      ur: '[ur] Mysore Palace (Amba Vilas Palace)',
     },
     position: { lat: 12.3051, lng: 76.6552 },
     type: 'historical',
     description: {
       en: 'A stunning royal residence in Mysuru, known for its Indo-Saracenic architecture and intricate craftsmanship.',
-      hi: '[hi] मैसूर में एक शानदार शाही निवास, जो अपनी इंडो-सारासेनिक वास्तुकला और जटिल शिल्प कौशल के लिए जाना जाता है।',
+      hi: 'मैसूर में एक शानदार शाही निवास, जो अपनी इंडो-सारासेनिक वास्तुकला और जटिल शिल्प कौशल के लिए जाना जाता है।',
       bn: '[bn] A stunning royal residence in Mysuru, known for its Indo-Saracenic architecture and intricate craftsmanship.',
       ta: '[ta] A stunning royal residence in Mysuru, known for its Indo-Saracenic architecture and intricate craftsmanship.',
       te: '[te] A stunning royal residence in Mysuru, known for its Indo-Saracenic architecture and intricate craftsmanship.',
@@ -66,8 +64,6 @@ const sampleLocations: Location[] = [
       gu: '[gu] A stunning royal residence in Mysuru, known for its Indo-Saracenic architecture and intricate craftsmanship.',
       kn: '[kn] A stunning royal residence in Mysuru, known for its Indo-Saracenic architecture and intricate craftsmanship.',
       ml: '[ml] A stunning royal residence in Mysuru, known for its Indo-Saracenic architecture and intricate craftsmanship.',
-      pa: '[pa] A stunning royal residence in Mysuru, known for its Indo-Saracenic architecture and intricate craftsmanship.',
-      ur: '[ur] A stunning royal residence in Mysuru, known for its Indo-Saracenic architecture and intricate craftsmanship.',
     },
     image: 'https://placehold.co/150x100.png',
     dataAiHint: 'palace india',
@@ -77,7 +73,7 @@ const sampleLocations: Location[] = [
     id: 'tipu-summer-palace',
     name: {
       en: "Tipu Sultan's Summer Palace",
-      hi: "[hi] टीपू सुल्तान का ग्रीष्मकालीन महल",
+      hi: "टीपू सुल्तान का ग्रीष्मकालीन महल",
       bn: "[bn] Tipu Sultan's Summer Palace",
       ta: "[ta] Tipu Sultan's Summer Palace",
       te: "[te] Tipu Sultan's Summer Palace",
@@ -85,14 +81,12 @@ const sampleLocations: Location[] = [
       gu: "[gu] Tipu Sultan's Summer Palace",
       kn: "[kn] Tipu Sultan's Summer Palace",
       ml: "[ml] Tipu Sultan's Summer Palace",
-      pa: "[pa] Tipu Sultan's Summer Palace",
-      ur: "[ur] Tipu Sultan's Summer Palace",
     },
     position: { lat: 12.2968, lng: 76.6438 }, 
     type: 'historical',
     description: {
       en: "Located in Srirangapatna, this palace was Tipu Sultan's summer retreat, showcasing Indo-Islamic architecture.",
-      hi: "[hi] श्रीरंगपट्टन में स्थित, यह महल टीपू सुल्तान का ग्रीष्मकालीन विश्राम स्थल था, जो इंडो-इस्लामिक वास्तुकला को प्रदर्शित करता है।",
+      hi: "श्रीरंगपट्टन में स्थित, यह महल टीपू सुल्तान का ग्रीष्मकालीन विश्राम स्थल था, जो इंडो-इस्लामिक वास्तुकला को प्रदर्शित करता है।",
       bn: "[bn] Located in Srirangapatna, this palace was Tipu Sultan's summer retreat, showcasing Indo-Islamic architecture.",
       ta: "[ta] Located in Srirangapatna, this palace was Tipu Sultan's summer retreat, showcasing Indo-Islamic architecture.",
       te: "[te] Located in Srirangapatna, this palace was Tipu Sultan's summer retreat, showcasing Indo-Islamic architecture.",
@@ -100,8 +94,6 @@ const sampleLocations: Location[] = [
       gu: "[gu] Located in Srirangapatna, this palace was Tipu Sultan's summer retreat, showcasing Indo-Islamic architecture.",
       kn: "[kn] Located in Srirangapatna, this palace was Tipu Sultan's summer retreat, showcasing Indo-Islamic architecture.",
       ml: "[ml] Located in Srirangapatna, this palace was Tipu Sultan's summer retreat, showcasing Indo-Islamic architecture.",
-      pa: "[pa] Located in Srirangapatna, this palace was Tipu Sultan's summer retreat, showcasing Indo-Islamic architecture.",
-      ur: "[ur] Located in Srirangapatna, this palace was Tipu Sultan's summer retreat, showcasing Indo-Islamic architecture.",
     },
     image: 'https://placehold.co/150x100.png',
     dataAiHint: 'historical palace',
@@ -109,10 +101,10 @@ const sampleLocations: Location[] = [
   },
   {
     id: 'bangalore-fort',
-    name: { en: 'Bangalore Fort', hi: '[hi] ಬೆಂಗಳೂರು ಕೋಟೆ', bn: '[bn] Bangalore Fort', ta: '[ta] Bangalore Fort', te: '[te] Bangalore Fort', mr: '[mr] Bangalore Fort', gu: '[gu] Bangalore Fort', kn: '[kn] Bangalore Fort', ml: '[ml] Bangalore Fort', pa: '[pa] Bangalore Fort', ur: '[ur] Bangalore Fort' },
+    name: { en: 'Bangalore Fort', hi: 'बेंगलुरु किला', bn: '[bn] Bangalore Fort', ta: '[ta] Bangalore Fort', te: '[te] Bangalore Fort', mr: '[mr] Bangalore Fort', gu: '[gu] Bangalore Fort', kn: '[kn] Bangalore Fort', ml: '[ml] Bangalore Fort' },
     position: { lat: 12.9600, lng: 77.5700 },
     type: 'historical',
-    description: { en: 'Originally a mud fort built by Kempe Gowda I, later rebuilt in stone by Hyder Ali, offering insights into Bengaluru\'s past.', hi: '[hi] ಮೂಲತಃ ಕೆಂಪೇಗೌಡ I ನಿರ್ಮಿಸಿದ ಮಣ್ಣಿನ ಕೋಟೆ, ನಂತರ ಹೈದರ್ ಅಲಿಯಿಂದ ಕಲ್ಲಿನಲ್ಲಿ ಪುನರ್ನಿರ್ಮಿಸಲಾಯಿತು, ಇದು ಬೆಂಗಳೂರಿನ ಭೂತಕಾಲದ ಒಳನೋಟಗಳನ್ನು ನೀಡುತ್ತದೆ.', bn: '[bn] Originally a mud fort...', ta: '[ta] Originally a mud fort...', te: '[te] Originally a mud fort...', mr: '[mr] Originally a mud fort...', gu: '[gu] Originally a mud fort...', kn: '[kn] Originally a mud fort...', ml: '[ml] Originally a mud fort...', pa: '[pa] Originally a mud fort...', ur: '[ur] Originally a mud fort...' },
+    description: { en: 'Originally a mud fort built by Kempe Gowda I, later rebuilt in stone by Hyder Ali, offering insights into Bengaluru\'s past.', hi: 'मूल रूप से केम्पे गौड़ा I द्वारा निर्मित एक मिट्टी का किला, बाद में हैदर अली द्वारा पत्थर से फिर से बनाया गया, जो बेंगलुरु के अतीत की जानकारी देता है।', bn: '[bn] Originally a mud fort...', ta: '[ta] Originally a mud fort...', te: '[te] Originally a mud fort...', mr: '[mr] Originally a mud fort...', gu: '[gu] Originally a mud fort...', kn: '[kn] Originally a mud fort...', ml: '[ml] Originally a mud fort...' },
     image: 'https://placehold.co/150x100.png',
     dataAiHint: 'old fort',
     link: 'https://en.wikipedia.org/wiki/Bangalore_Fort',
@@ -242,12 +234,12 @@ const sampleLocations: Location[] = [
   },
   {
     id: 'iit-guwahati-iks',
-    name: { en: 'IKS Center - IIT Guwahati', hi: '[hi] IKS Center - IIT Guwahati' },
+    name: { en: 'IKS Center - IIT Guwahati', hi: 'IKS केंद्र - IIT गुवाहाटी' },
     position: { lat: 26.1804, lng: 91.6954 },
     type: 'iks-research-center',
     description: { 
       en: 'The Centre for Indian Knowledge Systems at IIT Guwahati is an academic center dedicated to preserving, documenting, and building upon a philosophic and scientific understanding of Indian Traditional Knowledge Systems.', 
-      hi: '[hi] आईआईटी गुवाहाटी में भारतीय ज्ञान प्रणाली केंद्र एक अकादमिक केंद्र है जो भारतीय पारंपरिक ज्ञान प्रणालियों की दार्शनिक और वैज्ञानिक समझ को संरक्षित करने, दस्तावेज बनाने और उस पर निर्माण करने के लिए समर्पित है।',
+      hi: 'आईआईटी गुवाहाटी में भारतीय ज्ञान प्रणाली केंद्र एक अकादमिक केंद्र है जो भारतीय पारंपरिक ज्ञान प्रणालियों की दार्शनिक और वैज्ञानिक समझ को संरक्षित करने, दस्तावेज बनाने और उस पर निर्माण करने के लिए समर्पित है।',
       bn: '[bn] The Centre for Indian Knowledge Systems at IIT Guwahati...',
       ta: '[ta] The Centre for Indian Knowledge Systems at IIT Guwahati...',
       te: '[te] The Centre for Indian Knowledge Systems at IIT Guwahati...',
@@ -255,8 +247,6 @@ const sampleLocations: Location[] = [
       gu: '[gu] The Centre for Indian Knowledge Systems at IIT Guwahati...',
       kn: '[kn] The Centre for Indian Knowledge Systems at IIT Guwahati...',
       ml: '[ml] The Centre for Indian Knowledge Systems at IIT Guwahati...',
-      pa: '[pa] The Centre for Indian Knowledge Systems at IIT Guwahati...',
-      ur: '[ur] The Centre for Indian Knowledge Systems at IIT Guwahati...',
     }, 
     image: 'https://placehold.co/150x100.png',
     dataAiHint: 'university building',
@@ -343,7 +333,13 @@ export default function LocationsPage() {
 
   const handleMapLoadError = useCallback((error: Error) => {
     console.error("Map loading error:", error);
-    setMapLoadErrorMessage(t('locationsMapLoadError', { message: error.message }) || `Failed to load Google Maps. ${error.message}. This may be due to API key issues or billing not being enabled on the Google Cloud Project.`);
+    // Google Maps often logs specific errors to the console, like BillingNotEnabledMapError.
+    // The error object passed here might be generic. We'll check the console message.
+    if (error.message.includes('BillingNotEnabledMapError')) {
+      setMapLoadErrorMessage(t('locationsMapBillingError'));
+    } else {
+      setMapLoadErrorMessage(t('locationsMapLoadError', { message: error.message }));
+    }
   }, [t]);
 
   const filteredLocations = sampleLocations.filter(loc => {
