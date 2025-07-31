@@ -132,6 +132,7 @@ const translationsData: Record<LanguageCode, Translations> = {
     dayStreakLabel: 'Day Streak',
     collectedBadgesTitle: 'Collected Badges',
     noBadgesEarnedMessage: 'No badges earned yet. Complete quizzes and challenges to earn them!',
+    settingsTitle: 'Settings',
     darkModeLabel: 'Dark Mode',
     toggleDarkModeAriaLabel: "Toggle dark mode",
     sarpRajjuInitialMessage_player1: "Player 1's turn. Roll the dice!",
@@ -147,8 +148,10 @@ const translationsData: Record<LanguageCode, Translations> = {
     sarpRajjuGameTitle: 'Sarp-Rajju Game',
     sarpRajjuGameDescription: (params) => `Navigate the karmic path. Ladders ascend, Snakes descend. Reach ${params.finalSquareName} (Square ${params.boardSize}).`,
     sarpRajjuBoardAriaLabel: "Sarp-Rajju game board",
+    squareLabel: "Square",
     ladderToLabel: 'Ladder to',
     snakeToLabel: 'Snake to',
+    playerLabel: 'Player',
     diceRollLabel: 'Dice Roll',
     sarpRajjuRollButton: (params) => `Roll (Player ${params.playerNum})`,
     sarpRajjuWinnerMessage: (params) => `Player ${params.playerNum} is the Winner!`,
@@ -249,7 +252,7 @@ const translationsData: Record<LanguageCode, Translations> = {
     howToPlayDashGutiTitle: 'How to Play (Dash Guti)',
     dashGutiRule1: 'Red (X) plays first. Click your piece, then click an empty connected point to move.',
     dashGutiRule2: "To capture, jump over an opponent's piece to an empty point immediately beyond it along a marked line.",
-    dashGutiRule3: 'If a capture is available, you must take it. Chaining multiple captures in one turn is possible (feature in development).',
+    dashGutiRule3: 'If a capture is available, you must take it. Chaining multiple captures can be made in a single turn is possible (feature in development).',
     dashGutiRule4: 'Win by capturing all opponent pieces or by blocking all their moves.',
     chauparPlayer1Name: 'Player 1 (Brown)',
     chauparPlayer2Name: 'Player 2 (Green)',
@@ -339,6 +342,9 @@ const translationsData: Record<LanguageCode, Translations> = {
     locationsMapLoading: 'Loading map...',
     locationsMapInitializing: 'Initializing map components...',
     sarpRajjuAiThinking: (params) => `AI (${params.playerName}) is thinking...`,
+    signInButton: 'Sign In',
+    myProfileTitle: 'My Profile',
+    signOutButton: 'Sign Out',
   },
   hi: { 
     appName: 'IKS इकोगाइड',
@@ -443,7 +449,7 @@ const translationsData: Record<LanguageCode, Translations> = {
     purposeLearningOutcomeHeading: 'उद्देश्य और सीखने का परिणाम',
     iksConnectionHeading: 'IKS कनेक्शन',
     detailedInfoComingSoon: 'इस खेल के लिए विस्तृत जानकारी जल्द ही आ रही है!',
-    myEcoProfileTitle: 'मेरी इको प्रोफाइल',
+    myEcoProfileTitle: 'मेरी प्रोफाइल',
     editDisplayNameAriaLabel: "प्रदर्शन नाम संपादित करें",
     saveNameButtonAriaLabel: "नाम सहेजें",
     editNameButtonAriaLabel: "नाम संपादित करें",
@@ -469,8 +475,10 @@ const translationsData: Record<LanguageCode, Translations> = {
     sarpRajjuGameTitle: 'सर्प-रज्जु खेल',
     sarpRajjuGameDescription: (params) => `कर्म पथ पर नेविगेट करें। सीढ़ियाँ चढ़ती हैं, साँप उतरते हैं। ${params.finalSquareName} (वर्ग ${params.boardSize}) तक पहुँचें।`,
     sarpRajjuBoardAriaLabel: "सर्प-रज्जु खेल बोर्ड",
+    squareLabel: "वर्ग",
     ladderToLabel: 'सीढ़ी',
     snakeToLabel: 'सांप',
+    playerLabel: 'खिलाड़ी',
     diceRollLabel: 'पासा रोल',
     sarpRajjuRollButton: (params) => `रोल (खिलाड़ी ${params.playerNum})`,
     sarpRajjuWinnerMessage: (params) => `खिलाड़ी ${params.playerNum} विजेता है!`,
@@ -571,7 +579,7 @@ const translationsData: Record<LanguageCode, Translations> = {
     howToPlayDashGutiTitle: 'कैसे खेलें (दश गुटी)',
     dashGutiRule1: 'लाल (X) पहले खेलता है। अपनी गोटी पर क्लिक करें, फिर चलने के लिए एक खाली जुड़े हुए बिंदु पर क्लिक करें।',
     dashGutiRule2: "एक प्रतिद्वंद्वी की गोटी के ऊपर से कूदकर उसके तुरंत बाद एक खाली बिंदु पर जाकर उसे पकड़ें, जो एक चिह्नित रेखा के साथ हो।",
-    dashGutiRule3: 'यदि कोई पकड़ उपलब्ध है, तो आपको उसे लेना होगा। एक बारी में कई कैપ્चर को चेन करना संभव है (विकास में सुविधा)।',
+    dashGutiRule3: 'यदि कोई पकड़ उपलब्ध है, तो आपको उसे लेना होगा। एक बारी में कई कैप्‍चर को चेन करना संभव है (विकास में सुविधा)।',
     dashGutiRule4: 'सभी प्रतिद्वंद्वी गोटियों को पकड़कर या उनकी सभी चालों को अवरुद्ध करके जीतें।',
     chauparPlayer1Name: 'खिलाड़ी 1 (भूरा)',
     chauparPlayer2Name: 'खिलाड़ी 2 (हरा)',
@@ -661,14 +669,17 @@ const translationsData: Record<LanguageCode, Translations> = {
     locationsMapLoading: 'मानचित्र लोड हो रहा है...',
     locationsMapInitializing: 'मानचित्र घटक प्रारंभ हो रहे हैं...',
     sarpRajjuAiThinking: (params) => `एआई (${params.playerName}) सोच रहा है...`,
+    signInButton: 'साइन इन करें',
+    myProfileTitle: 'मेरी प्रोफाइल',
+    signOutButton: 'साइन आउट',
   },
-  bn: { appName: '[bn] IKS EcoGuide', tagline: '[bn] Promoting sustainable practices inspired by Indian Knowledge Systems.', dashboardTitle: '[bn] Dashboard', learnIKSTitle: '[bn] Learn IKS', quizzesTitle: '[bn] Quizzes', dailyTipsTitle: '[bn] Daily Tips', traditionalGamesTitle: '[bn] Traditional Games', iksLocationsTitle: '[bn] Explore IKS Locations', iksLibraryTitle: '[bn] IKS Library', myProfileTitle: '[bn] My Profile', settingsTitle: '[bn] Settings', todaysWisdom: "[bn] Today's IKS Wisdom", switchLanguage: "[bn] Switch Language", english: "[bn] English", hindi: "[bn] हिन्दी", bengali: "[bn] বাংলা", tamil: "[bn] தமிழ்", telugu: "[bn] తెలుగు", marathi: "[bn] मराठी", gujarati: "[bn] ગુજરાતી", kannada: "[bn] ಕನ್ನಡ", malayalam: "[bn] മലയാളം", /* other keys with [bn] prefix */ },
-  ta: { appName: '[ta] IKS EcoGuide', tagline: '[ta] Promoting sustainable practices inspired by Indian Knowledge Systems.', dashboardTitle: '[ta] Dashboard', learnIKSTitle: '[ta] Learn IKS', quizzesTitle: '[ta] Quizzes', dailyTipsTitle: '[ta] Daily Tips', traditionalGamesTitle: '[ta] Traditional Games', iksLocationsTitle: '[ta] Explore IKS Locations', iksLibraryTitle: '[ta] IKS Library', myProfileTitle: '[ta] My Profile', settingsTitle: '[ta] Settings', todaysWisdom: "[ta] Today's IKS Wisdom", switchLanguage: "[ta] Switch Language", english: "[ta] English", hindi: "[ta] हिन्दी", bengali: "[ta] বাংলা", tamil: "[ta] தமிழ்", telugu: "[ta] తెలుగు", marathi: "[ta] मराठी", gujarati: "[ta] ગુજરાતી", kannada: "[ta] ಕನ್ನಡ", malayalam: "[ta] മലയാളം", /* other keys with [ta] prefix */ },
-  te: { appName: '[te] IKS EcoGuide', tagline: '[te] Promoting sustainable practices inspired by Indian Knowledge Systems.', dashboardTitle: '[te] Dashboard', learnIKSTitle: '[te] Learn IKS', quizzesTitle: '[te] Quizzes', dailyTipsTitle: '[te] Daily Tips', traditionalGamesTitle: '[te] Traditional Games', iksLocationsTitle: '[te] Explore IKS Locations', iksLibraryTitle: '[te] IKS Library', myProfileTitle: '[te] My Profile', settingsTitle: '[te] Settings', todaysWisdom: "[te] Today's IKS Wisdom", switchLanguage: "[te] Switch Language", english: "[te] English", hindi: "[ta] हिन्दी", bengali: "[bn] বাংলা", tamil: "[ta] தமிழ்", telugu: "[te] తెలుగు", marathi: "[mr] मराठी", gujarati: "[gu] ગુજરાતી", kannada: "[kn] ಕನ್ನಡ", malayalam: "[ml] മലയാളം", /* other keys with [te] prefix */ },
-  mr: { appName: '[mr] IKS EcoGuide', tagline: '[mr] Promoting sustainable practices inspired by Indian Knowledge Systems.', dashboardTitle: '[mr] Dashboard', learnIKSTitle: '[mr] Learn IKS', quizzesTitle: '[mr] Quizzes', dailyTipsTitle: '[mr] Daily Tips', traditionalGamesTitle: '[mr] Traditional Games', iksLocationsTitle: '[mr] Explore IKS Locations', iksLibraryTitle: '[mr] IKS Library', myProfileTitle: '[mr] My Profile', settingsTitle: '[mr] Settings', todaysWisdom: "[mr] Today's IKS Wisdom", switchLanguage: "[mr] Switch Language", english: "[mr] English", hindi: "[mr] हिन्दी", bengali: "[bn] বাংলা", tamil: "[ta] தமிழ்", telugu: "[te] తెలుగు", marathi: "[mr] मराठी", gujarati: "[gu] ગુજરાતી", kannada: "[kn] ಕನ್ನಡ", malayalam: "[ml] മലയാളം", /* other keys with [mr] prefix */ },
-  gu: { appName: '[gu] IKS EcoGuide', tagline: '[gu] Promoting sustainable practices inspired by Indian Knowledge Systems.', dashboardTitle: '[gu] Dashboard', learnIKSTitle: '[gu] Learn IKS', quizzesTitle: '[gu] Quizzes', dailyTipsTitle: '[gu] Daily Tips', traditionalGamesTitle: '[gu] Traditional Games', iksLocationsTitle: '[gu] Explore IKS Locations', iksLibraryTitle: '[gu] IKS Library', myProfileTitle: '[gu] My Profile', settingsTitle: '[gu] Settings', todaysWisdom: "[gu] Today's IKS Wisdom", switchLanguage: "[gu] Switch Language", english: "[gu] English", hindi: "[hi] हिन्दी", bengali: "[bn] বাংলা", tamil: "[ta] தமிழ்", telugu: "[te] తెలుగు", marathi: "[mr] मराठी", gujarati: "[gu] ગુજરાતી", kannada: "[kn] ಕನ್ನಡ", malayalam: "[ml] മലയാളം", /* other keys with [gu] prefix */ },
-  kn: { appName: '[kn] IKS EcoGuide', tagline: '[kn] Promoting sustainable practices inspired by Indian Knowledge Systems.', dashboardTitle: '[kn] Dashboard', learnIKSTitle: '[kn] Learn IKS', quizzesTitle: '[kn] Quizzes', dailyTipsTitle: '[kn] Daily Tips', traditionalGamesTitle: '[kn] Traditional Games', iksLocationsTitle: '[kn] Explore IKS Locations', iksLibraryTitle: '[kn] IKS Library', myProfileTitle: '[kn] My Profile', settingsTitle: '[kn] Settings', todaysWisdom: "[kn] Today's IKS Wisdom", switchLanguage: "[kn] Switch Language", english: "[en] English", hindi: "[hi] हिन्दी", bengali: "[bn] বাংলা", tamil: "[ta] தமிழ்", telugu: "[te] తెలుగు", marathi: "[mr] मराठी", gujarati: "[gu] ગુજરાતી", kannada: "[kn] ಕನ್ನಡ", malayalam: "[ml] മലയാളം", /* other keys with [kn] prefix */ },
-  ml: { appName: '[ml] IKS EcoGuide', tagline: '[ml] Promoting sustainable practices inspired by Indian Knowledge Systems.', dashboardTitle: '[ml] Dashboard', learnIKSTitle: '[ml] Learn IKS', quizzesTitle: '[ml] Quizzes', dailyTipsTitle: '[ml] Daily Tips', traditionalGamesTitle: '[ml] Traditional Games', iksLocationsTitle: '[ml] Explore IKS Locations', iksLibraryTitle: '[ml] IKS Library', myProfileTitle: '[ml] My Profile', settingsTitle: '[ml] Settings', todaysWisdom: "[ml] Today's IKS Wisdom", switchLanguage: "[ml] Switch Language", english: "[en] English", hindi: "[hi] हिन्दी", bengali: "[bn] বাংলা", tamil: "[ta] தமிழ்", telugu: "[te] తెలుగు", marathi: "[mr] मराठी", gujarati: "[gu] ગુજરાતી", kannada: "[kn] ಕನ್ನಡ", malayalam: "[ml] മലയാളം", /* other keys with [ml] prefix */ },
+  bn: { appName: '[bn] IKS EcoGuide', tagline: '[bn] Promoting sustainable practices inspired by Indian Knowledge Systems.', dashboardTitle: '[bn] Dashboard', learnIKSTitle: '[bn] Learn IKS', quizzesTitle: '[bn] Quizzes', dailyTipsTitle: '[bn] Daily Tips', traditionalGamesTitle: '[bn] Traditional Games', iksLocationsTitle: '[bn] Explore IKS Locations', iksLibraryTitle: '[bn] IKS Library', myProfileTitle: '[bn] My Profile', settingsTitle: '[bn] Settings', todaysWisdom: "[bn] Today's IKS Wisdom", switchLanguage: "[bn] Switch Language", english: "[bn] English", hindi: "[bn] हिन्दी", bengali: "[bn] বাংলা", tamil: "[bn] தமிழ்", telugu: "[bn] తెలుగు", marathi: "[bn] मराठी", gujarati: "[bn] ગુજરાતી", kannada: "[bn] ಕನ್ನಡ", malayalam: "[bn] മലയാളം", signInButton: '[bn] Sign In', signOutButton: '[bn] Sign Out' },
+  ta: { appName: '[ta] IKS EcoGuide', tagline: '[ta] Promoting sustainable practices inspired by Indian Knowledge Systems.', dashboardTitle: '[ta] Dashboard', learnIKSTitle: '[ta] Learn IKS', quizzesTitle: '[ta] Quizzes', dailyTipsTitle: '[ta] Daily Tips', traditionalGamesTitle: '[ta] Traditional Games', iksLocationsTitle: '[ta] Explore IKS Locations', iksLibraryTitle: '[ta] IKS Library', myProfileTitle: '[ta] My Profile', settingsTitle: '[ta] Settings', todaysWisdom: "[ta] Today's IKS Wisdom", switchLanguage: "[ta] Switch Language", english: "[ta] English", hindi: "[ta] हिन्दी", bengali: "[ta] বাংলা", tamil: "[ta] தமிழ்", telugu: "[ta] తెలుగు", marathi: "[ta] मराठी", gujarati: "[ta] ગુજરાતી", kannada: "[ta] ಕನ್ನಡ", malayalam: "[ta] മലയാളം", signInButton: '[ta] Sign In', signOutButton: '[ta] Sign Out' },
+  te: { appName: '[te] IKS EcoGuide', tagline: '[te] Promoting sustainable practices inspired by Indian Knowledge Systems.', dashboardTitle: '[te] Dashboard', learnIKSTitle: '[te] Learn IKS', quizzesTitle: '[te] Quizzes', dailyTipsTitle: '[te] Daily Tips', traditionalGamesTitle: '[te] Traditional Games', iksLocationsTitle: '[te] Explore IKS Locations', iksLibraryTitle: '[te] IKS Library', myProfileTitle: '[te] My Profile', settingsTitle: '[te] Settings', todaysWisdom: "[te] Today's IKS Wisdom", switchLanguage: "[te] Switch Language", english: "[te] English", hindi: "[te] हिन्दी", bengali: "[bn] বাংলা", tamil: "[ta] தமிழ்", telugu: "[te] తెలుగు", marathi: "[mr] मराठी", gujarati: "[gu] ગુજરાતી", kannada: "[kn] ಕನ್ನಡ", malayalam: "[ml] മലയാളം", signInButton: '[te] Sign In', signOutButton: '[te] Sign Out' },
+  mr: { appName: '[mr] IKS EcoGuide', tagline: '[mr] Promoting sustainable practices inspired by Indian Knowledge Systems.', dashboardTitle: '[mr] Dashboard', learnIKSTitle: '[mr] Learn IKS', quizzesTitle: '[mr] Quizzes', dailyTipsTitle: '[mr] Daily Tips', traditionalGamesTitle: '[mr] Traditional Games', iksLocationsTitle: '[mr] Explore IKS Locations', iksLibraryTitle: '[mr] IKS Library', myProfileTitle: '[mr] My Profile', settingsTitle: '[mr] Settings', todaysWisdom: "[mr] Today's IKS Wisdom", switchLanguage: "[mr] Switch Language", english: "[mr] English", hindi: "[mr] हिन्दी", bengali: "[bn] বাংলা", tamil: "[ta] தமிழ்", telugu: "[te] తెలుగు", marathi: "[mr] मराठी", gujarati: "[gu] ગુજરાતી", kannada: "[kn] ಕನ್ನಡ", malayalam: "[ml] മലയാളം", signInButton: '[mr] Sign In', signOutButton: '[mr] Sign Out' },
+  gu: { appName: '[gu] IKS EcoGuide', tagline: '[gu] Promoting sustainable practices inspired by Indian Knowledge Systems.', dashboardTitle: '[gu] Dashboard', learnIKSTitle: '[gu] Learn IKS', quizzesTitle: '[gu] Quizzes', dailyTipsTitle: '[gu] Daily Tips', traditionalGamesTitle: '[gu] Traditional Games', iksLocationsTitle: '[gu] Explore IKS Locations', iksLibraryTitle: '[gu] IKS Library', myProfileTitle: '[gu] My Profile', settingsTitle: '[gu] Settings', todaysWisdom: "[gu] Today's IKS Wisdom", switchLanguage: "[gu] Switch Language", english: "[gu] English", hindi: "[hi] हिन्दी", bengali: "[bn] বাংলা", tamil: "[ta] தமிழ்", telugu: "[te] తెలుగు", marathi: "[mr] मराठी", gujarati: "[gu] ગુજરાતી", kannada: "[kn] ಕನ್ನಡ", malayalam: "[ml] മലയാളം", signInButton: '[gu] Sign In', signOutButton: '[gu] Sign Out' },
+  kn: { appName: '[kn] IKS EcoGuide', tagline: '[kn] Promoting sustainable practices inspired by Indian Knowledge Systems.', dashboardTitle: '[kn] Dashboard', learnIKSTitle: '[kn] Learn IKS', quizzesTitle: '[kn] Quizzes', dailyTipsTitle: '[kn] Daily Tips', traditionalGamesTitle: '[kn] Traditional Games', iksLocationsTitle: '[kn] Explore IKS Locations', iksLibraryTitle: '[kn] IKS Library', myProfileTitle: '[kn] My Profile', settingsTitle: '[kn] Settings', todaysWisdom: "[kn] Today's IKS Wisdom", switchLanguage: "[kn] Switch Language", english: "[en] English", hindi: "[hi] हिन्दी", bengali: "[bn] বাংলা", tamil: "[ta] தமிழ்", telugu: "[te] తెలుగు", marathi: "[mr] मराठी", gujarati: "[gu] ગુજરાતી", kannada: "[kn] ಕನ್ನಡ", malayalam: "[ml] മലയാളം", signInButton: '[kn] Sign In', signOutButton: '[kn] Sign Out' },
+  ml: { appName: '[ml] IKS EcoGuide', tagline: '[ml] Promoting sustainable practices inspired by Indian Knowledge Systems.', dashboardTitle: '[ml] Dashboard', learnIKSTitle: '[ml] Learn IKS', quizzesTitle: '[ml] Quizzes', dailyTipsTitle: '[ml] Daily Tips', traditionalGamesTitle: '[ml] Traditional Games', iksLocationsTitle: '[ml] Explore IKS Locations', iksLibraryTitle: '[ml] IKS Library', myProfileTitle: '[ml] My Profile', settingsTitle: '[ml] Settings', todaysWisdom: "[ml] Today's IKS Wisdom", switchLanguage: "[ml] Switch Language", english: "[en] English", hindi: "[hi] हिन्दी", bengali: "[bn] বাংলা", tamil: "[ta] தமிழ்", telugu: "[te] తెలుగు", marathi: "[mr] मराठी", gujarati: "[gu] ગુજરાતી", kannada: "[kn] ಕನ್ನಡ", malayalam: "[ml] മലയാളം", signInButton: '[ml] Sign In', signOutButton: '[ml] Sign Out' },
 };
 
 interface LanguageProviderProps {
@@ -725,5 +736,7 @@ export const useLanguage = (): LanguageContextType => {
   }
   return context;
 };
+
+    
 
     

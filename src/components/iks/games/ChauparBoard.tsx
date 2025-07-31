@@ -135,33 +135,44 @@ export function ChauparBoard() {
     const findSq = (col: number, row: number) => boardSquaresDefinitions.find(s => s.visualCol === col && s.visualRow === row) || null;
     const midArm = Math.floor(ARM_WIDTH / 2);
 
-    const buildPathForPlayer = (startArm: 'bottom' | 'top' | 'left' | 'right') => {
+    const buildPathForPlayer = (startArm: 'bottom' | 'top') => {
         const path: (ChauparSquareDefinition | null)[] = [];
         const startCol = ARM_LENGTH + midArm;
-        const startRow = ARM_LENGTH + midArm;
+        const startRow = NUM_GRID_ROWS - 1 - ARM_LENGTH;
 
         if(startArm === 'bottom') {
-            for(let i=0; i<ARM_LENGTH; i++) path.push(findSq(startCol, NUM_GRID_ROWS - 1 - i));
-            for(let i=1; i<=midArm; i++) path.push(findSq(startCol-i, ARM_LENGTH + ARM_WIDTH -1));
-            for(let i=0; i<ARM_LENGTH; i++) path.push(findSq(ARM_LENGTH-1-i, ARM_LENGTH + midArm));
-            for(let i=1; i<=midArm; i++) path.push(findSq(ARM_LENGTH-1, startRow - i));
-            for(let i=0; i<ARM_LENGTH; i++) path.push(findSq(i, startRow - midArm));
-            for(let i=1; i<=midArm; i++) path.push(findSq(ARM_LENGTH - 1, startRow - midArm + i));
-            for(let i=0; i<ARM_LENGTH; i++) path.push(findSq(ARM_LENGTH -1 +i, startRow));
-            for(let i=1; i<=midArm; i++) path.push(findSq(startCol + midArm - 1, startRow + i));
-            for(let i=0; i<ARM_LENGTH; i++) path.push(findSq(startCol, startRow + midArm + i));
+            for(let i=0; i<ARM_LENGTH; i++) path.push(findSq(startCol, NUM_GRID_ROWS - 1 - i)); // Up arm
+            for(let i=1; i<ARM_LENGTH; i++) path.push(findSq(startCol-i, ARM_LENGTH + ARM_WIDTH-1)); // Left on top h-arm
+            path.push(findSq(midArm, ARM_LENGTH + ARM_WIDTH -1)); // Corner
+            for(let i=1; i<ARM_LENGTH; i++) path.push(findSq(midArm, ARM_LENGTH + midArm -i)); // Down on left v-arm
+            path.push(findSq(midArm, midArm)); // Corner
+            for(let i=1; i<ARM_LENGTH; i++) path.push(findSq(midArm+i, midArm)); // Right on bottom h-arm
+            path.push(findSq(ARM_LENGTH + midArm, midArm)); // Corner
+            for(let i=1; i<ARM_LENGTH; i++) path.push(findSq(ARM_LENGTH + midArm, midArm+i)); // Up on right v-arm
+            path.push(findSq(ARM_LENGTH+midArm, ARM_LENGTH+midArm)); // Charkoni Corner
+            for(let i=1; i<ARM_LENGTH; i++) path.push(findSq(ARM_LENGTH+midArm+i, ARM_LENGTH+midArm)); // Right on top h-arm
+            path.push(findSq(NUM_GRID_COLS-1-midArm, ARM_LENGTH+midArm)); // Corner
+            for(let i=1; i<ARM_LENGTH; i++) path.push(findSq(NUM_GRID_COLS-1-midArm, ARM_LENGTH+midArm+i)); // Down on right v-arm
+            path.push(findSq(NUM_GRID_COLS-1-midArm, NUM_GRID_ROWS-1-midArm)); // Corner
+            for(let i=1; i<ARM_LENGTH; i++) path.push(findSq(NUM_GRID_COLS-1-midArm-i, NUM_GRID_ROWS-1-midArm)); // Left on bottom h-arm
+            // Home stretch
             for(let i=1; i<ARM_LENGTH; i++) path.push(findSq(startCol, NUM_GRID_ROWS-1-i));
         } else if (startArm === 'top') {
-             for(let i=0; i<ARM_LENGTH; i++) path.push(findSq(startCol, i));
-             for(let i=1; i<=midArm; i++) path.push(findSq(startCol+i, ARM_LENGTH - 1));
-             for(let i=0; i<ARM_LENGTH; i++) path.push(findSq(ARM_LENGTH + ARM_WIDTH -1 +i, startRow));
-             for(let i=1; i<=midArm; i++) path.push(findSq(ARM_LENGTH + ARM_WIDTH-1, startRow + i));
-             for(let i=0; i<ARM_LENGTH; i++) path.push(findSq(NUM_GRID_COLS-1-i, startRow + midArm));
-             for(let i=1; i<=midArm; i++) path.push(findSq(ARM_LENGTH + ARM_WIDTH-1, startRow + midArm-i));
-             for(let i=0; i<ARM_LENGTH; i++) path.push(findSq(ARM_LENGTH+midArm-1-i, startRow));
-             for(let i=1; i<=midArm; i++) path.push(findSq(ARM_LENGTH, startRow -i));
-             for(let i=0; i<ARM_LENGTH; i++) path.push(findSq(startCol -1, i));
-             for(let i=1; i<ARM_LENGTH; i++) path.push(findSq(startCol, i));
+             for(let i=0; i<ARM_LENGTH; i++) path.push(findSq(startCol, i)); // Down arm
+             for(let i=1; i<ARM_LENGTH; i++) path.push(findSq(startCol+i, ARM_LENGTH-1)); // Right on bottom h-arm
+             path.push(findSq(NUM_GRID_COLS-1-midArm, ARM_LENGTH-1)); // Corner
+             for(let i=1; i<ARM_LENGTH; i++) path.push(findSq(NUM_GRID_COLS-1-midArm, ARM_LENGTH-1+i)); // Up on right v-arm
+             path.push(findSq(NUM_GRID_COLS-1-midArm, ARM_LENGTH+midArm)); // Corner
+             for(let i=1; i<ARM_LENGTH; i++) path.push(findSq(NUM_GRID_COLS-1-midArm-i, ARM_LENGTH+midArm)); // Left on top h-arm
+             path.push(findSq(ARM_LENGTH+midArm, ARM_LENGTH+midArm)); // Charkoni corner
+             for(let i=1; i<ARM_LENGTH; i++) path.push(findSq(ARM_LENGTH+midArm, ARM_LENGTH+midArm-i)); // Down on left v-arm
+             path.push(findSq(ARM_LENGTH+midArm, midArm)); // Corner
+             for(let i=1; i<ARM_LENGTH; i++) path.push(findSq(ARM_LENGTH+midArm-i, midArm)); // Left on top h-arm
+             path.push(findSq(midArm, midArm)); // Corner
+             for(let i=1; i<ARM_LENGTH; i++) path.push(findSq(midArm, midArm+i)); // Down on left v-arm
+             path.push(findSq(midArm, ARM_LENGTH+midArm)); // Charkoni corner
+            // Home stretch
+            for(let i=1; i<ARM_LENGTH; i++) path.push(findSq(startCol, i));
         }
         return path;
     }
@@ -443,3 +454,6 @@ export function ChauparBoard() {
   );
 }
 
+
+
+    

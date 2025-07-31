@@ -84,7 +84,7 @@ export function ChaturangaBoard() {
   const [winner, setWinner] = useState<ChaturangaPlayerColor | 'Draw' | null>(null);
   const [gameMessage, setGameMessage] = useState<string>('');
   const [isAiEnabled, setIsAiEnabled] = useState(true);
-  const { t } = useLanguage(); // Use language context
+  const { t } = useLanguage(); // Import useLanguage
 
   useEffect(() => {
     setGameMessage(t('chaturangaInitialMessage_whiteTurn') || "White's turn. Select a piece.");
@@ -351,3 +351,5 @@ export function ChaturangaBoard() {
     </Card>
   );
 }
+
+    
