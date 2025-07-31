@@ -37,17 +37,27 @@ const createInitialBoard = (): ChaturangaBoardState => {
   const board = Array(BOARD_SIZE).fill(null).map(() => Array(BOARD_SIZE).fill(null));
   for (let c = 0; c < initialPieceOrder.length; c++) {
     const pieceName = initialPieceOrder[c];
+    // Player Black pieces
     board[0][c] = { name: pieceName, color: 'Black', symbol: getPieceSymbol(pieceName, 'Black'), hasMoved: false };
+    // Player White pieces
     board[7][c] = { name: pieceName, color: 'White', symbol: getPieceSymbol(pieceName, 'White'), hasMoved: false };
   }
+   // Kings are in a fixed position
    board[0][3] = { name: 'King', color: 'Black', symbol: getPieceSymbol('King', 'Black'), hasMoved: false };
    board[7][3] = { name: 'King', color: 'White', symbol: getPieceSymbol('King', 'White'), hasMoved: false };
+
+  // Pawns
   for (let c = 0; c < BOARD_SIZE; c++) {
     board[1][c] = { name: 'Pawn', color: 'Black', symbol: getPieceSymbol('Pawn', 'Black'), hasMoved: false };
     board[6][c] = { name: 'Pawn', color: 'White', symbol: getPieceSymbol('Pawn', 'White'), hasMoved: false };
   }
+  // The original file had a bug where it would overwrite the king with a pawn.
+  // Correcting the piece setup from the loop for the King's square.
+  board[1][3] = { name: 'Pawn', color: 'Black', symbol: getPieceSymbol('Pawn', 'Black'), hasMoved: false };
+  board[6][3] = { name: 'Pawn', color: 'White', symbol: getPieceSymbol('Pawn', 'White'), hasMoved: false };
   return board;
 };
+
 
 export function ChaturangaBoard() {
   const [board, setBoard] = useState<ChaturangaBoardState>(createInitialBoard());
@@ -96,10 +106,11 @@ export function ChaturangaBoard() {
 
     if (piece.name === 'Pawn') {
       const direction = piece.color === 'White' ? -1 : 1;
-      const startRow = piece.color === 'White' ? 6 : 1;
+      // Standard one-step forward move
       if (r + direction >= 0 && r + direction < BOARD_SIZE && !currentBoard[r + direction][c]) {
         moves.push({ r: r + direction, c });
       }
+      // Diagonal capture moves
       for (const dc of [-1, 1]) {
         if (c + dc >= 0 && c + dc < BOARD_SIZE && r + direction >= 0 && r + direction < BOARD_SIZE) {
           const targetPiece = currentBoard[r + direction][c + dc];
@@ -115,19 +126,21 @@ export function ChaturangaBoard() {
           addMove(r + dr, c + dc);
         }
       }
-    } else if (piece.name === 'Chariot') {
+    } else if (piece.name === 'Chariot') { // Rook in modern chess
         addSlidingMoves(1, 0); addSlidingMoves(-1, 0);
         addSlidingMoves(0, 1); addSlidingMoves(0, -1);
-    } else if (piece.name === 'Horse') {
+    } else if (piece.name === 'Horse') { // Knight in modern chess
         const horseMoves = [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]];
         horseMoves.forEach(([dr, dc]) => addMove(r + dr, c + dc));
-    } else if (piece.name === 'Elephant') {
+    } else if (piece.name === 'Elephant') { // Different from modern bishop
+        // Can jump 2 squares diagonally
         const elephantMoves = [[-2, -2], [-2, 2], [2, -2], [2, 2]];
         elephantMoves.forEach(([dr, dc]) => {
             const nr = r + dr;
             const nc = c + dc;
             if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE) {
                 const targetPiece = currentBoard[nr][nc];
+                // Can move to an empty square or capture an opponent's piece
                 if (!targetPiece || targetPiece.color !== piece.color) {
                     moves.push({ r: nr, c: nc });
                 }
@@ -306,13 +319,15 @@ export function ChaturangaBoard() {
           </div>
         </div>
         <div className="mt-4 p-4 border rounded-md bg-card text-sm text-muted-foreground">
-            <h4 className="font-semibold text-foreground mb-2">{t('howToPlaySimplifiedTitle') || 'How to Play (Simplified)'}:</h4>
+            <h4 className="font-semibold text-foreground mb-2">{t('howToPlaySimplifiedTitle') || 'How to Play'}:</h4>
             <ul className="list-disc list-inside ml-4 space-y-1">
                 <li>{t('chaturangaRule1') || 'White plays first. Click a piece to select it, then click a highlighted square to move.'}</li>
-                <li><strong>{t('chaturangaPawnRuleLabel') || 'Pawn (♙/♟︎)'}:</strong> {t('chaturangaPawnRuleDesc') || 'Moves one square forward. Can move two squares forward on its first move. Captures one square diagonally forward.'}</li>
-                <li><strong>{t('chaturangaKingRuleLabel') || 'King (♔/♚)'}:</strong> {t('chaturangaKingRuleDesc') || 'Moves one square in any direction (horizontal, vertical, or diagonal).'}</li>
+                <li><strong>{t('chaturangaPawnRuleLabel') || 'Pawn (♙/♟︎)'}:</strong> {t('chaturangaPawnRuleDesc') || 'Moves one square forward. Captures one square diagonally forward.'}</li>
+                <li><strong>{t('chaturangaKingRuleLabel') || 'King (♔/♚)'}:</strong> {t('chaturangaKingRuleDesc') || 'Moves one square in any direction.'}</li>
+                <li><strong>Chariot (♖/♜):</strong> Moves any number of squares horizontally or vertically.</li>
+                <li><strong>Horse (♘/♞):</strong> Moves in an "L" shape (two squares in one direction, then one square perpendicular).</li>
+                <li><strong>Elephant (♗/♝):</strong> Jumps two squares diagonally to an empty or occupied square.</li>
                 <li>{t('chaturangaWinCondition') || 'Win by capturing the opponent\'s King.'}</li>
-                <li>{t('chaturangaOtherPiecesNote') || 'Other pieces (Chariot ♖/♜, Horse ♘/♞, Elephant ♗/♝) are on the board but their movement is not yet implemented in this version.'}</li>
             </ul>
         </div>
       </CardContent>

@@ -38,7 +38,6 @@ interface Location {
   icon?: string; // URL to a custom marker icon
 }
 
-// Mock data has been removed. In a real application, this data would be fetched from a server.
 const sampleLocations: Location[] = [];
 
 const getMarkerIconUrl = (type: Location['type']) => {

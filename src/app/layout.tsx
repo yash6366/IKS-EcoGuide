@@ -4,7 +4,8 @@ import './globals.css';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Toaster } from "@/components/ui/toaster";
-import { LanguageProvider } from '@/contexts/LanguageContext'; // Import LanguageProvider
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { AuthProvider } from '@/contexts/AuthContext'; // Import AuthProvider
 
 export const metadata: Metadata = {
   title: 'IKS EcoGuide', // This title can be made dynamic if needed later
@@ -19,14 +20,16 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`antialiased`}>
-        <LanguageProvider> {/* Wrap with LanguageProvider */}
-          <SidebarProvider defaultOpen={true}>
-            <AppLayout>
-              {children}
-            </AppLayout>
-          </SidebarProvider>
-          <Toaster />
-        </LanguageProvider>
+        <AuthProvider> {/* Wrap with AuthProvider */}
+          <LanguageProvider> {/* Wrap with LanguageProvider */}
+            <SidebarProvider defaultOpen={true}>
+              <AppLayout>
+                {children}
+              </AppLayout>
+            </SidebarProvider>
+            <Toaster />
+          </LanguageProvider>
+        </AuthProvider>
       </body>
     </html>
   );

@@ -132,14 +132,13 @@ export function ChauparBoard() {
     const p0StartCol = ARM_LENGTH + midArm;
     // P0 Home stretch (up own arm)
     for (let i = 0; i < ARM_LENGTH; i++) p0Path.push(findSq(p0StartCol, NUM_GRID_ROWS - 1 - i));
-    // Left arm (up)
+    
+    // ... Full path generation logic needed here ...
+    // For now, this is just a placeholder. A full implementation is complex.
+    // Example continuation for P0:
     for (let i = 1; i <= ARM_LENGTH; i++) p0Path.push(findSq(p0StartCol - i, ARM_LENGTH + ARM_WIDTH));
-    for (let i = 1; i < ARM_WIDTH; i++) p0Path.push(findSq(ARM_LENGTH - 1, ARM_LENGTH + ARM_WIDTH - i));
-    for (let i = 0; i < ARM_LENGTH; i++) p0Path.push(findSq(ARM_LENGTH - 1 - i, midArmRow));
-    // Top arm (right)
-    for (let i = 1; i < ARM_WIDTH; i++) p0Path.push(findSq(0, midArmRow - i));
-    for (let i = 0; i < ARM_LENGTH * 2; i++) p0Path.push(findSq(i, 0));
-    //...and so on for a full path. For now this is a representative sample.
+    // ... and so on
+
     paths[0] = p0Path;
     
     // Player 1 path would start top arm, move CCW

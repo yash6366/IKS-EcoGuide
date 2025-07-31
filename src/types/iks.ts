@@ -2,7 +2,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { z } from 'zod';
 
-export type LanguageCode = 'en' | 'hi' | 'bn' | 'ta' | 'te' | 'mr' | 'gu' | 'kn' | 'ml' | 'pa' | 'ur';
+export type LanguageCode = 'en' | 'hi' | 'bn' | 'ta' | 'te' | 'mr' | 'gu' | 'kn' | 'ml';
 
 // Ensures English is always present as a fallback
 export type LocalizedString = Partial<Record<LanguageCode, string>> & { en: string };
@@ -64,7 +64,8 @@ export interface Badge {
 }
 
 export interface UserProfile {
-  name: string; // User's actual name, not localized by the system
+  name: string; // User's display name
+  email: string; // User's email
   points: number;
   completedQuizzes: string[]; // IDs
   earnedBadges: string[]; // IDs
@@ -183,19 +184,19 @@ export interface DashGutiMove {
 // Chaupar (Pachisi) Game Specific Types
 export interface ChauparPawn {
   id: number;
-  position: number; // -1 home, -2 completed, 0+ on track
-  color: string; // player's visual color
-  canvasPos: { x: number, y: number }; // For drawing on canvas
+  position: number; 
+  completed: boolean;
+  color: string; 
+  canvasPos: { x: number, y: number }; 
 }
 
 export interface ChauparPlayer {
   id: number;
-  name: LocalizedString; // Player 1, Player 2, etc.
+  name: LocalizedString; 
   pawns: ChauparPawn[];
   completedPawns: number;
   color: string;
   textColor: string;
-  // Removed startSquareOffset and homeArmDirection as path logic is embedded
 }
 
 export interface ChauparSquareDefinition {
