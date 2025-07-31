@@ -1,3 +1,6 @@
+
+'use client';
+
 import { useState, useEffect, useCallback } from 'react';
 import type { UserProfile, Badge } from '@/types/iks';
 import { badges as allBadges } from '@/content/badges';
@@ -10,38 +13,42 @@ export function useUserData() {
   const [userData, setUserData] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const fetchUserData = useCallback(async () => {
-    if (!user) {
-      setUserData(null);
-      setIsLoading(false);
-      return;
-    }
-    
-    setIsLoading(true);
-    const userDocRef = doc(db, 'users', user.uid); // Use user's UID
-    const userDoc = await getDoc(userDocRef);
-
-    if (userDoc.exists()) {
-      setUserData(userDoc.data() as UserProfile);
-    } else {
-      // Create a new user profile if it doesn't exist
-      const newUserProfile: UserProfile = {
-        name: user.displayName || 'Eco Warrior',
-        email: user.email || '',
-        points: 0,
-        completedQuizzes: [],
-        earnedBadges: [],
-        dailyChallengeStreak: 0,
-      };
-      await setDoc(userDocRef, newUserProfile);
-      setUserData(newUserProfile);
-    }
-    setIsLoading(false);
-  }, [user]);
-
   useEffect(() => {
+    const fetchUserData = async () => {
+      if (!user) {
+        setUserData(null);
+        setIsLoading(false);
+        return;
+      }
+      
+      setIsLoading(true);
+      const userDocRef = doc(db, 'users', user.uid);
+      const userDoc = await getDoc(userDocRef);
+
+      if (userDoc.exists()) {
+        setUserData(userDoc.data() as UserProfile);
+      } else {
+        // Create a new user profile if it doesn't exist
+        const newUserProfile: UserProfile = {
+          name: user.displayName || 'Eco Warrior',
+          email: user.email || '',
+          points: 0,
+          completedQuizzes: [],
+          earnedBadges: [],
+          dailyChallengeStreak: 0,
+        };
+        try {
+          await setDoc(userDocRef, newUserProfile);
+          setUserData(newUserProfile);
+        } catch (error) {
+          console.error("Error creating user profile:", error);
+        }
+      }
+      setIsLoading(false);
+    };
+
     fetchUserData();
-  }, [fetchUserData]);
+  }, [user]);
 
   const updateUserProfile = useCallback(async (updatedData: Partial<UserProfile>) => {
     if (!user) return;
@@ -61,7 +68,7 @@ export function useUserData() {
     
     const userDocRef = doc(db, 'users', user.uid);
 
-    const updates: any = { // Use 'any' to handle arrayUnion
+    const updates: any = {
       completedQuizzes: arrayUnion(quizId),
     };
     
@@ -71,7 +78,6 @@ export function useUserData() {
     
     await updateDoc(userDocRef, updates);
     
-    // Manually update local state to reflect the change immediately
     setUserData(prev => {
         if (!prev) return null;
         return {
@@ -82,11 +88,10 @@ export function useUserData() {
     });
   }, [userData, user]);
 
-
-  const getEarnedBadgesDetails = (): Badge[] => {
+  const getEarnedBadgesDetails = useCallback((): Badge[] => {
     if (!userData) return [];
     return allBadges.filter(badge => userData.earnedBadges.includes(badge.id));
-  };
+  }, [userData]);
 
   return { 
     userData, 
