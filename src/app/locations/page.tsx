@@ -38,7 +38,50 @@ interface Location {
   icon?: string; // URL to a custom marker icon
 }
 
-const sampleLocations: Location[] = [];
+const sampleLocations: Location[] = [
+    {
+        id: 'nalanda',
+        name: { en: 'Nalanda University', hi: 'नालंदा विश्वविद्यालय' },
+        position: { lat: 25.1351, lng: 85.4443 },
+        type: 'historical',
+        description: { en: 'An ancient center of higher learning in Bihar, considered one of the world\'s first residential universities.', hi: 'बिहार में उच्च शिक्षा का एक प्राचीन केंद्र, जिसे दुनिया के पहले आवासीय विश्वविद्यालयों में से एक माना जाता है।' },
+    },
+    {
+        id: 'hampi',
+        name: { en: 'Hampi, Karnataka', hi: 'हम्पी, कर्नाटक' },
+        position: { lat: 15.3350, lng: 76.4600 },
+        type: 'historical',
+        description: { en: 'The capital of the Vijayanagara Empire, known for its stunning ruins and connection to the epic Ramayana.', hi: 'विजयनगर साम्राज्य की राजधानी, जो अपने आश्चर्यजनक खंडहरों और महाकाव्य रामायण से संबंध के लिए जानी जाती है।' },
+    },
+    {
+        id: 'mahabharata-chaupar',
+        name: { en: 'Origin of Chaupar (Pachisi)', hi: 'चौपड़ (पचीसी) की उत्पत्ति' },
+        position: { lat: 29.1492, lng: 79.4478 },
+        type: 'game-origin',
+        description: { en: 'Associated with the epic Mahabharata, where the game of dice plays a pivotal role. The region around Hastinapur is considered its heartland.', hi: 'महाभारत महाकाव्य से जुड़ा हुआ है, जहां पासे का खेल एक महत्वपूर्ण भूमिका निभाता है। हस्तिनापुर के आसपास का क्षेत्र इसका हृदय स्थल माना जाता है।' },
+    },
+    {
+        id: 'bishnoi-villages',
+        name: { en: 'Bishnoi Villages, Rajasthan', hi: 'बिश्नोई गांव, राजस्थान' },
+        position: { lat: 26.2238, lng: 72.9378 },
+        type: 'ecological-landmark',
+        description: { en: 'Home to the Bishnoi community, known for their deep reverence for nature and their historic role in protecting the Khejri trees.', hi: 'बिश्नोई समुदाय का घर, जो प्रकृति के प्रति अपनी गहरी श्रद्धा और खेजड़ी के पेड़ों की रक्षा में अपनी ऐतिहासिक भूमिका के लिए जाना जाता है।' },
+    },
+    {
+        id: 'kumbh-mela',
+        name: { en: 'Kumbh Mela Sites', hi: 'कुंभ मेला स्थल' },
+        position: { lat: 25.4358, lng: 81.8463 }, // Prayagraj
+        type: 'festival-site',
+        description: { en: 'One of the four sacred sites (along with Haridwar, Ujjain, Nashik) of the Kumbh Mela, a major Hindu pilgrimage and festival promoting spiritual cleansing.', hi: 'कुंभ मेले के चार पवित्र स्थलों में से एक (हरिद्वार, उज्जैन, नासिक के साथ), जो आध्यात्मिक शुद्धि को बढ़ावा देने वाला एक प्रमुख हिंदू तीर्थ और त्योहार है।' },
+    },
+    {
+        id: 'iit-kgp-iks',
+        name: { en: 'Center for IKS, IIT Kharagpur', hi: 'IKS केंद्र, IIT खड़गपुर' },
+        position: { lat: 22.3145, lng: 87.3091 },
+        type: 'iks-research-center',
+        description: { en: 'A leading center dedicated to the scientific research and validation of Indian Knowledge Systems.', hi: 'भारतीय ज्ञान प्रणालियों के वैज्ञानिक अनुसंधान और सत्यापन के लिए समर्पित एक प्रमुख केंद्र।' },
+    }
+];
 
 const getMarkerIconUrl = (type: Location['type']) => {
   switch (type) {
@@ -138,8 +181,8 @@ export default function LocationsPage() {
                 <div key={filter.id} className="flex items-center space-x-2">
                   <Checkbox
                     id={filter.id}
-                    checked={filterState[filter.id]}
-                    onCheckedChange={() => handleFilterChange(filter.id)}
+                    checked={filterState[filter.id as FilterKeys]}
+                    onCheckedChange={() => handleFilterChange(filter.id as FilterKeys)}
                     aria-label={t('locationsFilterAriaLabel', { filterName: t(filter.labelKey) })}
                   />
                   <Label htmlFor={filter.id} className="text-sm font-normal text-muted-foreground capitalize">

@@ -1,13 +1,13 @@
 
-'use client'; // Required for hooks like useLanguage
+'use client'; 
 
 import { Leaf, User, Languages, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { useLanguage } from '@/contexts/LanguageContext'; // Import useLanguage
-import { useAuth } from '@/contexts/AuthContext'; // Import useAuth
+import { useLanguage } from '@/contexts/LanguageContext';
+import { useAuth } from '@/contexts/AuthContext';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,8 +17,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 export function AppHeader() {
-  const { t, setLanguage, language } = useLanguage(); // Use the language context
-  const { user, signOutUser } = useAuth(); // Use the auth context
+  const { t, setLanguage, language } = useLanguage();
+  const { user, signOutUser, loading } = useAuth();
 
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-6">
@@ -69,14 +69,14 @@ export function AppHeader() {
           </DropdownMenuContent>
         </DropdownMenu>
 
-        {user ? (
+        {loading ? null : user ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="rounded-full">
                     <Avatar className="h-8 w-8">
                         <AvatarImage src={user.photoURL || "https://placehold.co/40x40.png"} alt={user.displayName || 'User avatar'} data-ai-hint="person" />
                         <AvatarFallback>
-                            <User className="h-5 w-5" />
+                            {user.displayName ? user.displayName.charAt(0).toUpperCase() : <User className="h-5 w-5" />}
                         </AvatarFallback>
                     </Avatar>
                     <span className="sr-only">{t('myProfileTitle')}</span>

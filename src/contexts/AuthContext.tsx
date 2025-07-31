@@ -14,6 +14,9 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const protectedRoutes = ['/profile'];
+const authRoutes = ['/auth/signin', '/auth/signup'];
+
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -25,9 +28,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUser(user);
       setLoading(false);
       
-      const isAuthPage = pathname.startsWith('/auth');
+      const isAuthPage = authRoutes.includes(pathname);
+      const isProtectedRoute = protectedRoutes.includes(pathname);
+
       if (user && isAuthPage) {
         router.push('/');
+      }
+      if (!user && isProtectedRoute) {
+        router.push('/auth/signin');
       }
     });
 

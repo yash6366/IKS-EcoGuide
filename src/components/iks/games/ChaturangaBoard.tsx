@@ -34,27 +34,44 @@ const getPieceSymbol = (name: ChaturangaPieceName, color: ChaturangaPlayerColor)
 };
 
 const createInitialBoard = (): ChaturangaBoardState => {
-  const board = Array(BOARD_SIZE).fill(null).map(() => Array(BOARD_SIZE).fill(null));
-  for (let c = 0; c < initialPieceOrder.length; c++) {
-    const pieceName = initialPieceOrder[c];
-    // Player Black pieces
-    board[0][c] = { name: pieceName, color: 'Black', symbol: getPieceSymbol(pieceName, 'Black'), hasMoved: false };
-    // Player White pieces
-    board[7][c] = { name: pieceName, color: 'White', symbol: getPieceSymbol(pieceName, 'White'), hasMoved: false };
-  }
-   // Kings are in a fixed position
-   board[0][3] = { name: 'King', color: 'Black', symbol: getPieceSymbol('King', 'Black'), hasMoved: false };
-   board[7][3] = { name: 'King', color: 'White', symbol: getPieceSymbol('King', 'White'), hasMoved: false };
-
-  // Pawns
+  const board: ChaturangaBoardState = Array(BOARD_SIZE).fill(null).map(() => Array(BOARD_SIZE).fill(null));
+  
+  // Place major pieces for White
+  board[7] = initialPieceOrder.map((pieceName, c) => ({
+    name: pieceName,
+    color: 'White',
+    symbol: getPieceSymbol(pieceName, 'White'),
+    hasMoved: false,
+  }));
+  
+  // Place major pieces for Black
+  board[0] = initialPieceOrder.map((pieceName, c) => ({
+    name: pieceName,
+    color: 'Black',
+    symbol: getPieceSymbol(pieceName, 'Black'),
+    hasMoved: false,
+  }));
+  
+  // Place Pawns for both players
   for (let c = 0; c < BOARD_SIZE; c++) {
-    board[1][c] = { name: 'Pawn', color: 'Black', symbol: getPieceSymbol('Pawn', 'Black'), hasMoved: false };
     board[6][c] = { name: 'Pawn', color: 'White', symbol: getPieceSymbol('Pawn', 'White'), hasMoved: false };
+    board[1][c] = { name: 'Pawn', color: 'Black', symbol: getPieceSymbol('Pawn', 'Black'), hasMoved: false };
   }
-  // The original file had a bug where it would overwrite the king with a pawn.
-  // Correcting the piece setup from the loop for the King's square.
-  board[1][3] = { name: 'Pawn', color: 'Black', symbol: getPieceSymbol('Pawn', 'Black'), hasMoved: false };
-  board[6][3] = { name: 'Pawn', color: 'White', symbol: getPieceSymbol('Pawn', 'White'), hasMoved: false };
+
+  // Correcting King's position as it's fixed and not part of the loop
+   board[7][3] = { name: 'King', color: 'White', symbol: getPieceSymbol('King', 'White'), hasMoved: false };
+   board[0][3] = { name: 'King', color: 'Black', symbol: getPieceSymbol('King', 'Black'), hasMoved: false };
+
+  // This ensures the king is not overwritten by the loop for other pieces
+  const whiteKingCol = initialPieceOrder.indexOf('King');
+  if (whiteKingCol !== -1) {
+    board[7][whiteKingCol] = { name: 'King', color: 'White', symbol: getPieceSymbol('King', 'White'), hasMoved: false };
+  }
+  const blackKingCol = initialPieceOrder.indexOf('King');
+  if (blackKingCol !== -1) {
+     board[0][blackKingCol] = { name: 'King', color: 'Black', symbol: getPieceSymbol('King', 'Black'), hasMoved: false };
+  }
+
   return board;
 };
 
