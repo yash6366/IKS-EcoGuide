@@ -7,7 +7,7 @@ const firebaseConfig = {
   projectId: "iks-ecoguide",
   appId: "1:681483124668:web:87d3c8c89f4d890762b5b9",
   storageBucket: "iks-ecoguide.appspot.com",
-  apiKey: "AIzaSyCVBs2vK4n5t0cORLPoC0Zl2ys92a5AU8g",
+  apiKey: "AIzaSyDN8zHKRWrUpJ0dn311xJ5jDeV1x7LZ29Y",
   authDomain: "iks-ecoguide.firebaseapp.com",
   measurementId: "G-F5E3E3CMV8",
   messagingSenderId: "681483124668"
