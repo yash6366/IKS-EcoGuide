@@ -15,8 +15,8 @@ import { signUp } from '../actions';
 import { useRouter } from 'next/navigation';
 import { Leaf } from 'lucide-react';
 
+// Temporarily simplified for admin creation
 const signUpSchema = z.object({
-  name: z.string().min(2, { message: "Name must be at least 2 characters." }),
   email: z.string().email({ message: "Invalid email address." }),
   password: z.string().min(6, { message: "Password must be at least 6 characters." }),
 });
@@ -33,7 +33,8 @@ export default function SignUpPage() {
 
   const onSubmit = async (data: SignUpFormValues) => {
     setIsLoading(true);
-    const result = await signUp(data);
+    // Passing a default name for the signUp action
+    const result = await signUp({ ...data, name: 'Admin' });
 
     if (result.error) {
       toast({
@@ -63,11 +64,6 @@ export default function SignUpPage() {
         </CardHeader>
         <form onSubmit={handleSubmit(onSubmit)}>
           <CardContent className="space-y-4">
-            <div className="space-y-2">
-                <Label htmlFor="name">Name</Label>
-                <Input id="name" placeholder="John Doe" {...register('name')} />
-                {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}
-            </div>
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input id="email" type="email" placeholder="m@example.com" {...register('email')} />
