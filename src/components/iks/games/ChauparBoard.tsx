@@ -328,7 +328,7 @@ export function ChauparBoard() {
     let roll = 0; for (let i = 0; i < 4; i++) roll += Math.random() < 0.5 ? 1 : 0; roll = roll === 0 ? 8 : roll;
     setDiceRoll(roll); 
     setTimeout(() => { 
-        const aiPlayer = newPlayers.find(p => p.id === 1); if (!aiPlayer) return; // Ensure newPlayers is in scope or use players
+        const aiPlayer = players.find(p => p.id === 1); if (!aiPlayer) return;
         let movablePawnsInfo: {pawnId: number, currentPos: number, potentialNewPos: number, isEntry: boolean, isCompletion: boolean}[] = [];
         aiPlayer.pawns.forEach((pawn, pawnId) => {
             if (pawn.completed || pawn.position === -2) return;
@@ -411,3 +411,5 @@ export function ChauparBoard() {
     </Card>
   );
 }
+
+    
