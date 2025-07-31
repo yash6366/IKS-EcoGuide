@@ -27,9 +27,13 @@ const PLAYER_COLORS_DATA = [
 
 const NUM_PLAYERS = 2;
 const PAWNS_PER_PLAYER = 4;
-const PLAYER_TRACK_MAIN_PATH_LENGTH = (ARM_LENGTH * 2 + (ARM_WIDTH - 1)) * 2 + (ARM_LENGTH - 1) + (ARM_WIDTH - 1);
+// Recalculating path length based on a 2-player game. Path is 3 arms + home stretch.
+const SINGLE_ARM_PATH = ARM_LENGTH;
+const CROSS_PATH = ARM_LENGTH * 2 + ARM_WIDTH;
+const PLAYER_TRACK_MAIN_PATH_LENGTH = SINGLE_ARM_PATH * 3 + (ARM_WIDTH -1) * 3;
 const PLAYER_HOME_STRETCH_LENGTH = ARM_LENGTH - 1;
 const PATH_TOTAL_LENGTH = PLAYER_TRACK_MAIN_PATH_LENGTH + PLAYER_HOME_STRETCH_LENGTH;
+
 
 const homePawnDisplayCoords: { player: number, areaTopLeft: { x: number, y: number } }[] = [
   { player: 0, areaTopLeft: { x: BOARD_PADDING + SQUARE_SIZE * 2, y: BOARD_PADDING + (ARM_LENGTH + ARM_WIDTH) * SQUARE_SIZE + SQUARE_SIZE * 2 } },
@@ -40,7 +44,7 @@ const createInitialPawn = (id: number, playerColor: string): ChauparPawn => ({
   id, position: -1, completed: false, color: playerColor, canvasPos: { x: 0, y: 0 }
 });
 
-const createInitialPlayer = (id: number, t: (key: string) => string): ChauparPlayer => ({
+const createInitialPlayer = (id: number, t: (key: string, params?: any) => string): ChauparPlayer => ({
   id,
   name: { en: t(PLAYER_COLORS_DATA[id].nameKey), hi: t(PLAYER_COLORS_DATA[id].nameKey) },
   pawns: Array.from({ length: PAWNS_PER_PLAYER }, (_, i) => createInitialPawn(i, PLAYER_COLORS_DATA[id].canvasColor)),
@@ -49,9 +53,17 @@ const createInitialPlayer = (id: number, t: (key: string) => string): ChauparPla
   textColor: PLAYER_COLORS_DATA[id].textColor,
 });
 
+
 export function ChauparBoard() {
   const { language, t } = useLanguage();
-  const [players, setPlayers] = useState<ChauparPlayer[]>(() => []);
+  const [boardSquaresDefinitions, setBoardSquaresDefinitions] = useState<ChauparSquareDefinition[]>([]);
+  const [playerPaths, setPlayerPaths] = useState<Array<Array<ChauparSquareDefinition | null>>>([[], []]);
+
+  const initializePlayers = useCallback(() => {
+    return Array.from({ length: NUM_PLAYERS }, (_, i) => createInitialPlayer(i, t));
+  }, [t]);
+
+  const [players, setPlayers] = useState<ChauparPlayer[]>(initializePlayers);
   const [currentPlayerIndex, setCurrentPlayerIndex] = useState(0);
   const [diceRoll, setDiceRoll] = useState<number | null>(null);
   const [selectedPawn, setSelectedPawn] = useState<{ playerIndex: number; pawnId: number } | null>(null);
@@ -59,27 +71,25 @@ export function ChauparBoard() {
   const [gameMessage, setGameMessage] = useState<string>('');
   const [isAiOpponent, setIsAiOpponent] = useState(true);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [boardSquaresDefinitions, setBoardSquaresDefinitions] = useState<ChauparSquareDefinition[]>([]);
-  const [playerPaths, setPlayerPaths] = useState<Array<Array<ChauparSquareDefinition | null>>>(() => [[], []]);
-
-  useEffect(() => {
-    resetGame();
-  }, [t, language]); // Reset game when language changes to update player names
-
-  const getSquareVisualCenter = useCallback((visualCol: number, visualRow: number): { x: number, y: number } => ({
-    x: BOARD_PADDING + visualCol * SQUARE_SIZE + SQUARE_SIZE / 2,
-    y: BOARD_PADDING + visualRow * SQUARE_SIZE + SQUARE_SIZE / 2,
-  }), []);
-
+  
   const resetGame = useCallback(() => {
-    const initialPlayers = Array.from({ length: NUM_PLAYERS }, (_, i) => createInitialPlayer(i, t));
+    const initialPlayers = initializePlayers();
     setPlayers(initialPlayers);
     setCurrentPlayerIndex(0); 
     setDiceRoll(null); 
     setSelectedPawn(null); 
     setWinner(null);
     setGameMessage(t('chauparInitialMessage_player1Turn') || `${initialPlayers[0].name.en}'s turn. Roll the dice!`);
-  }, [t]);
+  }, [initializePlayers, t]);
+  
+  useEffect(() => {
+    resetGame();
+  }, [language, resetGame]); 
+
+  const getSquareVisualCenter = useCallback((visualCol: number, visualRow: number): { x: number, y: number } => ({
+    x: BOARD_PADDING + visualCol * SQUARE_SIZE + SQUARE_SIZE / 2,
+    y: BOARD_PADDING + visualRow * SQUARE_SIZE + SQUARE_SIZE / 2,
+  }), []);
 
   useEffect(() => {
     const newBoardSquares: ChauparSquareDefinition[] = [];
@@ -102,10 +112,10 @@ export function ChauparBoard() {
 
         let isSafeForThisSquare = false;
         if (type === 'path') {
-            if ((c === midArmCol && (r === ARM_LENGTH - 1 || r === ARM_LENGTH + ARM_WIDTH)) || // Top and Bottom entry
-                (r === midArmRow && (c === ARM_LENGTH - 1 || c === ARM_LENGTH + ARM_WIDTH)) || // Left and Right entry
-                (c === midArmCol && (r === 4 || r === NUM_GRID_ROWS - 1 - 4)) || // Inner safe spots vertical
-                (r === midArmRow && (c === 4 || c === NUM_GRID_COLS - 1 - 4)) // Inner safe spots horizontal
+            if ((c === midArmCol && (r === ARM_LENGTH - 1 || r === ARM_LENGTH + ARM_WIDTH)) || 
+                (r === midArmRow && (c === ARM_LENGTH - 1 || c === ARM_LENGTH + ARM_WIDTH)) || 
+                (c === midArmCol && (r === 4 || r === NUM_GRID_ROWS - 1 - 4)) || 
+                (r === midArmRow && (c === 4 || c === NUM_GRID_COLS - 1 - 4)) 
             ) {
               isSafeForThisSquare = true;
             }
@@ -122,37 +132,50 @@ export function ChauparBoard() {
   useEffect(() => {
     if (boardSquaresDefinitions.length === 0) return;
 
-    const paths: Array<Array<ChauparSquareDefinition | null>> = Array.from({ length: NUM_PLAYERS }, () => []);
+    const findSq = (col: number, row: number) => boardSquaresDefinitions.find(s => s.visualCol === col && s.visualRow === row) || null;
     const midArm = Math.floor(ARM_WIDTH / 2);
 
-    const findSq = (col: number, row: number) => boardSquaresDefinitions.find(s => s.visualCol === col && s.visualRow === row) || null;
+    const buildPathForPlayer = (startArm: 'bottom' | 'top' | 'left' | 'right') => {
+        const path: (ChauparSquareDefinition | null)[] = [];
+        const startCol = ARM_LENGTH + midArm;
+        const startRow = ARM_LENGTH + midArm;
 
-    // Player 0 path (starts bottom arm, moves CCW)
-    const p0Path: (ChauparSquareDefinition | null)[] = [];
-    const p0StartCol = ARM_LENGTH + midArm;
-    // P0 Home stretch (up own arm)
-    for (let i = 0; i < ARM_LENGTH; i++) p0Path.push(findSq(p0StartCol, NUM_GRID_ROWS - 1 - i));
+        if(startArm === 'bottom') {
+            for(let i=0; i<ARM_LENGTH; i++) path.push(findSq(startCol, NUM_GRID_ROWS - 1 - i));
+            for(let i=1; i<=midArm; i++) path.push(findSq(startCol-i, ARM_LENGTH + ARM_WIDTH -1));
+            for(let i=0; i<ARM_LENGTH; i++) path.push(findSq(ARM_LENGTH-1-i, ARM_LENGTH + midArm));
+            for(let i=1; i<=midArm; i++) path.push(findSq(ARM_LENGTH-1, startRow - i));
+            for(let i=0; i<ARM_LENGTH; i++) path.push(findSq(i, startRow - midArm));
+            for(let i=1; i<=midArm; i++) path.push(findSq(ARM_LENGTH - 1, startRow - midArm + i));
+            for(let i=0; i<ARM_LENGTH; i++) path.push(findSq(ARM_LENGTH -1 +i, startRow));
+            for(let i=1; i<=midArm; i++) path.push(findSq(startCol + midArm - 1, startRow + i));
+            for(let i=0; i<ARM_LENGTH; i++) path.push(findSq(startCol, startRow + midArm + i));
+            for(let i=1; i<ARM_LENGTH; i++) path.push(findSq(startCol, NUM_GRID_ROWS-1-i));
+        } else if (startArm === 'top') {
+             for(let i=0; i<ARM_LENGTH; i++) path.push(findSq(startCol, i));
+             for(let i=1; i<=midArm; i++) path.push(findSq(startCol+i, ARM_LENGTH - 1));
+             for(let i=0; i<ARM_LENGTH; i++) path.push(findSq(ARM_LENGTH + ARM_WIDTH -1 +i, startRow));
+             for(let i=1; i<=midArm; i++) path.push(findSq(ARM_LENGTH + ARM_WIDTH-1, startRow + i));
+             for(let i=0; i<ARM_LENGTH; i++) path.push(findSq(NUM_GRID_COLS-1-i, startRow + midArm));
+             for(let i=1; i<=midArm; i++) path.push(findSq(ARM_LENGTH + ARM_WIDTH-1, startRow + midArm-i));
+             for(let i=0; i<ARM_LENGTH; i++) path.push(findSq(ARM_LENGTH+midArm-1-i, startRow));
+             for(let i=1; i<=midArm; i++) path.push(findSq(ARM_LENGTH, startRow -i));
+             for(let i=0; i<ARM_LENGTH; i++) path.push(findSq(startCol -1, i));
+             for(let i=1; i<ARM_LENGTH; i++) path.push(findSq(startCol, i));
+        }
+        return path;
+    }
     
-    // ... Full path generation logic needed here ...
-    // For now, this is just a placeholder. A full implementation is complex.
-    // Example continuation for P0:
-    for (let i = 1; i <= ARM_LENGTH; i++) p0Path.push(findSq(p0StartCol - i, ARM_LENGTH + ARM_WIDTH));
-    // ... and so on
+    setPlayerPaths([
+        buildPathForPlayer('bottom'),
+        buildPathForPlayer('top')
+    ]);
 
-    paths[0] = p0Path;
-    
-    // Player 1 path would start top arm, move CCW
-    const p1Path: (ChauparSquareDefinition | null)[] = [];
-    // ... logic to build Player 2 path ...
-    paths[1] = p1Path;
-
-
-    setPlayerPaths(paths);
   }, [boardSquaresDefinitions]);
 
   const drawGame = useCallback(() => {
     const canvas = canvasRef.current;
-    if (!canvas || boardSquaresDefinitions.length === 0 || players.length === 0) return;
+    if (!canvas || boardSquaresDefinitions.length === 0 || players.length === 0 || !playerPaths[0].length) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
@@ -419,3 +442,4 @@ export function ChauparBoard() {
     </Card>
   );
 }
+
