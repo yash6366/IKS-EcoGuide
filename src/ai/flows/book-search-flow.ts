@@ -12,7 +12,8 @@ import { ai } from '@/ai/genkit';
 import type { BookSearchInput, BookSearchOutput } from '@/types/iks';
 import { BookSearchInputSchema, BookSearchOutputSchema } from '@/types/iks';
 
-const GOOGLE_BOOKS_API_KEY = "AIzaSyDh7EA2vee9rUHoDnI5WCZ1mBknpOpoBa0"; // User provided API key
+// The API key should be stored securely as an environment variable, not hardcoded.
+const GOOGLE_BOOKS_API_KEY = process.env.GOOGLE_BOOKS_API_KEY || ""; 
 const GOOGLE_BOOKS_API_URL = 'https://www.googleapis.com/books/v1/volumes';
 
 export async function searchBooks(input: BookSearchInput): Promise<BookSearchOutput> {
@@ -26,6 +27,10 @@ const bookSearchFlow = ai.defineFlow(
     outputSchema: BookSearchOutputSchema,
   },
   async (input) => {
+    if (!GOOGLE_BOOKS_API_KEY) {
+        return { error: 'Google Books API key is not configured. Please set the GOOGLE_BOOKS_API_KEY environment variable.' };
+    }
+      
     const { query, maxResults = 10 } = input;
     const searchUrl = `${GOOGLE_BOOKS_API_URL}?q=${encodeURIComponent(query)}&maxResults=${maxResults}&country=IN&key=${GOOGLE_BOOKS_API_KEY}`;
 

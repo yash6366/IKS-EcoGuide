@@ -5,18 +5,14 @@ import { badges as allBadges } from '@/content/badges';
 const MOCK_USER_ID = 'defaultUser';
 
 const getInitialUserData = (): UserProfile => {
-  if (typeof window !== 'undefined') {
-    const storedData = localStorage.getItem(`userData-${MOCK_USER_ID}`);
-    if (storedData) {
-      return JSON.parse(storedData);
-    }
-  }
+  // In a real app, this would fetch from a server.
+  // We return a default empty state.
   return {
-    name: 'Eco Warrior',
-    points: 120,
-    completedQuizzes: ['quiz-water'],
-    earnedBadges: ['beginner-eco'],
-    dailyChallengeStreak: 3,
+    name: 'User',
+    points: 0,
+    completedQuizzes: [],
+    earnedBadges: [],
+    dailyChallengeStreak: 0,
   };
 };
 
@@ -24,6 +20,7 @@ export function useUserData() {
   const [userData, setUserData] = useState<UserProfile | null>(null);
 
   useEffect(() => {
+    // Simulating loading user data
     setUserData(getInitialUserData());
   }, []);
 
@@ -31,9 +28,8 @@ export function useUserData() {
     setUserData(prevData => {
       if (!prevData) return null;
       const newData = { ...prevData, ...updatedData };
-      if (typeof window !== 'undefined') {
-        localStorage.setItem(`userData-${MOCK_USER_ID}`, JSON.stringify(newData));
-      }
+      // In a real app, you would also save this to your backend.
+      // The localStorage part is removed as we are getting rid of mock/local persistence.
       return newData;
     });
   }, []);
