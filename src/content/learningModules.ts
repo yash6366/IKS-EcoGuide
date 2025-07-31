@@ -1,6 +1,6 @@
 
 import type { LearningModule } from '@/types/iks';
-import { Water, Sprout, Recycle, Wheat, Mountain } from 'lucide-react';
+import { Droplets, Sprout, Recycle, Wheat, Mountain } from 'lucide-react';
 
 export const learningModules: LearningModule[] = [
   {
@@ -60,7 +60,7 @@ These traditional systems offer valuable lessons for modern water crises, emphas
       en: '8 min read',
       hi: '८ मिनट पढ़ें',
     },
-    icon: Water,
+    icon: Droplets,
     imagePath: 'https://placehold.co/600x400.png',
     imageHint: 'stepwell water',
   },

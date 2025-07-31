@@ -1,6 +1,6 @@
 
 import type { TraditionalGameInfo } from '@/types/iks';
-import { Shield, PawPrint, Dices, BrainCircuit, Snake } from 'lucide-react';
+import { Shield, PawPrint, Dices, BrainCircuit, Flame } from 'lucide-react';
 
 export const traditionalGames: TraditionalGameInfo[] = [
   {
@@ -179,7 +179,7 @@ The game is not just about racing to the finish. It involves complex strategies 
       en: 'The original game of Snakes and Ladders, representing a journey of life shaped by karma.',
       hi: 'सांप और सीढ़ी का मूल खेल, जो कर्म से आकारित जीवन की यात्रा का प्रतिनिधित्व करता है।',
     },
-    icon: Snake,
+    icon: Flame,
     imagePath: 'https://placehold.co/600x400.png',
     imageHint: 'snakes ladders game',
     purposeLearningOutcome: {
