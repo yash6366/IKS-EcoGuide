@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { SarpRajjuSquare, SarpRajjuPlayer, SarpRajjuSquareData } from '@/types/iks';
 import { Dices, RotateCcw } from 'lucide-react';
-import { useLanguage } from '@/contexts/LanguageContext'; // Import useLanguage
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const BOARD_SIZE = 72;
 const NUM_ROWS = 9;
@@ -95,7 +95,7 @@ const FINAL_SQUARE_DETAILS: Record<number, SarpRajjuSquareData> = {
   67: { devanagari: 'रजोगुण', transliteration: 'rajoguṇa', category: 'neutral' },
   68: { devanagari: 'वैकुण्ठ', transliteration: 'vaikuṇṭha', category: 'goal' },
   69: { devanagari: 'सत्त्वगुण', transliteration: 'sattvaguṇa', category: 'virtue'},
-  70: { devanagari: 'रजोगुण', transliteration: 'rajoguṇa', category: 'neutral'},
+  70: { devanagari: 'रजोगुण', transliteration: 'rajoguṇa', category: 'neutral'}, 
   71: { devanagari: 'तमोगुण', transliteration: 'tamoguṇa', category: 'goal'}, 
   72: { devanagari: 'तमोगुण', transliteration: 'tamoguṇa', category: 'goal' }
 };
@@ -105,11 +105,10 @@ const FINAL_ROPES: Record<number, number> = {
     9: 26, 37: 49, 40: 59, 
 };
 
-const CURRENT_SNAKES: Record<number, number> = { // Note: Renamed from FINAL_SNAKES for clarity
+const CURRENT_SNAKES: Record<number, number> = {
     13: 3, 23: 6, 24: 7, 29: 8, 32: 11, 43: 2, 48: 15, 54: 35, 58: 5, 60: 21, 63: 26,
     3: 1, 4: 1, 7: 1, 
 };
-
 
 const initialPlayers: SarpRajjuPlayer[] = [
   { id: 0, position: 0, color: 'bg-rose-600', textColor: 'text-white' },
@@ -123,12 +122,11 @@ export function SarpRajjuBoard() {
   const [diceRoll, setDiceRoll] = useState<number | null>(null);
   const [winner, setWinner] = useState<SarpRajjuPlayer | null>(null);
   const [gameMessage, setGameMessage] = useState<string>('');
-  const { t } = useLanguage(); // Use language context
+  const { t } = useLanguage();
 
   useEffect(() => {
     setGameMessage(t('sarpRajjuInitialMessage_player1') || "Player 1's turn. Roll the dice!");
   }, [t]);
-
 
   useEffect(() => {
     const newBoard: SarpRajjuSquare[] = [];
@@ -148,16 +146,20 @@ export function SarpRajjuBoard() {
     const grid: (SarpRajjuSquare | null)[][] = Array(NUM_ROWS).fill(null).map(() => Array(NUM_COLS).fill(null));
     let currentSquareId = 1;
     for (let r = NUM_ROWS - 1; r >= 0; r--) { 
-      const rowSquares: (SarpRajjuSquare | null)[] = [];
+      const rowSquares: (SarpRajjuSquare | null)[] = Array(NUM_COLS).fill(null);
       if ((NUM_ROWS - 1 - r) % 2 === 0) { 
         for (let c = 0; c < NUM_COLS; c++) {
-          rowSquares.push(boardData.find(sq => sq.id === currentSquareId) || null);
-          if (currentSquareId <= BOARD_SIZE +1) currentSquareId++;
+          if (currentSquareId <= BOARD_SIZE) {
+            rowSquares[c] = boardData[currentSquareId - 1];
+            currentSquareId++;
+          }
         }
       } else { 
         for (let c = NUM_COLS - 1; c >= 0; c--) {
-          rowSquares[c] = boardData.find(sq => sq.id === currentSquareId) || null;
-          if (currentSquareId <= BOARD_SIZE +1) currentSquareId++;
+          if (currentSquareId <= BOARD_SIZE) {
+            rowSquares[c] = boardData[currentSquareId - 1];
+            currentSquareId++;
+          }
         }
       }
       grid[r] = rowSquares;
@@ -249,7 +251,7 @@ export function SarpRajjuBoard() {
     } else if (category === 'special-loka') {
         if (square.id === 6) classes += "bg-yellow-300 dark:bg-yellow-500"; 
         else if (square.id === 12) classes += "bg-orange-300 dark:bg-orange-500"; 
-        else if (square.id === 14) classes += "bg-pink-300 dark:bg-pink-500"; // 14 is Susangati, not typically a loka
+        else if (square.id === 14) classes += "bg-pink-300 dark:bg-pink-500";
         else if (square.id === 28) classes += "bg-green-400 dark:bg-green-600"; 
         else if (square.id === 41) classes += "bg-blue-400 dark:bg-blue-600";   
         else if (square.id === 50) classes += "bg-indigo-400 dark:bg-indigo-600"; 
@@ -284,7 +286,8 @@ export function SarpRajjuBoard() {
         >
           {displayBoard.map((row, rowIndex) => 
             row.map((square, colIndex) => {
-              if (!square || !square.details) return <div key={`empty-${rowIndex}-${colIndex}`} className="aspect-square bg-amber-50 dark:bg-stone-700"></div>;
+              const key = `sq-${rowIndex}-${colIndex}-${square?.id || 'empty'}`;
+              if (!square || !square.details) return <div key={key} className="aspect-square bg-amber-50 dark:bg-stone-700"></div>;
               return (
                 <div
                   key={square.id}
@@ -356,7 +359,7 @@ export function SarpRajjuBoard() {
                 <p><span className="inline-block w-3 h-3 rounded-sm bg-yellow-400 align-middle mr-1 border border-amber-600"></span> {t('legendGoalSquares') || 'Goal Squares'}</p>
                 <p><span className="inline-block w-3 h-3 rounded-sm bg-lime-200 align-middle mr-1 border border-amber-600"></span> {t('legendVirtueSquares') || 'Virtue Squares'}</p>
                 <p><span className="inline-block w-3 h-3 rounded-sm bg-rose-300 align-middle mr-1 border border-amber-600"></span> {t('legendViceSquares') || 'Vice Squares'}</p>
-                <p><span className="inline-block w-3 h-3 rounded-sm bg-sky-200 align-middle mr-1 border border-amber-600"></span> {t('legendLokaSquares') || 'Loka Squares'}</p> {/* Generic 'Loka' since colors vary */}
+                <p><span className="inline-block w-3 h-3 rounded-sm bg-sky-200 align-middle mr-1 border border-amber-600"></span> {t('legendLokaSquares') || 'Loka Squares'}</p>
             </div>
             <p className="mt-2">{t('player1Label') || 'Player 1'}: <span className={`inline-block w-3 h-3 rounded-full ${initialPlayers[0]?.color} align-middle mr-1 shadow`}></span> {t('player2Label') || 'Player 2'}: <span className={`inline-block w-3 h-3 rounded-full ${initialPlayers[1]?.color} align-middle mr-1 shadow`}></span></p>
             <p className="mt-1">{t('sarpRajjuGoalDescription', { boardSize: BOARD_SIZE, finalSquareName: FINAL_SQUARE_DETAILS[BOARD_SIZE]?.devanagari || t('sarpRajjuTheEnd') })}</p>
