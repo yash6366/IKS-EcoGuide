@@ -133,7 +133,7 @@ export interface BookItem {
 // Genkit Flow Schemas for Book Search
 export const BookSearchInputSchema = z.object({
   query: z.string().describe('The search query for books (e.g., title, author, keywords).'),
-  maxResults: z.number().optional().default(10).describe('Maximum number of results to return.'),
+  maxResults: z.number().optional().default(12).describe('Maximum number of results to return.'),
 });
 export type BookSearchInput = z.infer<typeof BookSearchInputSchema>;
 
@@ -156,7 +156,7 @@ export type BookSearchOutput = z.infer<typeof BookSearchOutputSchema>;
 export type SingleBookDisplayItem = z.infer<typeof singleBookItemSchema>;
 
 // Chaturanga Game Specific Types
-export type ChaturangaPieceSymbol = '♔' | '♕' | '♖' | '♗' | '♘' | '♙' | '♚' | '♛' | '♜' | '♝' | '♞' | '♟︎';
+export type ChaturangaPieceSymbol = '♔' | '♕' | '♖' | '♗' | '♘' | '♙' | '♚' | '♛' | '♜' | '♝' | '♞' | '♟︎' | '';
 export type ChaturangaPieceName = 'King' | 'Queen' | 'Chariot' | 'Elephant' | 'Horse' | 'Pawn';
 export type ChaturangaPlayerColor = 'White' | 'Black';
 

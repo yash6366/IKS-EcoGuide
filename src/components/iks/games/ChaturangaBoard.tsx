@@ -288,7 +288,7 @@ export function ChaturangaBoard() {
       <CardHeader>
         <CardTitle className="text-2xl font-semibold text-primary">{t('chaturangaInteractiveTitle') || 'Interactive Chaturanga'}</CardTitle>
         <CardDescription>
-          {t('chaturangaInteractiveDescription') || 'Ancient Indian strategy game. White vs Black (AI). Simplified rules (Pawn & King moves only for now).'}
+          {t('chaturangaInteractiveDescription') || 'Ancient Indian strategy game. White vs Black (AI).'}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -341,9 +341,9 @@ export function ChaturangaBoard() {
                 <li>{t('chaturangaRule1') || 'White plays first. Click a piece to select it, then click a highlighted square to move.'}</li>
                 <li><strong>{t('chaturangaPawnRuleLabel') || 'Pawn (♙/♟︎)'}:</strong> {t('chaturangaPawnRuleDesc') || 'Moves one square forward. Captures one square diagonally forward.'}</li>
                 <li><strong>{t('chaturangaKingRuleLabel') || 'King (♔/♚)'}:</strong> {t('chaturangaKingRuleDesc') || 'Moves one square in any direction.'}</li>
-                <li><strong>Chariot (♖/♜):</strong> Moves any number of squares horizontally or vertically.</li>
-                <li><strong>Horse (♘/♞):</strong> Moves in an "L" shape (two squares in one direction, then one square perpendicular).</li>
-                <li><strong>Elephant (♗/♝):</strong> Jumps two squares diagonally to an empty or occupied square.</li>
+                <li><strong>Chariot (♖/♜):</strong> Moves any number of squares horizontally or vertically, like a Rook.</li>
+                <li><strong>Horse (♘/♞):</strong> Moves in an "L" shape, like a Knight.</li>
+                <li><strong>Elephant (♗/♝):</strong> Jumps two squares diagonally, over any piece.</li>
                 <li>{t('chaturangaWinCondition') || 'Win by capturing the opponent\'s King.'}</li>
             </ul>
         </div>
@@ -351,5 +351,3 @@ export function ChaturangaBoard() {
     </Card>
   );
 }
-
-    

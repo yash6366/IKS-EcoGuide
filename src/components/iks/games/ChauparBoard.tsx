@@ -394,6 +394,12 @@ export function ChauparBoard() {
       }
       movablePawnsInfo.sort((a, b) => { return b.currentPos - a.currentPos; });
       const chosenPawnInfo = movablePawnsInfo[0];
+      if (!chosenPawnInfo) {
+          // This case should be rare given the check above, but as a fallback:
+          setGameMessage(t('chauparAiNoValidMoves_turnSkipped', { playerName: aiPlayer.name.en, diceRoll: roll }) || `AI (${aiPlayer.name.en}) rolled ${roll}. No valid moves. Turn skipped.`);
+          setTimeout(() => switchTurn(roll), 1500);
+          return;
+      }
       setGameMessage(t('chauparAiMovingPawn', { playerName: aiPlayer.name.en, diceRoll: roll, pawnId: chosenPawnInfo.pawnId + 1 }) || `AI (${aiPlayer.name.en}) rolled ${roll}, moving pawn ${chosenPawnInfo.pawnId + 1}.`);
       setTimeout(() => { movePawn(1, chosenPawnInfo.pawnId, roll); }, 700);
     }, 300);
@@ -453,7 +459,3 @@ export function ChauparBoard() {
     </Card>
   );
 }
-
-
-
-    
