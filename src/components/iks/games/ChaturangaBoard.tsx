@@ -125,7 +125,7 @@ export function ChaturangaBoard() {
       const direction = piece.color === 'White' ? -1 : 1;
       // Standard one-step forward move
       if (r + direction >= 0 && r + direction < BOARD_SIZE && !currentBoard[r + direction][c]) {
-        moves.push({ r: r + direction, c });
+        moves.push({ r: r + direction, c: c });
       }
       // Diagonal capture moves
       for (const dc of [-1, 1]) {
