@@ -1,4 +1,3 @@
-
 'use client'; 
 
 import { Leaf, User, Languages, LogOut } from 'lucide-react';
@@ -44,27 +43,6 @@ export function AppHeader() {
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => setLanguage('hi')} disabled={language === 'hi'}>
               {t('hindi')}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setLanguage('bn')} disabled={language === 'bn'}>
-              {t('bengali')}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setLanguage('ta')} disabled={language === 'ta'}>
-              {t('tamil')}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setLanguage('te')} disabled={language === 'te'}>
-              {t('telugu')}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setLanguage('mr')} disabled={language === 'mr'}>
-              {t('marathi')}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setLanguage('gu')} disabled={language === 'gu'}>
-              {t('gujarati')}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setLanguage('kn')} disabled={language === 'kn'}>
-              {t('kannada')}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setLanguage('ml')} disabled={language === 'ml'}>
-              {t('malayalam')}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

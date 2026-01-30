@@ -3,13 +3,14 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { GoogleMap, LoadScript, Marker, InfoWindow } from '@react-google-maps/api';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
-import { MapPin, Building, Gamepad2, Filter, AlertTriangle, BookOpenCheck } from 'lucide-react';
+import { MapPin, Building, Gamepad2, Filter, AlertTriangle, BookOpenCheck, ExternalLink } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
 import type { LocalizedString } from '@/types/iks';
+import Link from 'next/link';
 
 const MAP_API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || ""; 
 
@@ -44,6 +45,8 @@ const sampleLocations: Location[] = [
         position: { lat: 25.1351, lng: 85.4443 },
         type: 'historical',
         description: { en: 'An ancient center of higher learning in Bihar, considered one of the world\'s first residential universities.', hi: 'बिहार में उच्च शिक्षा का एक प्राचीन केंद्र, जिसे दुनिया के पहले आवासीय विश्वविद्यालयों में से एक माना जाता है।' },
+        image: 'https://picsum.photos/seed/nalanda-ruins/200/150',
+        dataAiHint: 'ancient university',
     },
     {
         id: 'hampi',
@@ -51,6 +54,8 @@ const sampleLocations: Location[] = [
         position: { lat: 15.3350, lng: 76.4600 },
         type: 'historical',
         description: { en: 'The capital of the Vijayanagara Empire, known for its stunning ruins and connection to the epic Ramayana.', hi: 'विजयनगर साम्राज्य की राजधानी, जो अपने आश्चर्यजनक खंडहरों और महाकाव्य रामायण से संबंध के लिए जानी जाती है।' },
+        image: 'https://picsum.photos/seed/hampi-ruins/200/150',
+        dataAiHint: 'temple ruins',
     },
     {
         id: 'mahabharata-chaupar',
@@ -58,6 +63,9 @@ const sampleLocations: Location[] = [
         position: { lat: 29.1492, lng: 79.4478 },
         type: 'game-origin',
         description: { en: 'Associated with the epic Mahabharata, where the game of dice plays a pivotal role. The region around Hastinapur is considered its heartland.', hi: 'महाभारत महाकाव्य से जुड़ा हुआ है, जहां पासे का खेल एक महत्वपूर्ण भूमिका निभाता है। हस्तिनापुर के आसपास का क्षेत्र इसका हृदय स्थल माना जाता है।' },
+        image: 'https://picsum.photos/seed/chaupar-origin/200/150',
+        dataAiHint: 'dice game',
+        link: '/games/chaupar'
     },
     {
         id: 'bishnoi-villages',
@@ -65,6 +73,8 @@ const sampleLocations: Location[] = [
         position: { lat: 26.2238, lng: 72.9378 },
         type: 'ecological-landmark',
         description: { en: 'Home to the Bishnoi community, known for their deep reverence for nature and their historic role in protecting the Khejri trees.', hi: 'बिश्नोई समुदाय का घर, जो प्रकृति के प्रति अपनी गहरी श्रद्धा और खेजड़ी के पेड़ों की रक्षा में अपनी ऐतिहासिक भूमिका के लिए जाना जाता है।' },
+        image: 'https://picsum.photos/seed/bishnoi-village/200/150',
+        dataAiHint: 'desert village',
     },
     {
         id: 'kumbh-mela',
@@ -72,6 +82,8 @@ const sampleLocations: Location[] = [
         position: { lat: 25.4358, lng: 81.8463 }, // Prayagraj
         type: 'festival-site',
         description: { en: 'One of the four sacred sites (along with Haridwar, Ujjain, Nashik) of the Kumbh Mela, a major Hindu pilgrimage and festival promoting spiritual cleansing.', hi: 'कुंभ मेले के चार पवित्र स्थलों में से एक (हरिद्वार, उज्जैन, नासिक के साथ), जो आध्यात्मिक शुद्धि को बढ़ावा देने वाला एक प्रमुख हिंदू तीर्थ और त्योहार है।' },
+        image: 'https://picsum.photos/seed/kumbh-mela/200/150',
+        dataAiHint: 'hindu festival',
     },
     {
         id: 'iit-kgp-iks',
@@ -79,6 +91,7 @@ const sampleLocations: Location[] = [
         position: { lat: 22.3145, lng: 87.3091 },
         type: 'iks-research-center',
         description: { en: 'A leading center dedicated to the scientific research and validation of Indian Knowledge Systems.', hi: 'भारतीय ज्ञान प्रणालियों के वैज्ञानिक अनुसंधान और सत्यापन के लिए समर्पित एक प्रमुख केंद्र।' },
+        link: 'http://www.iks.iitkgp.ac.in/',
     },
     {
         id: 'varanasi-ghats',
@@ -86,6 +99,8 @@ const sampleLocations: Location[] = [
         position: { lat: 25.3109, lng: 83.0104 },
         type: 'historical',
         description: { en: 'One of the oldest continuously inhabited cities in the world, renowned for its ghats along the Ganges and its spiritual significance.', hi: 'दुनिया के सबसे पुराने लगातार बसे शहरों में से एक, गंगा के किनारे अपने घाटों और अपने आध्यात्मिक महत्व के लिए प्रसिद्ध है।' },
+        image: 'https://picsum.photos/seed/varanasi-ghats/200/150',
+        dataAiHint: 'ganges river',
     },
     {
         id: 'konark-sun-temple',
@@ -93,6 +108,8 @@ const sampleLocations: Location[] = [
         position: { lat: 19.8876, lng: 86.0945 },
         type: 'historical',
         description: { en: 'A 13th-century CE temple dedicated to the sun god Surya, an architectural marvel of Kalinga architecture.', hi: 'सूर्य देव को समर्पित 13वीं शताब्दी का मंदिर, कलिंग वास्तुकला का एक वास्तुशिल्प चमत्कार है।' },
+        image: 'https://picsum.photos/seed/konark-temple/200/150',
+        dataAiHint: 'ancient temple',
     },
     {
         id: 'auroville',
@@ -100,6 +117,9 @@ const sampleLocations: Location[] = [
         position: { lat: 12.0068, lng: 79.8094 },
         type: 'ecological-landmark',
         description: { en: 'An experimental township dedicated to human unity and sustainable living, based on the vision of Sri Aurobindo and The Mother.', hi: 'श्री अरबिंदो और द मदर के दृष्टिकोण के आधार पर मानव एकता और टिकाऊ जीवन के लिए समर्पित एक प्रयोगात्मक टाउनशिप।' },
+        image: 'https://picsum.photos/seed/auroville-dome/200/150',
+        dataAiHint: 'modern architecture',
+        link: 'https://auroville.org/',
     },
     {
         id: 'takshashila',
@@ -107,6 +127,8 @@ const sampleLocations: Location[] = [
         position: { lat: 33.7461, lng: 72.7893 },
         type: 'historical',
         description: { en: 'An ancient center of learning that predates Nalanda, a cornerstone of ancient Indian knowledge systems.', hi: 'नालंदा से पहले का एक प्राचीन शिक्षण केंद्र, जो प्राचीन भारतीय ज्ञान प्रणालियों का एक आधारशिला है।' },
+        image: 'https://picsum.photos/seed/takshashila-ruins/200/150',
+        dataAiHint: 'ancient ruins',
     },
     {
         id: 'bylakuppe',
@@ -114,6 +136,8 @@ const sampleLocations: Location[] = [
         position: { lat: 12.4439, lng: 76.1362 },
         type: 'iks-research-center',
         description: { en: 'The largest Tibetan settlement outside of Tibet, a major center for the study of Buddhist philosophy and tradition.', hi: 'तिब्बत के बाहर सबसे बड़ी तिब्बती बस्ती, बौद्ध दर्शन और परंपरा के अध्ययन का एक प्रमुख केंद्र है।' },
+        image: 'https://picsum.photos/seed/bylakuppe-monastery/200/150',
+        dataAiHint: 'buddhist monastery',
     }
 ];
 
@@ -286,9 +310,24 @@ export default function LocationsPage() {
                     pixelOffset: infoWindowPixelOffset
                 }}
               >
-                <div className="p-1 max-w-xs text-sm">
+                <div className="p-1 max-w-xs text-sm font-sans">
+                  {selectedLocation.image && (
+                    <img 
+                      src={selectedLocation.image}
+                      alt={selectedLocation.name[language] || selectedLocation.name.en}
+                      className="w-full h-auto rounded-md mb-2 shadow-md"
+                      data-ai-hint={selectedLocation.dataAiHint}
+                    />
+                  )}
                   <h3 className="font-bold text-md mb-1 text-primary">{selectedLocation.name[language] || selectedLocation.name.en}</h3>
                   <p className="text-muted-foreground mb-2">{selectedLocation.description[language] || selectedLocation.description.en}</p>
+                   {selectedLocation.link && (
+                    <Button variant="outline" size="sm" asChild className="text-xs">
+                      <Link href={selectedLocation.link} target="_blank" rel="noopener noreferrer">
+                        {t('learnMoreButton') || 'Learn More'} <ExternalLink className="ml-1 h-3 w-3"/>
+                      </Link>
+                    </Button>
+                  )}
                 </div>
               </InfoWindow>
             )}
