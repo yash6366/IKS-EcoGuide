@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -318,11 +319,10 @@ export function ChaturangaBoard() {
               return (
                 <div
                   key={`${rIndex}-${cIndex}`}
-                  className={`aspect-square flex items-center justify-center text-3xl cursor-pointer transition-colors
-                    ${isLightSquare ? 'bg-orange-100 dark:bg-yellow-700' : 'bg-orange-300 dark:bg-yellow-900'}
+                  className={`aspect-square flex items-center justify-center text-4xl cursor-pointer transition-colors text-foreground/80
+                    ${isLightSquare ? 'bg-secondary' : 'bg-primary/10'}
                     ${isSelected ? 'ring-2 ring-accent ring-inset' : ''}
-                    ${isValidMoveSquare ? 'bg-green-400/70 dark:bg-green-600/70 hover:bg-green-500/80 dark:hover:bg-green-700/80' : 'hover:bg-orange-200/70 dark:hover:bg-yellow-800/70'}
-                    ${square?.color === 'White' ? 'text-gray-800 dark:text-gray-100' : 'text-black dark:text-neutral-300'}
+                    ${isValidMoveSquare ? 'bg-green-400/50' : 'hover:bg-accent/20'}
                   `}
                   onClick={() => handleSquareClick(rIndex, cIndex)}
                   title={`${t('squareLabel') || 'Square'} ${String.fromCharCode(65 + cIndex)}${BOARD_SIZE - rIndex}`}
@@ -369,3 +369,5 @@ export function ChaturangaBoard() {
     </Card>
   );
 }
+
+    

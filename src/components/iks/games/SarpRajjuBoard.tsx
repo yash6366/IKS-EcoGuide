@@ -5,7 +5,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { SarpRajjuSquare, SarpRajjuPlayer, SarpRajjuSquareData } from '@/types/iks';
-import { Dices, RotateCcw } from 'lucide-react';
+import { Dices, RotateCcw, User } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 const BOARD_SIZE = 72;
@@ -111,8 +111,8 @@ const CURRENT_SNAKES: Record<number, number> = {
 };
 
 const initialPlayers: SarpRajjuPlayer[] = [
-  { id: 0, position: 0, color: 'bg-rose-600', textColor: 'text-white', name: 'Player 1' },
-  { id: 1, position: 0, color: 'bg-sky-600', textColor: 'text-white', name: 'Player 2' },
+  { id: 0, position: 0, color: 'bg-primary', name: 'Player 1' },
+  { id: 1, position: 0, color: 'bg-accent', name: 'Player 2' },
 ];
 
 export function SarpRajjuBoard() {
@@ -329,17 +329,15 @@ export function SarpRajjuBoard() {
                     {square.isSnakeHead && <SnakeIcon className="inline h-5 w-5 text-red-700 dark:text-red-300" title={`${t('snakeToLabel') || 'Snake to'} ${square.isSnakeHead}`} />}
                   </div>
                   
-                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
-                    {players.map(p => 
-                      p.position === square.id && (
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10 space-x-0.5">
+                    {players.filter(p => p.position === square.id).map(p => 
                         <div 
                             key={`player-${p.id}-at-${square.id}`} 
-                            className={`w-3 h-3 sm:w-4 sm:h-4 rounded-full ${p.color} border-2 border-white dark:border-gray-900 shadow-lg flex items-center justify-center ${p.textColor} text-[0.5rem] sm:text-xs font-bold transform scale-110`}
+                            className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full ${p.color} border-2 border-white/80 dark:border-gray-900/80 shadow-lg transform scale-105 ring-1 ring-black/20`}
                             title={`${t('playerLabel') || 'Player'} ${p.id + 1}`}
                         >
-                          P{p.id + 1}
+                           <span className="sr-only">{`${t('playerLabel') || 'Player'} ${p.id + 1}`}</span>
                         </div>
-                      )
                     )}
                   </div>
                 </div>

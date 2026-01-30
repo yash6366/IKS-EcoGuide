@@ -284,7 +284,14 @@ export function DashGutiBoard() {
       </CardHeader>
       <CardContent>
         <svg viewBox={svgViewBox} className="w-full h-auto rounded-md border border-muted-foreground shadow-inner bg-secondary/10">
-            <rect width="100%" height="100%" fill="hsl(var(--primary) / 0.7)" />
+             <defs>
+                <pattern id="bg-pattern-dash" patternUnits="userSpaceOnUse" width="20" height="20" patternTransform="scale(1) rotate(45)">
+                    <rect width="20" height="20" fill="hsl(var(--background))"/>
+                    <path d="M 10,0 l 0,20" stroke="hsl(var(--border))" strokeWidth="0.5"/>
+                    <path d="M 0,10 l 20,0" stroke="hsl(var(--border))" strokeWidth="0.5"/>
+                </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#bg-pattern-dash)" />
             <rect x="5" y="5" width="calc(100% - 10px)" height="calc(100% - 10px)" fill="none" stroke="hsl(var(--border))" strokeWidth="3" rx="5"/>
             {hourglassShapes.map((points, idx) => (
                 <polygon key={`shape-${idx}`} points={points} fill="hsl(var(--secondary))" stroke="hsl(var(--secondary)-foreground / 0.5)" strokeWidth="1"/>
@@ -296,7 +303,7 @@ export function DashGutiBoard() {
                     if (toIndex > fromIndex && DASHGUTI_POINT_POSITIONS[toIndex]) {
                         const toCoord = DASHGUTI_POINT_POSITIONS[toIndex];
                         return (
-                            <line key={`line-${fromIndex}-${toIndex}`} x1={fromCoord.x} y1={fromCoord.y} x2={toCoord.x} y2={toCoord.y} stroke="hsl(var(--background))" strokeWidth="1.5" opacity="0.7"/>
+                            <line key={`line-${fromIndex}-${toIndex}`} x1={fromCoord.x} y1={fromCoord.y} x2={toCoord.x} y2={toCoord.y} stroke="hsl(var(--muted-foreground))" strokeWidth="1.5" opacity="0.7"/>
                         );
                     }
                     return null;
@@ -314,7 +321,7 @@ export function DashGutiBoard() {
                 return (
                     <g key={`point-group-${idx}`} onClick={() => handlePointClick(idx)} className="cursor-pointer group">
                         <circle cx={coord.x} cy={coord.y} r={pointRadius + 4} fill="transparent" />
-                        <circle cx={coord.x} cy={coord.y} r={pointRadius} fill={isValidDest ? "hsl(var(--accent) / 0.5)" : "hsl(var(--background))"} stroke={isSelected ? "hsl(var(--accent))" : "hsl(var(--muted-foreground) / 0.7)"} strokeWidth={isSelected ? 2.5 : 1.5} className="transition-all duration-150 group-hover:opacity-80"/>
+                        <circle cx={coord.x} cy={coord.y} r={pointRadius} fill={isValidDest ? "hsl(var(--accent) / 0.5)" : "hsl(var(--card))"} stroke={isSelected ? "hsl(var(--accent))" : "hsl(var(--muted-foreground) / 0.7)"} strokeWidth={isSelected ? 2.5 : 1.5} className="transition-all duration-150 group-hover:opacity-80"/>
                         {piece && (
                             <circle cx={coord.x} cy={coord.y} r={pieceRadius} fill={piece === 'X' ? 'hsl(var(--destructive))' : 'hsl(var(--foreground))'} stroke="hsl(var(--background))" strokeWidth="1.5" className="pointer-events-none"/>
                         )}
@@ -354,3 +361,5 @@ export function DashGutiBoard() {
     </Card>
   );
 }
+
+    

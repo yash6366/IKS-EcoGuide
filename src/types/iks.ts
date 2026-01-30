@@ -103,7 +103,6 @@ export interface SarpRajjuPlayer {
   id: number;
   position: number;
   color: string;
-  textColor?: string;
   name: string;
 }
 
@@ -222,3 +221,5 @@ export interface Location {
   link?: string;
   icon?: string;
 }
+
+    

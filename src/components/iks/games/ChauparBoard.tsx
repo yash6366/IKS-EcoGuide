@@ -21,8 +21,8 @@ const PAWN_RADIUS = SQUARE_SIZE * 0.38;
 const SAFE_SPOT_MARKER_SIZE = SQUARE_SIZE * 0.7;
 
 const PLAYER_COLORS_DATA = [
-  { color: 'sienna', canvasColor: 'rgba(160, 82, 45, 1)', textColor: 'text-white', nameKey: 'chauparPlayer1Name' },
-  { color: 'darkolivegreen', canvasColor: 'rgba(85, 107, 47, 1)', textColor: 'text-white', nameKey: 'chauparPlayer2Name' },
+  { color: 'accent', canvasColor: 'hsl(var(--accent))', textColor: 'text-accent-foreground', nameKey: 'chauparPlayer1Name' },
+  { color: 'primary', canvasColor: 'hsl(var(--primary))', textColor: 'text-primary-foreground', nameKey: 'chauparPlayer2Name' },
 ];
 
 const NUM_PLAYERS = 2;
@@ -250,23 +250,23 @@ export function ChauparBoard() {
     if (!ctx) return;
 
     ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-    ctx.fillStyle = '#f5e8d0';
+    ctx.fillStyle = 'hsl(var(--background))';
     ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
     boardSquaresDefinitions.forEach(sq => {
-      ctx.strokeStyle = '#5a3d2b';
+      ctx.strokeStyle = 'hsl(var(--border))';
       ctx.lineWidth = 1;
-      if (sq.type === 'charkoni') ctx.fillStyle = '#e6d5b8';
-      else if (sq.type === 'path') ctx.fillStyle = 'rgba(245, 232, 208, 0.3)';
+      if (sq.type === 'charkoni') ctx.fillStyle = 'hsl(var(--secondary))';
+      else if (sq.type === 'path') ctx.fillStyle = 'hsl(var(--muted) / 0.3)';
       else ctx.fillStyle = 'transparent';
       ctx.fillRect(sq.x - SQUARE_SIZE / 2, sq.y - SQUARE_SIZE / 2, SQUARE_SIZE, SQUARE_SIZE);
       ctx.strokeRect(sq.x - SQUARE_SIZE / 2, sq.y - SQUARE_SIZE / 2, SQUARE_SIZE, SQUARE_SIZE);
       if (sq.isSafe && sq.type === 'path') {
-        ctx.fillStyle = '#3d2c1d'; ctx.font = `${SAFE_SPOT_MARKER_SIZE * 0.7}px Arial`;
+        ctx.fillStyle = 'hsl(var(--foreground) / 0.5)'; ctx.font = `${SAFE_SPOT_MARKER_SIZE * 0.7}px Arial`;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('X', sq.x, sq.y);
       }
     });
-    ctx.strokeStyle = '#8c6b52'; ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'hsl(var(--border))'; ctx.lineWidth = 1.5;
     const charkoniXBase = BOARD_PADDING + ARM_LENGTH * SQUARE_SIZE;
     const charkoniYBase = BOARD_PADDING + ARM_LENGTH * SQUARE_SIZE;
     ctx.beginPath();
@@ -489,32 +489,32 @@ export function ChauparBoard() {
   }, [currentPlayerIndex, isAiOpponent, winner, diceRoll, selectedPawn, aiMakeMove, players]);
 
   return (
-    <Card className="mt-8 shadow-lg w-full max-w-3xl mx-auto bg-[#fdf9f0]">
-      <CardHeader className="border-b border-[#d4b784]">
-        <CardTitle className="text-2xl font-semibold text-[#5a3d2b]">{t('chauparGameTitle') || 'Chaupar (Pachisi) Game'}</CardTitle>
-        <CardDescription className="text-[#7a5c4b]">
+    <Card className="mt-8 shadow-lg w-full max-w-3xl mx-auto bg-background/70">
+      <CardHeader className="border-b">
+        <CardTitle className="text-2xl font-semibold text-primary">{t('chauparGameTitle') || 'Chaupar (Pachisi) Game'}</CardTitle>
+        <CardDescription>
           {t('chauparGameDescription_canvas') || 'Traditional Indian dice game. Click dice, then click your pawn on the canvas to select, click pawn again to move.'}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center p-2 md:p-4">
-        <canvas ref={canvasRef} width={CANVAS_WIDTH} height={CANVAS_HEIGHT} className="border-2 border-[#8c6b52] shadow-md rounded-md cursor-pointer" onClick={handleCanvasClick} aria-label={t('chauparBoardAriaLabel') || "Chaupar game board"} />
-        <div className="mt-4 sm:mt-6 text-center space-y-2 sm:space-y-3 p-3 sm:p-4 bg-[#f5e8d0]/70 rounded-lg w-full max-w-md">
+        <canvas ref={canvasRef} width={CANVAS_WIDTH} height={CANVAS_HEIGHT} className="border-2 border-border shadow-md rounded-md cursor-pointer" onClick={handleCanvasClick} aria-label={t('chauparBoardAriaLabel') || "Chaupar game board"} />
+        <div className="mt-4 sm:mt-6 text-center space-y-2 sm:space-y-3 p-3 sm:p-4 bg-secondary/70 rounded-lg w-full max-w-md">
           <div className={`text-md sm:text-lg font-medium min-h-[2.5em] p-2 rounded-md ${winner ? 'bg-green-200 text-green-800' : 'bg-background text-foreground'} shadow-inner`}> {gameMessage} </div>
           {diceRoll !== null && !winner && (<p className="text-xl sm:text-2xl font-bold text-accent">{t('diceRollLabel') || 'Dice Roll'}: {diceRoll}</p>)}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
-            {!winner && (<Button onClick={rollDiceAction} disabled={selectedPawn !== null || (isAiOpponent && currentPlayerIndex === 1 && diceRoll !== null)} className="bg-[#a0522d] hover:bg-[#80421D] text-white px-5 py-2.5 sm:px-6 sm:py-3 text-md sm:text-lg shadow-md"> <Dices className="mr-2 h-5 w-5 sm:h-6 sm:w-6" /> {t('rollDiceButton') || 'Roll Dice'} </Button>)}
+            {!winner && (<Button onClick={rollDiceAction} disabled={selectedPawn !== null || (isAiOpponent && currentPlayerIndex === 1 && diceRoll !== null)} variant="default" size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground shadow-md"> <Dices className="mr-2 h-5 w-5 sm:h-6 sm:w-6" /> {t('rollDiceButton') || 'Roll Dice'} </Button>)}
             {winner && (<p className="text-xl sm:text-2xl font-bold text-green-600 dark:text-green-400"> 🎉 {t('chauparWinnerCelebration', { playerName: winner.name.en }) || `${winner.name.en} Wins!`} 🎉 </p>)}
-            <Button onClick={resetGame} variant="outline" className="border-[#8c6b52] text-[#5a3d2b] hover:bg-[#e6d5b8] px-5 py-2.5 sm:px-6 sm:py-3 text-md sm:text-lg shadow-md"> <RotateCcw className="mr-2 h-4 w-4 sm:h-5 sm:w-5" /> {t('resetGameButton') || 'Reset Game'} </Button>
+            <Button onClick={resetGame} variant="outline" size="lg" className="shadow-md"> <RotateCcw className="mr-2 h-4 w-4 sm:h-5 sm:w-5" /> {t('resetGameButton') || 'Reset Game'} </Button>
           </div>
           <div className="mt-1 sm:mt-2">
             <label htmlFor="aiToggleChauparCanvas" className="flex items-center justify-center gap-2 text-xs sm:text-sm text-muted-foreground cursor-pointer">
-              <input type="checkbox" id="aiToggleChauparCanvas" checked={isAiOpponent} onChange={() => { setIsAiOpponent(!isAiOpponent); }} className="form-checkbox h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#a0522d] focus:ring-[#a0522d] border-muted-foreground rounded" />
+              <input type="checkbox" id="aiToggleChauparCanvas" checked={isAiOpponent} onChange={() => { setIsAiOpponent(!isAiOpponent); }} className="form-checkbox h-3.5 w-3.5 sm:h-4 sm:w-4 text-primary focus:ring-primary border-muted-foreground rounded" />
               {players.length > 1 && t('aiForPlayer2Label', { playerName: (players[1]?.name.en) || 'Player 2' })}
             </label>
           </div>
         </div>
-        <div className="mt-4 p-3 border rounded-md bg-[#fff9e6] text-xs text-[#5a3d2b] w-full max-w-xl">
-            <h4 className="font-semibold text-sm text-[#5a3d2b] mb-1">{t('howToPlayChauparTitle_canvas') || 'How to Play (Visual Chaupar)'}:</h4>
+        <div className="mt-4 p-3 border rounded-md bg-card text-xs text-muted-foreground w-full max-w-xl">
+            <h4 className="font-semibold text-sm text-foreground mb-1">{t('howToPlayChauparTitle_canvas') || 'How to Play (Visual Chaupar)'}:</h4>
             <ul className="list-disc list-inside ml-4 space-y-0.5">
                 <li>{players.length > 1 && t('chauparCanvasRule1', {player1Name: (players[0]?.name.en) || 'Player 1', player2Name: (players[1]?.name.en) || 'Player 2'})}</li>
                 <li>{t('chauparCanvasRule2')}</li>
@@ -536,3 +536,5 @@ export function ChauparBoard() {
     </Card>
   );
 }
+
+    

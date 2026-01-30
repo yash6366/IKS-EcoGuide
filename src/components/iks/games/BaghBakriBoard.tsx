@@ -368,7 +368,15 @@ export function BaghBakriBoard() {
       </CardHeader>
       <CardContent>
         <div className="flex justify-center items-center p-2 bg-muted/20 rounded-md shadow-inner" style={{ minHeight: svgHeight + 20 }}>
-          <svg width={svgWidth} height={svgHeight} className="rounded-lg" style={{backgroundColor: BOARD_BG_COLOR}}>
+          <svg width={svgWidth} height={svgHeight} className="rounded-lg">
+            <defs>
+                <pattern id="bg-pattern-bagh" patternUnits="userSpaceOnUse" width="20" height="20" patternTransform="scale(1) rotate(45)">
+                    <rect width="20" height="20" fill="hsl(var(--background))"/>
+                    <path d="M 10,0 l 0,20" stroke="hsl(var(--border))" strokeWidth="0.5"/>
+                    <path d="M 0,10 l 20,0" stroke="hsl(var(--border))" strokeWidth="0.5"/>
+                </pattern>
+            </defs>
+            <rect width={svgWidth} height={svgHeight} fill="url(#bg-pattern-bagh)" />
             {Array.from({ length: BOARD_ROWS }).map((_, r) => (
               <line key={`hline-${r}`} x1={PADDING} y1={r * CELL_SIZE + PADDING} x2={(BOARD_COLS - 1) * CELL_SIZE + PADDING} y2={r * CELL_SIZE + PADDING} stroke={LINE_COLOR} strokeWidth="1.5"/>
             ))}
@@ -392,13 +400,11 @@ export function BaghBakriBoard() {
                   <g key={`point-${r}-${c}`} onClick={() => handleSquareClick(r, c)} className="cursor-pointer group">
                     <circle cx={posX} cy={posY} r={CELL_SIZE / 2.5} fill="transparent" />
                     {cell && (
-                      <circle cx={posX} cy={posY} r={POINT_RADIUS} fill={cell === 'T' ? TIGER_COLOR_FILL : GOAT_COLOR_FILL} stroke={isSelected ? SELECTED_PIECE_STROKE : 'hsl(var(--foreground))'} strokeWidth={isSelected ? 3 : 1.5} className="transition-all duration-150 group-hover:opacity-80"/>
+                      <g>
+                        <circle cx={posX} cy={posY} r={POINT_RADIUS * (cell === 'T' ? 1.1 : 0.9)} fill={cell === 'T' ? TIGER_COLOR_FILL : GOAT_COLOR_FILL} />
+                        <circle cx={posX} cy={posY} r={POINT_RADIUS * (cell === 'T' ? 1.1 : 0.9)} fill="transparent" stroke={isSelected ? SELECTED_PIECE_STROKE : 'hsl(var(--foreground) / 0.5)'} strokeWidth={isSelected ? 3 : 1} className="transition-all duration-150 group-hover:opacity-80"/>
+                      </g>
                     )}
-                     {cell && (
-                        <text x={posX} y={posY} dy=".35em" textAnchor="middle" fill={cell === 'T' ? 'hsl(var(--destructive-foreground))' : 'hsl(var(--primary-foreground))'} fontSize="12" fontWeight="bold" pointerEvents="none" className="transition-opacity duration-150 group-hover:opacity-100">
-                            {cell}
-                        </text>
-                     )}
                      {!cell && phase === 'placement' && currentPlayer === 'G' && (
                         <circle cx={posX} cy={posY} r={POINT_RADIUS * 0.6} fill="hsl(var(--muted))" opacity="0.3" className="pointer-events-none group-hover:opacity-60" />
                      )}
@@ -440,3 +446,5 @@ export function BaghBakriBoard() {
     </Card>
   );
 }
+
+    
