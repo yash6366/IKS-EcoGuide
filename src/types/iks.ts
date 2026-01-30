@@ -210,3 +210,15 @@ export interface ChauparSquareDefinition {
     y: number; // canvas y center
     visualIndex: number; // for easy lookup
 }
+
+export interface Location {
+  id: string;
+  name: LocalizedString;
+  position: { lat: number; lng: number };
+  type: 'historical' | 'game-origin' | 'ecological-landmark' | 'festival-site' | 'iks-research-center';
+  description: LocalizedString;
+  image?: string;
+  dataAiHint?: string;
+  link?: string;
+  icon?: string;
+}
