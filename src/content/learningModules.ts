@@ -1,6 +1,7 @@
 
 import type { LearningModule } from '@/types/iks';
 import { Droplets, Sprout, Recycle, Mountain } from 'lucide-react';
+import placeholderImages from '@/lib/placeholder-images.json';
 
 export const learningModules: LearningModule[] = [
   {
@@ -61,8 +62,8 @@ These traditional systems offer valuable lessons for modern water crises, emphas
       hi: '८ मिनट पढ़ें',
     },
     icon: Droplets,
-    imagePath: 'https://picsum.photos/seed/water-management/600/400',
-    imageHint: 'stepwell water',
+    imagePath: placeholderImages.modules['traditional-water-management'].src,
+    imageHint: placeholderImages.modules['traditional-water-management'].hint,
   },
   {
     id: 'sacred-groves',
@@ -112,8 +113,8 @@ The concept of sacred groves is rooted in the deep-seated Indian belief that nat
       hi: '६ मिनट पढ़ें',
     },
     icon: Sprout,
-    imagePath: 'https://picsum.photos/seed/sacred-grove/600/400',
-    imageHint: 'ancient forest',
+    imagePath: placeholderImages.modules['sacred-groves'].src,
+    imageHint: placeholderImages.modules['sacred-groves'].hint,
   },
   {
     id: 'circular-economy-iks',
@@ -163,8 +164,8 @@ Bamboo is a perfect example of a circular resource in IKS. It's fast-growing, ve
       hi: '७ मिनट पढ़ें',
     },
     icon: Recycle,
-    imagePath: 'https://picsum.photos/seed/bamboo-craft/600/400',
-    imageHint: 'bamboo craft',
+    imagePath: placeholderImages.modules['circular-economy-iks'].src,
+    imageHint: placeholderImages.modules['circular-economy-iks'].hint,
   },
   {
     id: 'panchmahabhuta',
@@ -224,7 +225,7 @@ Understanding the world through the lens of the Panchamahabhuta fosters a deep r
         hi: "९ मिनट पढ़ें"
     },
     icon: Mountain,
-    imagePath: "https://picsum.photos/seed/five-elements/600/400",
-    imageHint: "five elements nature"
+    imagePath: placeholderImages.modules.panchmahabhuta.src,
+    imageHint: placeholderImages.modules.panchmahabhuta.hint
   }
 ];

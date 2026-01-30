@@ -15,9 +15,12 @@ import { useState, useEffect } from 'react';
 import type { Badge as BadgeType } from '@/types/iks'; 
 import { Switch } from '@/components/ui/switch';
 import { useLanguage } from '@/contexts/LanguageContext'; // Import useLanguage
+import placeholderImages from '@/lib/placeholder-images.json';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function ProfilePage() {
   const { userData, updateUserProfile, getEarnedBadgesDetails, isLoading } = useUserData();
+  const { user } = useAuth();
   const [editingName, setEditingName] = useState(false);
   const [displayName, setDisplayName] = useState('');
   const [darkMode, setDarkMode] = useState(false);
@@ -94,7 +97,7 @@ export default function ProfilePage() {
         <CardHeader className="bg-gradient-to-r from-primary/10 to-accent/10 p-6">
           <div className="flex flex-col sm:flex-row items-center space-x-0 sm:space-x-6 space-y-4 sm:space-y-0">
             <Avatar className="h-24 w-24 border-4 border-background shadow-md">
-              <AvatarImage src="https://picsum.photos/seed/user-profile-1/100/100" alt={userData.name} data-ai-hint="profile avatar" />
+              <AvatarImage src={user?.photoURL || placeholderImages.avatars.profile.src} alt={userData.name} data-ai-hint={placeholderImages.avatars.profile.hint} />
               <AvatarFallback className="text-3xl">{displayName.charAt(0).toUpperCase()}</AvatarFallback>
             </Avatar>
             <div className="text-center sm:text-left">

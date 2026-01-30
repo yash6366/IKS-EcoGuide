@@ -1,0 +1,108 @@
+{
+  "modules": {
+    "traditional-water-management": {
+      "src": "https://picsum.photos/seed/water-management/600/400",
+      "hint": "stepwell water"
+    },
+    "sacred-groves": {
+      "src": "https://picsum.photos/seed/sacred-grove/600/400",
+      "hint": "ancient forest"
+    },
+    "circular-economy-iks": {
+      "src": "https://picsum.photos/seed/bamboo-craft/600/400",
+      "hint": "bamboo craft"
+    },
+    "panchmahabhuta": {
+      "src": "https://picsum.photos/seed/five-elements/600/400",
+      "hint": "five elements nature"
+    }
+  },
+  "quizzes": {
+    "water-conservation-quiz": {
+      "src": "https://picsum.photos/seed/water-quiz/600/400",
+      "hint": "water conservation"
+    },
+    "forest-conservation-quiz": {
+      "src": "https://picsum.photos/seed/forest-quiz/600/400",
+      "hint": "ancient forest"
+    },
+    "sustainability-philosophy-quiz": {
+      "src": "https://picsum.photos/seed/philosophy-quiz/600/400",
+      "hint": "philosophy manuscript"
+    }
+  },
+  "games": {
+    "chaturanga": {
+      "src": "https://picsum.photos/seed/chaturanga-game/600/400",
+      "hint": "ancient chess board"
+    },
+    "bagh-bakri": {
+      "src": "https://picsum.photos/seed/bagh-bakri-game/600/400",
+      "hint": "tiger goat game"
+    },
+    "chaupar": {
+      "src": "https://picsum.photos/seed/chaupar-game/600/400",
+      "hint": "ancient board game"
+    },
+    "sarp-rajju": {
+      "src": "https://picsum.photos/seed/sarp-rajju-game/600/400",
+      "hint": "snakes ladders game"
+    },
+    "dash-guti": {
+      "src": "https://picsum.photos/seed/dash-guti-game/600/400",
+      "hint": "strategy board game"
+    }
+  },
+  "locations": {
+    "nalanda": {
+      "src": "https://picsum.photos/seed/nalanda-ruins/200/150",
+      "hint": "ancient university"
+    },
+    "hampi": {
+      "src": "https://picsum.photos/seed/hampi-ruins/200/150",
+      "hint": "temple ruins"
+    },
+    "mahabharata-chaupar": {
+      "src": "https://picsum.photos/seed/chaupar-origin/200/150",
+      "hint": "dice game"
+    },
+    "bishnoi-villages": {
+      "src": "https://picsum.photos/seed/bishnoi-village/200/150",
+      "hint": "desert village"
+    },
+    "kumbh-mela": {
+      "src": "https://picsum.photos/seed/kumbh-mela/200/150",
+      "hint": "hindu festival"
+    },
+    "varanasi-ghats": {
+      "src": "https://picsum.photos/seed/varanasi-ghats/200/150",
+      "hint": "ganges river"
+    },
+    "konark-sun-temple": {
+      "src": "https://picsum.photos/seed/konark-temple/200/150",
+      "hint": "ancient temple"
+    },
+    "auroville": {
+      "src": "https://picsum.photos/seed/auroville-dome/200/150",
+      "hint": "modern architecture"
+    },
+    "takshashila": {
+      "src": "https://picsum.photos/seed/takshashila-ruins/200/150",
+      "hint": "ancient ruins"
+    },
+    "bylakuppe": {
+      "src": "https://picsum.photos/seed/bylakuppe-monastery/200/150",
+      "hint": "buddhist monastery"
+    }
+  },
+  "avatars": {
+    "profile": {
+      "src": "https://picsum.photos/seed/user-profile-1/100/100",
+      "hint": "profile avatar"
+    },
+    "header": {
+      "src": "https://picsum.photos/seed/header-avatar/40/40",
+      "hint": "person"
+    }
+  }
+}

@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
+import placeholderImages from '@/lib/placeholder-images.json';
 
 export function AppHeader() {
   const { t, setLanguage, language } = useLanguage();
@@ -52,7 +53,7 @@ export function AppHeader() {
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="rounded-full">
                     <Avatar className="h-8 w-8">
-                        <AvatarImage src={user.photoURL || "https://picsum.photos/seed/header-avatar/40/40"} alt={user.displayName || 'User avatar'} data-ai-hint="person" />
+                        <AvatarImage src={user.photoURL || placeholderImages.avatars.header.src} alt={user.displayName || 'User avatar'} data-ai-hint={placeholderImages.avatars.header.hint} />
                         <AvatarFallback>
                             {user.displayName ? user.displayName.charAt(0).toUpperCase() : <User className="h-5 w-5" />}
                         </AvatarFallback>

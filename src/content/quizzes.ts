@@ -1,6 +1,7 @@
 
 import type { Quiz } from '@/types/iks';
 import { Droplets, Sprout, Recycle, Leaf, BookOpen, Sun } from 'lucide-react';
+import placeholderImages from '@/lib/placeholder-images.json';
 
 export const quizzes: Quiz[] = [
   {
@@ -17,8 +18,8 @@ export const quizzes: Quiz[] = [
     points: 50,
     badgeId: 'water-warrior',
     icon: Droplets,
-    imagePath: 'https://picsum.photos/seed/water-quiz/600/400',
-    imageHint: 'water conservation',
+    imagePath: placeholderImages.quizzes['water-conservation-quiz'].src,
+    imageHint: placeholderImages.quizzes['water-conservation-quiz'].hint,
     questions: [
       {
         id: 'q1',
@@ -72,8 +73,8 @@ export const quizzes: Quiz[] = [
     points: 75,
     badgeId: 'forest-friend',
     icon: Sprout,
-    imagePath: 'https://picsum.photos/seed/forest-quiz/600/400',
-    imageHint: 'ancient forest',
+    imagePath: placeholderImages.quizzes['forest-conservation-quiz'].src,
+    imageHint: placeholderImages.quizzes['forest-conservation-quiz'].hint,
     questions: [
       {
         id: 'q1',
@@ -127,8 +128,8 @@ export const quizzes: Quiz[] = [
     points: 100,
     badgeId: 'eco-philosopher',
     icon: BookOpen,
-    imagePath: 'https://picsum.photos/seed/philosophy-quiz/600/400',
-    imageHint: 'philosophy manuscript',
+    imagePath: placeholderImages.quizzes['sustainability-philosophy-quiz'].src,
+    imageHint: placeholderImages.quizzes['sustainability-philosophy-quiz'].hint,
     questions: [
         {
             id: 'q1',
