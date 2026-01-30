@@ -213,44 +213,54 @@ export function DashGutiBoard() {
         newBoard[chosenMove.to] = newBoard[chosenMove.from];
         newBoard[chosenMove.from] = null;
         let moveMsg = t('dashGutiAiMoved', { player: aiPlayer === 'X' ? (t('redPlayerLabel')||'Red') : (t('blackPlayerLabel')||'Black') });
+        let shouldSwitchPlayer = true;
 
         if (chosenMove.isCapture && chosenMove.capturedPieceIndex !== undefined) {
           newBoard[chosenMove.capturedPieceIndex] = null;
           moveMsg = t('dashGutiAiCaptured', { player: aiPlayer === 'X' ? (t('redPlayerLabel')||'Red') : (t('blackPlayerLabel')||'Black') });
+
+          const furtherCaptures = getCaptureMoves(chosenMove.to, newBoard, aiPlayer);
+          if (furtherCaptures.length > 0) {
+            shouldSwitchPlayer = false; // Don't switch, multi-capture turn
+            moveMsg += " " + (t('dashGutiMultiCapture', {player: 'AI'}) || 'AI has another capture!');
+          }
         }
         setBoard(newBoard);
+        setGameMessage(moveMsg);
 
-        const humanPlayer = aiPlayer === 'X' ? 'O' : 'X';
-        const humanPieces = newBoard.filter(p => p === humanPlayer);
-        if (humanPieces.length === 0) {
-             setWinner(aiPlayer);
-             setGameMessage(t('dashGutiAiWin_noOpponentPieces', { player: aiPlayer === 'X' ? (t('redPlayerLabel')||'Red') : (t('blackPlayerLabel')||'Black') })); return;
-        }
-        let humanHasMoves = false;
-        for (let i = 0; i < NUM_POINTS; i++) {
-            if (newBoard[i] === humanPlayer && getValidMovesForPoint(i, newBoard, humanPlayer).length > 0) {
-                humanHasMoves = true; break;
+        if (shouldSwitchPlayer) {
+            const humanPlayer = aiPlayer === 'X' ? 'O' : 'X';
+            const humanPieces = newBoard.filter(p => p === humanPlayer);
+            if (humanPieces.length === 0) {
+                setWinner(aiPlayer);
+                setGameMessage(t('dashGutiAiWin_noOpponentPieces', { player: aiPlayer === 'X' ? (t('redPlayerLabel')||'Red') : (t('blackPlayerLabel')||'Black') })); return;
             }
+            let humanHasMoves = false;
+            for (let i = 0; i < NUM_POINTS; i++) {
+                if (newBoard[i] === humanPlayer && getValidMovesForPoint(i, newBoard, humanPlayer).length > 0) {
+                    humanHasMoves = true; break;
+                }
+            }
+            if (!humanHasMoves) {
+                setWinner(aiPlayer);
+                setGameMessage(t('dashGutiAiWin_opponentBlocked', { player: aiPlayer === 'X' ? (t('redPlayerLabel')||'Red') : (t('blackPlayerLabel')||'Black') })); return;
+            }
+            setCurrentPlayer(humanPlayer);
+            setGameMessage(moveMsg + ` ${t('dashGutiPlayerTurn', { player: humanPlayer === 'X' ? (t('redPlayerLabel')||'Red') : (t('blackPlayerLabel')||'Black') })}`);
         }
-        if (!humanHasMoves) {
-             setWinner(aiPlayer);
-             setGameMessage(t('dashGutiAiWin_opponentBlocked', { player: aiPlayer === 'X' ? (t('redPlayerLabel')||'Red') : (t('blackPlayerLabel')||'Black') })); return;
-        }
-        setCurrentPlayer(humanPlayer);
-        setGameMessage(moveMsg + ` ${t('dashGutiPlayerTurn', { player: humanPlayer === 'X' ? (t('redPlayerLabel')||'Red') : (t('blackPlayerLabel')||'Black') })}`);
       } else {
         const humanPlayer = aiPlayer === 'X' ? 'O' : 'X';
         setWinner(humanPlayer); 
         setGameMessage(t('dashGutiAiNoMoves_humanWins', { player: aiPlayer === 'X' ? (t('redPlayerLabel')||'Red') : (t('blackPlayerLabel')||'Black'), humanPlayer: humanPlayer === 'X' ? (t('redPlayerLabel')||'Red') : (t('blackPlayerLabel')||'Black') }));
       }
     }, 700);
-  }, [board, currentPlayer, winner, getValidMovesForPoint, aiPlayer, t]);
+  }, [board, currentPlayer, winner, getValidMovesForPoint, aiPlayer, t, getCaptureMoves]);
 
   useEffect(() => {
     if (isAiEnabled && currentPlayer === aiPlayer && !winner) {
       makeAiMove();
     }
-  }, [currentPlayer, isAiEnabled, winner, makeAiMove]);
+  }, [currentPlayer, isAiEnabled, winner, makeAiMove, board]);
 
   const resetGame = () => {
     setBoard(createInitialBoard());
@@ -344,5 +354,3 @@ export function DashGutiBoard() {
     </Card>
   );
 }
-
-    

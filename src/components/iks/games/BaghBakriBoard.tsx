@@ -194,25 +194,34 @@ export function BaghBakriBoard() {
             newBoard[midR][midC] = null;
             newGoatPositions = newGoatPositions.filter(p => !(p[0] === midR && p[1] === midC));
             newCapturedGoats++;
-            message = t('baghBakriTigerCapturedGoat', { remaining: TIGERS_WIN_CAPTURES - newCapturedGoats}) || `Tiger captured a goat! ${TIGERS_WIN_CAPTURES - newCapturedGoats} more needed to win. Goat's turn.`;
+
+            const furtherCapturesAvailable = getPossibleTigerMoves(endR, endC, newBoard).some(m => m.isCapture);
+            if (furtherCapturesAvailable) {
+                nextPlayer = 'T'; // Keep it Tiger's turn for multi-capture
+                message = t('baghBakriMultiCapture') || 'Tiger has another capture available and must take it!';
+            } else {
+                message = t('baghBakriTigerCapturedGoat', { remaining: TIGERS_WIN_CAPTURES - newCapturedGoats}) || `Tiger captured a goat! ${TIGERS_WIN_CAPTURES - newCapturedGoats} more needed to win. Goat's turn.`;
+                setSelectedPiece(null);
+            }
         } else {
             if (phase === 'movement') {
-                message = t('baghBakriTigerMoved_goatTurn') || `Tiger moved. Goat's turn. Select a Goat.`;
+                message = t('baghBakriGoatMoved_tigerTurn') || `Goat moved. Tiger's turn. Select a Tiger.`;
             } else {
-                message = t('baghBakriTigerMoved_goatPlacementTurn', { remaining: goatsToPlace }) || `Tiger moved. Goat's turn to place. ${goatsToPlace} remaining.`;
+                message = t('baghBakriGoatPlaced_tigerTurn', { remaining: goatsToPlace }) || `Goat placed. ${goatsToPlace} remaining. Tiger's turn.`;
             }
+            setSelectedPiece(null);
         }
     } else { // Goat move
         newGoatPositions = newGoatPositions.filter(p => !(p[0] === startR && p[1] === startC));
         newGoatPositions.push([endR, endC]);
         message = t('baghBakriGoatMoved_tigerTurn') || `Goat moved. Tiger's turn. Select a Tiger.`;
+        setSelectedPiece(null);
     }
 
     setBoard(newBoard);
     setTigerPositions(newTigerPositions);
     setGoatPositions(newGoatPositions);
     setCapturedGoatsCount(newCapturedGoats);
-    setSelectedPiece(null);
     
     let gameHasEnded = false;
     if (checkTigersWin(newCapturedGoats)) {
@@ -234,56 +243,51 @@ export function BaghBakriBoard() {
   const handleSquareClick = (row: number, col: number) => {
     if (winner || (isAiEnabled && currentPlayer === aiPlayer)) return;
     
-    // This is the special case for a Goat placing a piece.
     if (phase === 'placement' && currentPlayer === 'G') {
-      if (goatsToPlace > 0) {
-        if (board[row][col] === null) {
-          const newBoard = board.map(r_ => [...r_]);
-          newBoard[row][col] = 'G';
-          setBoard(newBoard);
-          setGoatPositions(prev => [...prev, [row, col]]);
-          const newGoatsToPlace = goatsToPlace - 1;
-          setGoatsToPlace(newGoatsToPlace);
-          setCurrentPlayer('T'); // Switch to Tiger's turn
-          
-          if (newGoatsToPlace === 0) {
-            setPhase('movement');
-            setGameMessage(t('baghBakriAllGoatsPlaced_tigerTurn') || `All ${NUM_GOATS_TO_PLACE} goats placed. Tiger's turn to move.`);
-          } else {
-            setGameMessage(t('baghBakriGoatPlaced_tigerTurn', { remaining: newGoatsToPlace }) || `Goat placed. ${newGoatsToPlace} remaining. Tiger's turn.`);
-          }
-        } else {
-          setGameMessage(t('baghBakriCannotPlaceGoatOccupied') || `Cannot place goat here. Intersection occupied. Try again.`);
-        }
-      }
-    } 
-    // This `else` block now handles Tiger moves during placement, and ALL moves during the movement phase.
-    else {
-      if (selectedPiece) {
-        const [startR, startC] = selectedPiece;
-        const pieceType = board[startR][startC];
-
-        if (pieceType !== currentPlayer) {
-          setGameMessage(t('baghBakriOpponentTurn', { player: currentPlayer === 'T' ? (t('tigerLabel') || 'Tiger') : (t('goatLabel') || 'Goat')}) || `It's ${currentPlayer === 'T' ? 'Tiger' : 'Goat'}'s turn. Cannot move opponent's piece.`);
-          setSelectedPiece(null);
-        } else if (isValidMove(selectedPiece, [row, col], currentPlayer, board)) {
-           executeMove({from: selectedPiece, to: [row, col], piece: currentPlayer});
-        } else {
-          setGameMessage(t('baghBakriInvalidMove', { player: currentPlayer === 'T' ? (t('tigerLabel') || 'Tiger') : (t('goatLabel') || 'Goat') }) || `Invalid move for ${currentPlayer === 'T' ? 'Tiger' : 'Goat'}. Try again or select another piece.`);
-          setSelectedPiece(null); // Deselect on invalid move attempt
-        }
-      } else { 
-        if (board[row][col] === currentPlayer) {
-          setSelectedPiece([row, col]);
-          setGameMessage(t('baghBakriPieceSelected', { player: currentPlayer === 'T' ? (t('tigerLabel') || 'Tiger') : (t('goatLabel') || 'Goat'), row, col }) || `${currentPlayer === 'T' ? 'Tiger' : 'Goat'} at [${row},${col}] selected. Click a valid destination.`);
+        if (goatsToPlace > 0 && board[row][col] === null) {
+            const newBoard = board.map(r_ => [...r_]);
+            newBoard[row][col] = 'G';
+            setBoard(newBoard);
+            setGoatPositions(prev => [...prev, [row, col]]);
+            const newGoatsToPlace = goatsToPlace - 1;
+            setGoatsToPlace(newGoatsToPlace);
+            
+            if (newGoatsToPlace === 0) {
+                setPhase('movement');
+                setGameMessage(t('baghBakriAllGoatsPlaced_tigerTurn', { total: NUM_GOATS_TO_PLACE }) || `All ${NUM_GOATS_TO_PLACE} goats placed. Tiger's turn to move.`);
+            } else {
+                setGameMessage(t('baghBakriGoatPlaced_tigerTurn', { remaining: newGoatsToPlace }) || `Goat placed. ${newGoatsToPlace} remaining. Tiger's turn.`);
+            }
+            setCurrentPlayer('T');
         } else if (board[row][col] !== null) {
-           setGameMessage(t('baghBakriCannotSelectOpponentPiece', { player: currentPlayer === 'T' ? (t('tigerLabel') || 'Tiger') : (t('goatLabel') || 'Goat') }) || `Cannot select opponent's piece. It's ${currentPlayer === 'T' ? 'Tiger' : 'Goat'}'s turn.`);
-        } else {
-           setGameMessage(t('baghBakriSelectYourPiece', { player: currentPlayer === 'T' ? (t('tigerLabel') || 'Tiger') : (t('goatLabel') || 'Goat') }) || `It's ${currentPlayer === 'T' ? 'Tiger' : 'Goat'}'s turn. Select one of your pieces.`);
+            setGameMessage(t('baghBakriCannotPlaceGoatOccupied') || `Cannot place goat here. Intersection occupied. Try again.`);
         }
-      }
+    } else { // Handles Tiger moves (placement & movement) and Goat moves (movement)
+        if (selectedPiece) {
+            const [startR, startC] = selectedPiece;
+            const pieceType = board[startR][startC];
+
+            if (pieceType !== currentPlayer) {
+                setGameMessage(t('baghBakriOpponentTurn', { player: currentPlayer === 'T' ? (t('tigerLabel') || 'Tiger') : (t('goatLabel') || 'Goat')}) || `It's ${currentPlayer === 'T' ? 'Tiger' : 'Goat'}'s turn. Cannot move opponent's piece.`);
+                setSelectedPiece(null);
+            } else if (isValidMove(selectedPiece, [row, col], currentPlayer, board)) {
+                executeMove({from: selectedPiece, to: [row, col], piece: currentPlayer});
+            } else {
+                setGameMessage(t('baghBakriInvalidMove', { player: currentPlayer === 'T' ? (t('tigerLabel') || 'Tiger') : (t('goatLabel') || 'Goat') }) || `Invalid move for ${currentPlayer === 'T' ? 'Tiger' : 'Goat'}. Try again or select another piece.`);
+                setSelectedPiece(null);
+            }
+        } else {
+            if (board[row][col] === currentPlayer) {
+                setSelectedPiece([row, col]);
+                setGameMessage(t('baghBakriPieceSelected', { player: currentPlayer === 'T' ? (t('tigerLabel') || 'Tiger') : (t('goatLabel') || 'Goat'), row, col }) || `${currentPlayer === 'T' ? 'Tiger' : 'Goat'} at [${row},${col}] selected. Click a valid destination.`);
+            } else if (board[row][col] !== null) {
+                setGameMessage(t('baghBakriCannotSelectOpponentPiece', { player: currentPlayer === 'T' ? (t('tigerLabel') || 'Tiger') : (t('goatLabel') || 'Goat') }) || `Cannot select opponent's piece. It's ${currentPlayer === 'T' ? 'Tiger' : 'Goat'}'s turn.`);
+            } else {
+                setGameMessage(t('baghBakriSelectYourPiece', { player: currentPlayer === 'T' ? (t('tigerLabel') || 'Tiger') : (t('goatLabel') || 'Goat') }) || `It's ${currentPlayer === 'T' ? 'Tiger' : 'Goat'}'s turn. Select one of your pieces.`);
+            }
+        }
     }
-  };
+};
 
   const makeAiMove = useCallback(() => {
     if (winner || currentPlayer !== aiPlayer) return;
