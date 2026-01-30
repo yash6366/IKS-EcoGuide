@@ -4,13 +4,13 @@ import { getFirestore } from 'firebase/firestore';
 import { getAuth } from 'firebase/auth';
 
 const firebaseConfig = {
-  projectId: "iks-ecoguide",
-  appId: "1:681483124668:web:87d3c8c89f4d890762b5b9",
-  storageBucket: "iks-ecoguide.appspot.com",
-  apiKey: "AIzaSyDN8zHKRWrUpJ0dn311xJ5jDeV1x7LZ29Y",
-  authDomain: "iks-ecoguide.firebaseapp.com",
-  measurementId: "G-F5E3E3CMV8",
-  messagingSenderId: "681483124668"
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID
 };
 
 // Initialize Firebase
