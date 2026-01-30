@@ -199,15 +199,16 @@ export function BaghBakriBoard() {
             if (furtherCapturesAvailable) {
                 nextPlayer = 'T'; // Keep it Tiger's turn for multi-capture
                 message = t('baghBakriMultiCapture') || 'Tiger has another capture available and must take it!';
+                setSelectedPiece([endR, endC]);
             } else {
                 message = t('baghBakriTigerCapturedGoat', { remaining: TIGERS_WIN_CAPTURES - newCapturedGoats}) || `Tiger captured a goat! ${TIGERS_WIN_CAPTURES - newCapturedGoats} more needed to win. Goat's turn.`;
                 setSelectedPiece(null);
             }
         } else {
-            if (phase === 'movement') {
-                message = t('baghBakriGoatMoved_tigerTurn') || `Goat moved. Tiger's turn. Select a Tiger.`;
-            } else {
-                message = t('baghBakriGoatPlaced_tigerTurn', { remaining: goatsToPlace }) || `Goat placed. ${goatsToPlace} remaining. Tiger's turn.`;
+             if (phase === 'movement') {
+                message = t('baghBakriTigerMoved_goatTurn') || `Tiger moved. Goat's turn. Select a Goat.`;
+            } else { // Tiger move during placement phase
+                message = t('baghBakriTigerMoved_goatPlacementTurn', { remaining: goatsToPlace }) || `Tiger moved. Goat's turn to place. ${goatsToPlace} remaining.`;
             }
             setSelectedPiece(null);
         }
@@ -446,5 +447,3 @@ export function BaghBakriBoard() {
     </Card>
   );
 }
-
-    
