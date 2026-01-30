@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect } from 'react';
@@ -165,6 +166,7 @@ const translationsData: Record<LanguageCode, Translations> = {
     baghBakriOpponentTurn: (params) => `It's ${params.player}'s turn. Cannot move opponent's piece.`,
     baghBakriTigerCapturedGoat: (params) => `Tiger captured a goat! ${params.remaining} more needed to win. Goat's turn.`,
     baghBakriTigerMoved_goatTurn: `Tiger moved. Goat's turn. Select a Goat.`,
+    baghBakriTigerMoved_goatPlacementTurn: (params) => `Tiger moved. Goat's turn to place. ${params.remaining} remaining.`,
     baghBakriGoatMoved_tigerTurn: `Goat moved. Tiger's turn. Select a Tiger.`,
     baghBakriInvalidMove: (params) => `Invalid move for ${params.player}. Try again or select another piece.`,
     baghBakriPieceSelected: (params) => `${params.player} at [${params.row},${params.col}] selected. Click a valid destination.`,
@@ -496,6 +498,7 @@ const translationsData: Record<LanguageCode, Translations> = {
     baghBakriOpponentTurn: (params) => `यह ${params.player} की बारी है। प्रतिद्वंद्वी की गोटी नहीं चल सकते।`,
     baghBakriTigerCapturedGoat: (params) => `बाघ ने एक बकरी को पकड़ा! जीतने के लिए ${params.remaining} और चाहिए। बकरी की बारी।`,
     baghBakriTigerMoved_goatTurn: `बाघ चला। बकरी की बारी। एक बकरी चुनें।`,
+    baghBakriTigerMoved_goatPlacementTurn: (params) => `बाघ चला। बकरी की बारी। ${params.remaining} बकरियां बाकी।`,
     baghBakriGoatMoved_tigerTurn: `बकरी चली। बाघ की बारी। एक बाघ चुनें।`,
     baghBakriInvalidMove: (params) => `${params.player} के लिए अमान्य चाल। पुनः प्रयास करें या दूसरी गोटी चुनें।`,
     baghBakriPieceSelected: (params) => `${params.player} [${params.row},${params.col}] पर चयनित। एक वैध गंतव्य पर क्लिक करें।`,

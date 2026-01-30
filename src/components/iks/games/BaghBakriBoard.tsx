@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -195,7 +196,11 @@ export function BaghBakriBoard() {
             newCapturedGoats++;
             message = t('baghBakriTigerCapturedGoat', { remaining: TIGERS_WIN_CAPTURES - newCapturedGoats}) || `Tiger captured a goat! ${TIGERS_WIN_CAPTURES - newCapturedGoats} more needed to win. Goat's turn.`;
         } else {
-            message = t('baghBakriTigerMoved_goatTurn') || `Tiger moved. Goat's turn. Select a Goat.`;
+            if (phase === 'movement') {
+                message = t('baghBakriTigerMoved_goatTurn') || `Tiger moved. Goat's turn. Select a Goat.`;
+            } else {
+                message = t('baghBakriTigerMoved_goatPlacementTurn', { remaining: goatsToPlace }) || `Tiger moved. Goat's turn to place. ${goatsToPlace} remaining.`;
+            }
         }
     } else { // Goat move
         newGoatPositions = newGoatPositions.filter(p => !(p[0] === startR && p[1] === startC));
@@ -229,8 +234,9 @@ export function BaghBakriBoard() {
   const handleSquareClick = (row: number, col: number) => {
     if (winner || (isAiEnabled && currentPlayer === aiPlayer)) return;
     
-    if (phase === 'placement') {
-      if (currentPlayer === 'G' && goatsToPlace > 0) {
+    // This is the special case for a Goat placing a piece.
+    if (phase === 'placement' && currentPlayer === 'G') {
+      if (goatsToPlace > 0) {
         if (board[row][col] === null) {
           const newBoard = board.map(r_ => [...r_]);
           newBoard[row][col] = 'G';
@@ -250,7 +256,9 @@ export function BaghBakriBoard() {
           setGameMessage(t('baghBakriCannotPlaceGoatOccupied') || `Cannot place goat here. Intersection occupied. Try again.`);
         }
       }
-    } else if (phase === 'movement') {
+    } 
+    // This `else` block now handles Tiger moves during placement, and ALL moves during the movement phase.
+    else {
       if (selectedPiece) {
         const [startR, startC] = selectedPiece;
         const pieceType = board[startR][startC];
