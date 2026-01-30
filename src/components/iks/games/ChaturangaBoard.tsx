@@ -110,9 +110,15 @@ export function ChaturangaBoard() {
 
     if (piece.name === 'Pawn') {
       const direction = piece.color === 'White' ? -1 : 1;
+      const startRow = piece.color === 'White' ? 6 : 1;
+
       // Standard one-step forward move
       if (r + direction >= 0 && r + direction < BOARD_SIZE && !currentBoard[r + direction][c]) {
         moves.push({ r: r + direction, c: c });
+        // Initial two-step forward move
+        if (r === startRow && !currentBoard[r + 2 * direction][c]) {
+          moves.push({ r: r + 2 * direction, c: c });
+        }
       }
       // Diagonal capture moves
       for (const dc of [-1, 1]) {
@@ -330,12 +336,12 @@ export function ChaturangaBoard() {
             <h4 className="font-semibold text-foreground mb-2">{t('howToPlaySimplifiedTitle') || 'How to Play'}:</h4>
             <ul className="list-disc list-inside ml-4 space-y-1">
                 <li>{t('chaturangaRule1') || 'White plays first. Click a piece to select it, then click a highlighted square to move.'}</li>
-                <li><strong>{t('chaturangaPawnRuleLabel') || 'Pawn (♙/♟︎)'}:</strong> {t('chaturangaPawnRuleDesc') || 'Moves one square forward. Captures one square diagonally forward.'}</li>
+                <li><strong>{t('chaturangaPawnRuleLabel') || 'Pawn (♙/♟︎)'}:</strong> {t('chaturangaPawnRuleDesc') || 'Moves one square forward. On its first move, it can move two squares forward. Captures one square diagonally forward.'}</li>
                 <li><strong>{t('chaturangaKingRuleLabel') || 'King (♔/♚)'}:</strong> {t('chaturangaKingRuleDesc') || 'Moves one square in any direction.'}</li>
-                <li><strong>Queen (♕/♛):</strong> Moves one square diagonally. Represents the Mantri or General.</li>
-                <li><strong>Chariot (♖/♜):</strong> Moves any number of squares horizontally or vertically, like a Rook.</li>
-                <li><strong>Horse (♘/♞):</strong> Moves in an "L" shape, like a Knight.</li>
-                <li><strong>Elephant (♗/♝):</strong> Jumps two squares diagonally, over any piece.</li>
+                <li><strong>{t('chaturangaQueenRuleLabel') || 'Queen (♕/♛)'}:</strong> {t('chaturangaQueenRuleDesc') || 'Moves one square diagonally. Represents the Mantri or General.'}</li>
+                <li><strong>{t('chaturangaChariotRuleLabel') || 'Chariot (♖/♜)'}:</strong> {t('chaturangaChariotRuleDesc') || 'Moves any number of squares horizontally or vertically, like a Rook.'}</li>
+                <li><strong>{t('chaturangaHorseRuleLabel') || 'Horse (♘/♞)'}:</strong> {t('chaturangaHorseRuleDesc') || 'Moves in an "L" shape, like a Knight.'}</li>
+                <li><strong>{t('chaturangaElephantRuleLabel') || 'Elephant (♗/♝)'}:</strong> {t('chaturangaElephantRuleDesc') || 'Jumps two squares diagonally, over any piece.'}</li>
                 <li>{t('chaturangaWinCondition') || 'Win by capturing the opponent\'s King.'}</li>
             </ul>
         </div>

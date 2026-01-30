@@ -61,7 +61,7 @@ These traditional systems offer valuable lessons for modern water crises, emphas
       hi: '८ मिनट पढ़ें',
     },
     icon: Droplets,
-    imagePath: 'https://placehold.co/600x400.png',
+    imagePath: 'https://picsum.photos/seed/water-management/600/400',
     imageHint: 'stepwell water',
   },
   {
@@ -112,7 +112,7 @@ The concept of sacred groves is rooted in the deep-seated Indian belief that nat
       hi: '६ मिनट पढ़ें',
     },
     icon: Sprout,
-    imagePath: 'https://placehold.co/600x400.png',
+    imagePath: 'https://picsum.photos/seed/sacred-grove/600/400',
     imageHint: 'ancient forest',
   },
   {
@@ -163,7 +163,7 @@ Bamboo is a perfect example of a circular resource in IKS. It's fast-growing, ve
       hi: '७ मिनट पढ़ें',
     },
     icon: Recycle,
-    imagePath: 'https://placehold.co/600x400.png',
+    imagePath: 'https://picsum.photos/seed/bamboo-craft/600/400',
     imageHint: 'bamboo craft',
   },
   {
@@ -224,9 +224,7 @@ Understanding the world through the lens of the Panchamahabhuta fosters a deep r
         hi: "९ मिनट पढ़ें"
     },
     icon: Mountain,
-    imagePath: "https://placehold.co/600x400.png",
+    imagePath: "https://picsum.photos/seed/five-elements/600/400",
     imageHint: "five elements nature"
   }
 ];
-
-    

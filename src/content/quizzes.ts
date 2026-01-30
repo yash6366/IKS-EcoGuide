@@ -17,7 +17,7 @@ export const quizzes: Quiz[] = [
     points: 50,
     badgeId: 'water-warrior',
     icon: Droplets,
-    imagePath: 'https://placehold.co/600x400.png',
+    imagePath: 'https://picsum.photos/seed/water-quiz/600/400',
     imageHint: 'water conservation',
     questions: [
       {
@@ -72,7 +72,7 @@ export const quizzes: Quiz[] = [
     points: 75,
     badgeId: 'forest-friend',
     icon: Sprout,
-    imagePath: 'https://placehold.co/600x400.png',
+    imagePath: 'https://picsum.photos/seed/forest-quiz/600/400',
     imageHint: 'ancient forest',
     questions: [
       {
@@ -127,7 +127,7 @@ export const quizzes: Quiz[] = [
     points: 100,
     badgeId: 'eco-philosopher',
     icon: BookOpen,
-    imagePath: 'https://placehold.co/600x400.png',
+    imagePath: 'https://picsum.photos/seed/philosophy-quiz/600/400',
     imageHint: 'philosophy manuscript',
     questions: [
         {
@@ -169,5 +169,3 @@ export const quizzes: Quiz[] = [
     ],
   },
 ];
-
-    

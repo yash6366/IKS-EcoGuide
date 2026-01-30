@@ -74,7 +74,7 @@ export function AppHeader() {
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="rounded-full">
                     <Avatar className="h-8 w-8">
-                        <AvatarImage src={user.photoURL || "https://placehold.co/40x40.png"} alt={user.displayName || 'User avatar'} data-ai-hint="person" />
+                        <AvatarImage src={user.photoURL || "https://picsum.photos/seed/header-avatar/40/40"} alt={user.displayName || 'User avatar'} data-ai-hint="person" />
                         <AvatarFallback>
                             {user.displayName ? user.displayName.charAt(0).toUpperCase() : <User className="h-5 w-5" />}
                         </AvatarFallback>
@@ -102,5 +102,3 @@ export function AppHeader() {
     </header>
   );
 }
-
-    

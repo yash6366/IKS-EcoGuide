@@ -28,6 +28,12 @@ const nextConfig: NextConfig = {
         hostname: 'books.google.com',
         port: '',
         pathname: '/books/content/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'picsum.photos',
+        port: '',
+        pathname: '/**',
       }
     ],
   },

@@ -14,7 +14,7 @@ export const traditionalGames: TraditionalGameInfo[] = [
       hi: 'आधुनिक शतरंज का प्राचीन भारतीय अग्रदूत, एक रणनीति का खेल जो एक युद्धक्षेत्र का प्रतिनिधित्व करता है।',
     },
     icon: Shield,
-    imagePath: 'https://placehold.co/600x400.png',
+    imagePath: 'https://picsum.photos/seed/chaturanga-game/600/400',
     imageHint: 'ancient chess board',
     purposeLearningOutcome: {
       en: 'Develops strategic thinking, foresight, and understanding of coordinated military formations.',
@@ -70,7 +70,7 @@ Chaturanga is not just a game; it's a cultural artifact that teaches principles 
       hi: 'एक रणनीतिक शिकार खेल जहां बकरियां बाघों को खाने से पहले उन्हें फंसाने की कोशिश करती हैं।',
     },
     icon: PawPrint,
-    imagePath: 'https://placehold.co/600x400.png',
+    imagePath: 'https://picsum.photos/seed/bagh-bakri-game/600/400',
     imageHint: 'tiger goat game',
     purposeLearningOutcome: {
       en: 'Teaches asymmetric strategy, positional advantage, and the power of the collective versus the individual.',
@@ -130,7 +130,7 @@ This game is a brilliant example of asymmetrical gameplay, where two sides have 
       hi: "एक प्राचीन क्रॉस और सर्कल बोर्ड गेम, जिसे अक्सर 'भारत का राष्ट्रीय खेल' कहा जाता है।",
     },
     icon: Dices,
-    imagePath: 'https://placehold.co/600x400.png',
+    imagePath: 'https://picsum.photos/seed/chaupar-game/600/400',
     imageHint: 'ancient board game',
     purposeLearningOutcome: {
       en: 'Teaches probability (through dice throws), strategic pawn movement, and risk management.',
@@ -180,7 +180,7 @@ The game is not just about racing to the finish. It involves complex strategies 
       hi: 'सांप और सीढ़ी का मूल खेल, जो कर्म से आकारित जीवन की यात्रा का प्रतिनिधित्व करता है।',
     },
     icon: Flame,
-    imagePath: 'https://placehold.co/600x400.png',
+    imagePath: 'https://picsum.photos/seed/sarp-rajju-game/600/400',
     imageHint: 'snakes ladders game',
     purposeLearningOutcome: {
       en: 'A moral game teaching that virtues (ladders) elevate you, while vices (snakes) bring you down.',
@@ -228,7 +228,7 @@ The game beautifully illustrates the Hindu concept of Karma – that for every a
       hi: 'पूर्वी भारत का एक दो-खिलाड़ियों का सार रणनीति खेल, जो ड्राफ्ट या चेकर्स के समान है।',
     },
     icon: BrainCircuit,
-    imagePath: 'https://placehold.co/600x400.png',
+    imagePath: 'https://picsum.photos/seed/dash-guti-game/600/400',
     imageHint: 'strategy board game',
     purposeLearningOutcome: {
       en: 'Promotes tactical thinking, planning, and the ability to foresee opponent moves.',

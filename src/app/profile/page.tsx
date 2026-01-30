@@ -94,7 +94,7 @@ export default function ProfilePage() {
         <CardHeader className="bg-gradient-to-r from-primary/10 to-accent/10 p-6">
           <div className="flex flex-col sm:flex-row items-center space-x-0 sm:space-x-6 space-y-4 sm:space-y-0">
             <Avatar className="h-24 w-24 border-4 border-background shadow-md">
-              <AvatarImage src="https://placehold.co/100x100.png" alt={userData.name} data-ai-hint="profile avatar" />
+              <AvatarImage src="https://picsum.photos/seed/user-profile-1/100/100" alt={userData.name} data-ai-hint="profile avatar" />
               <AvatarFallback className="text-3xl">{displayName.charAt(0).toUpperCase()}</AvatarFallback>
             </Avatar>
             <div className="text-center sm:text-left">
@@ -196,5 +196,3 @@ export default function ProfilePage() {
     </div>
   );
 }
-
-    
