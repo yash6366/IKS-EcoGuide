@@ -1,6 +1,6 @@
-
 'use client';
 
+import { useParams } from 'next/navigation';
 import { traditionalGames } from '@/content/traditionalGames';
 import type { TraditionalGameInfo } from '@/types/iks';
 import { useEffect, useState } from 'react';
@@ -11,24 +11,47 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Separator } from '@/components/ui/separator';
 import { MarkdownRenderer } from '@/components/shared/MarkdownRenderer';
+import { useLanguage } from '@/contexts/LanguageContext';
+
+// Import all game board components
+import { BaghBakriBoard } from '@/components/iks/games/BaghBakriBoard';
 import { ChaturangaBoard } from '@/components/iks/games/ChaturangaBoard';
-import { useLanguage } from '@/contexts/LanguageContext'; // Import useLanguage
+import { ChauparBoard } from '@/components/iks/games/ChauparBoard';
+import { DashGutiBoard } from '@/components/iks/games/DashGutiBoard';
+import { SarpRajjuBoard } from '@/components/iks/games/SarpRajjuBoard';
+
+const gameComponents: { [key: string]: React.ComponentType } = {
+  'bagh-bakri': BaghBakriBoard,
+  'chaturanga': ChaturangaBoard,
+  'chaupar': ChauparBoard,
+  'dash-guti': DashGutiBoard,
+  'sarp-rajju': SarpRajjuBoard,
+};
 
 export default function TraditionalGameDetailPage() {
+  const params = useParams();
+  const gameId = params.gameId as string;
   const [game, setGame] = useState<TraditionalGameInfo | null>(null);
-  const gameId = 'chaturanga'; 
-  const { language, t } = useLanguage(); // Use language context
+  const { language, t } = useLanguage();
 
   useEffect(() => {
-    const foundGame = traditionalGames.find(g => g.id === gameId);
-    setGame(foundGame || null);
-  }, []);
+    if (gameId) {
+      const foundGame = traditionalGames.find(g => g.id === gameId);
+      setGame(foundGame || null);
+    }
+  }, [gameId]);
 
+  if (!gameId) {
+    return <div className="container mx-auto p-4 text-center">{t('loadingGameMessage') || 'Loading game details...'}</div>;
+  }
+  
   if (!game) {
     return <div className="container mx-auto p-4 text-center">{t('loadingGameMessage') || 'Loading game details or game not found...'}</div>;
   }
 
   const Icon = game.icon;
+  const GameBoardComponent = gameComponents[game.id];
+  
   const gameName = game.name[language] || game.name.en;
   const gameDescription = game.description[language] || game.description.en;
   const purposeLearningOutcome = game.purposeLearningOutcome[language] || game.purposeLearningOutcome.en;
@@ -84,8 +107,8 @@ export default function TraditionalGameDetailPage() {
 
       <Separator />
 
-      <ChaturangaBoard />
-
+      {GameBoardComponent && <GameBoardComponent />}
+      
     </div>
   );
 }

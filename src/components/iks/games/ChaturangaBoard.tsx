@@ -184,23 +184,19 @@ export function ChaturangaBoard() {
         const movingPiece = newBoard[selectedPiece.r][selectedPiece.c]!;
         const capturedPiece = newBoard[r][c];
         
-        if (capturedPiece && capturedPiece.name === 'King') {
-           setWinner(movingPiece.color);
-           setGameMessage(t('chaturangaKingCaptureWin', { winner: movingPiece.color }) || `${movingPiece.color} wins by capturing the King!`);
-        }
         newBoard[r][c] = { ...movingPiece, hasMoved: true };
         newBoard[selectedPiece.r][selectedPiece.c] = null;
         setBoard(newBoard);
-        
-        const nextPlayer = currentPlayer === 'White' ? 'Black' : 'White';
-        setCurrentPlayer(nextPlayer);
-        setGameMessage(t('chaturangaPlayerTurn', { player: nextPlayer }) || `${nextPlayer}'s turn.`);
         setSelectedPiece(null);
         setValidMoves([]);
-
-        if (!winner && capturedPiece && capturedPiece.name === 'King') {
-          setWinner(movingPiece.color);
-          setGameMessage(t('chaturangaKingCaptureWin', { winner: movingPiece.color }) || `${movingPiece.color} wins by capturing the King!`);
+        
+        if (capturedPiece && capturedPiece.name === 'King') {
+           setWinner(movingPiece.color);
+           setGameMessage(t('chaturangaKingCaptureWin', { winner: movingPiece.color }) || `${movingPiece.color} wins by capturing the King!`);
+        } else {
+           const nextPlayer = currentPlayer === 'White' ? 'Black' : 'White';
+           setCurrentPlayer(nextPlayer);
+           setGameMessage(t('chaturangaPlayerTurn', { player: nextPlayer }) || `${nextPlayer}'s turn.`);
         }
 
       } else {
@@ -275,18 +271,17 @@ export function ChaturangaBoard() {
         const movingPiece = newBoard[chosenMove.from.r][chosenMove.from.c]!;
         const capturedPiece = newBoard[chosenMove.to.r][chosenMove.to.c];
         
-        if (capturedPiece && capturedPiece.name === 'King') {
-            setWinner(movingPiece.color);
-            setGameMessage(t('chaturangaAiKingCaptureWin', { winner: movingPiece.color }) || `AI (${movingPiece.color}) wins by capturing the King!`);
-            setBoard(newBoard);
-            return;
-        }
-
         newBoard[chosenMove.to.r][chosenMove.to.c] = { ...movingPiece, hasMoved: true };
         newBoard[chosenMove.from.r][chosenMove.from.c] = null;
         setBoard(newBoard);
-        setCurrentPlayer('White');
-        setGameMessage(t('chaturangaPlayerTurn', { player: 'White' }) || "White's turn.");
+
+        if (capturedPiece && capturedPiece.name === 'King') {
+            setWinner(movingPiece.color);
+            setGameMessage(t('chaturangaAiKingCaptureWin', { winner: movingPiece.color }) || `AI (${movingPiece.color}) wins by capturing the King!`);
+        } else {
+            setCurrentPlayer('White');
+            setGameMessage(t('chaturangaPlayerTurn', { player: 'White' }) || "White's turn.");
+        }
     }, 500);
   }, [board, currentPlayer, winner, getValidMovesForPiece, t]);
 
