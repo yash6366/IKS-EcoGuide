@@ -245,20 +245,40 @@ export function ChaturangaBoard() {
       setGameMessage(t('chaturangaBlackNoMoves_whiteWins') || "Black has no moves. White wins!");
       return;
     }
-    const randomMove = allPossibleMoves[Math.floor(Math.random() * allPossibleMoves.length)];
+
+    const captureMoves = allPossibleMoves.filter(move => {
+        const targetPiece = board[move.to.r][move.to.c];
+        return targetPiece && targetPiece.color === 'White';
+    });
+
+    const kingCaptureMoves = captureMoves.filter(move => {
+        const targetPiece = board[move.to.r][move.to.c];
+        return targetPiece?.name === 'King';
+    });
+
+    let chosenMove;
+    if (kingCaptureMoves.length > 0) {
+        chosenMove = kingCaptureMoves[0]; // Prioritize capturing the king
+    } else if (captureMoves.length > 0) {
+        chosenMove = captureMoves[Math.floor(Math.random() * captureMoves.length)]; // Pick a random capture
+    } else {
+        chosenMove = allPossibleMoves[Math.floor(Math.random() * allPossibleMoves.length)]; // Pick a random non-capture move
+    }
     
     setTimeout(() => {
         const newBoard = board.map(row_ => row_.map(p => p ? {...p} : null));
-        const movingPiece = newBoard[randomMove.from.r][randomMove.from.c]!;
-        const capturedPiece = newBoard[randomMove.to.r][randomMove.to.c];
+        const movingPiece = newBoard[chosenMove.from.r][chosenMove.from.c]!;
+        const capturedPiece = newBoard[chosenMove.to.r][chosenMove.to.c];
+        
         if (capturedPiece && capturedPiece.name === 'King') {
             setWinner(movingPiece.color);
             setGameMessage(t('chaturangaAiKingCaptureWin', { winner: movingPiece.color }) || `AI (${movingPiece.color}) wins by capturing the King!`);
             setBoard(newBoard);
             return;
         }
-        newBoard[randomMove.to.r][randomMove.to.c] = { ...movingPiece, hasMoved: true };
-        newBoard[randomMove.from.r][randomMove.from.c] = null;
+
+        newBoard[chosenMove.to.r][chosenMove.to.c] = { ...movingPiece, hasMoved: true };
+        newBoard[chosenMove.from.r][chosenMove.from.c] = null;
         setBoard(newBoard);
         setCurrentPlayer('White');
         setGameMessage(t('chaturangaPlayerTurn', { player: 'White' }) || "White's turn.");
@@ -349,3 +369,5 @@ export function ChaturangaBoard() {
     </Card>
   );
 }
+
+    

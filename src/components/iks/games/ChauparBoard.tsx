@@ -77,7 +77,7 @@ export function ChauparBoard() {
     const player = newPlayers[playerIndex]; const pawn = player.pawns[pawnId]; let message = "";
     let newPosition = pawn.position;
     if (pawn.position === -1) {
-      if ([1, 6, 8].includes(steps)) { newPosition = 0; message = t('chauparPawnEntersBoard', { playerName: player.name.en, pawnId: pawn.id + 1 }) || `${player.name.en}'s pawn ${pawn.id + 1} enters the board.`; }
+      if ([1, 8].includes(steps)) { newPosition = 0; message = t('chauparPawnEntersBoard', { playerName: player.name.en, pawnId: pawn.id + 1 }) || `${player.name.en}'s pawn ${pawn.id + 1} enters the board.`; }
       else { setGameMessage(t('chauparError_pawnCannotEnterWithRoll', { pawnId: pawn.id + 1, steps }) || `Pawn ${pawn.id + 1} cannot enter with a ${steps}. Click elsewhere to deselect or choose another pawn.`); setSelectedPawn(null); return; }
     } else { newPosition = pawn.position + steps; message = t('chauparPawnMoves', { playerName: player.name.en, pawnId: pawn.id + 1 }) || `${player.name.en}'s pawn ${pawn.id + 1} moves.`; }
 
@@ -95,16 +95,18 @@ export function ChauparBoard() {
                 const oppVisualSquare = playerPaths[opponentPlayerIndex]?.[oppPawn.position];
                 return oppVisualSquare?.visualIndex === targetVisualSquare.visualIndex;
             });
+            
+            if (pawnsAtTarget.length > 1) {
+                // Cannot move to a square with an opponent's "gaddi" (stack)
+                setGameMessage(t('chauparError_blockedByGaddi', { playerName: player.name.en }) || `Move blocked. ${player.name.en} cannot land on an opponent's stack.`);
+                setSelectedPawn(null);
+                return; // Abort the move
+            }
 
             if (!targetVisualSquare.isSafe && pawnsAtTarget.length === 1) {
                 const capturedPawn = pawnsAtTarget[0];
                 opponentPlayer.pawns[capturedPawn.id].position = -1; // Send back to home
                 message += ` ${t('chauparCapturedOpponentPawn', { opponentName: opponentPlayer.name.en }) || `Captured ${opponentPlayer.name.en}'s pawn!`}`;
-            } else if (pawnsAtTarget.length > 1) {
-                // Cannot move to a square with an opponent's "gaddi" (stack)
-                setGameMessage(t('chauparError_blockedByGaddi', { playerName: player.name.en }) || `Move blocked. ${player.name.en} cannot land on an opponent's stack.`);
-                setSelectedPawn(null);
-                return; // Abort the move
             }
         }
         pawn.position = newPosition;
@@ -332,8 +334,8 @@ export function ChauparBoard() {
         const pawn = player.pawns[pawnId]; if (pawn.completed) continue;
         const dist = Math.sqrt((pawn.canvasPos.x - clickX) ** 2 + (pawn.canvasPos.y - clickY) ** 2);
         if (dist < PAWN_RADIUS + 5) {
-          if (pawn.position === -1 && ![1, 6, 8].includes(diceRoll!)) {
-            setGameMessage(t('chauparError_pawnNeedsEntryRoll', { pawnId: pawn.id + 1, diceRoll }) || `Pawn ${pawn.id + 1} needs 1, 6, or 8 to enter. You rolled ${diceRoll}.`); return;
+          if (pawn.position === -1 && ![1, 8].includes(diceRoll!)) {
+            setGameMessage(t('chauparError_pawnNeedsEntryRoll', { pawnId: pawn.id + 1, diceRoll }) || `Pawn ${pawn.id + 1} needs 1 or 8 to enter. You rolled ${diceRoll}.`); return;
           }
           const targetPos = pawn.position === -1 ? 0 : pawn.position + diceRoll!;
           if (targetPos <= PATH_TOTAL_LENGTH) {
@@ -377,7 +379,7 @@ export function ChauparBoard() {
     const currentPlayerObj = players[currentPlayerIndex];
     const canMoveAnyPawn = currentPlayerObj.pawns.some(pawn => {
       if (pawn.completed) return false;
-      if (pawn.position === -1) return [1, 6, 8].includes(roll);
+      if (pawn.position === -1) return [1, 8].includes(roll);
       const potentialNewPos = pawn.position + roll;
       return potentialNewPos <= PATH_TOTAL_LENGTH && playerPaths[currentPlayerIndex] && potentialNewPos < playerPaths[currentPlayerIndex].length;
     });
@@ -400,7 +402,7 @@ export function ChauparBoard() {
             if (pawn.completed) return;
 
             const isEntryMove = pawn.position === -1;
-            if (isEntryMove && ![1, 6, 8].includes(roll)) return;
+            if (isEntryMove && ![1, 8].includes(roll)) return;
             
             const potentialNewPos = isEntryMove ? 0 : pawn.position + roll;
             if (potentialNewPos > PATH_TOTAL_LENGTH + 1) return; // Allow to land exactly on finish
@@ -418,7 +420,7 @@ export function ChauparBoard() {
                     const oppVisualSquare = playerPaths[0]?.[oppPawn.position];
                     return oppVisualSquare?.visualIndex === targetVisualSquare.visualIndex;
                 });
-                if (pawnsAtTarget.length > 1 && !targetVisualSquare.isSafe) {
+                if (pawnsAtTarget.length > 1) {
                     isBlockedByOpponentStack = true;
                 }
             }
@@ -534,3 +536,5 @@ export function ChauparBoard() {
     </Card>
   );
 }
+
+    

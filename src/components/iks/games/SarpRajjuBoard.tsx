@@ -87,7 +87,7 @@ const FINAL_SQUARE_DETAILS: Record<number, SarpRajjuSquareData> = {
   59: { devanagari: 'सुखलोक', transliteration: 'sukhaloka', category: 'neutral' },
   60: { devanagari: 'तामसलोक', transliteration: 'tāmasaloka', category: 'neutral' }, // Snake
   61: { devanagari: 'प्रकृतिलोक', transliteration: 'prakṛtiloka', category: 'neutral' },
-  62: { devanagari: 'दुष्कृतलोक', transliteration: 'duṣkṛtaloka', category: 'virtue' }, // Rope - should be सुकृत (Sukrita)
+  62: { devanagari: 'सुकृतलोक', transliteration: 'sukṛtaloka', category: 'virtue' }, // Rope
   63: { devanagari: 'आनन्दलोक', transliteration: 'ānandaloka', category: 'neutral' }, // Snake
   64: { devanagari: 'रुद्रलोक', transliteration: 'rudraloka', category: 'neutral' },
   65: { devanagari: 'ब्रह्मलोक', transliteration: 'brahmaloka', category: 'goal' },
@@ -273,7 +273,6 @@ export function SarpRajjuBoard() {
     } else if (category === 'special-loka') {
         if (square.id === 6) classes += "bg-yellow-300 dark:bg-yellow-500"; 
         else if (square.id === 12) classes += "bg-orange-300 dark:bg-orange-500"; 
-        else if (square.id === 14) classes += "bg-pink-300 dark:bg-pink-500";
         else if (square.id === 28) classes += "bg-green-400 dark:bg-green-600"; 
         else if (square.id === 41) classes += "bg-blue-400 dark:bg-blue-600";   
         else if (square.id === 50) classes += "bg-indigo-400 dark:bg-indigo-600"; 
@@ -396,3 +395,5 @@ export function SarpRajjuBoard() {
     </Card>
   );
 }
+
+    

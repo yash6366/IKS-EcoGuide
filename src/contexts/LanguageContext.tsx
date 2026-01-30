@@ -258,7 +258,7 @@ const translationsData: Record<LanguageCode, Translations> = {
     chauparPlayer2Name: 'Player 2 (Green)',
     chauparInitialMessage_player1Turn: "Player 1's turn. Roll the dice!",
     chauparError_rollFirst: "Please roll the dice first!",
-    chauparError_pawnNeedsEntryRoll: (params) => `Pawn ${params.pawnId} needs 1, 6, or 8 to enter. You rolled ${params.diceRoll}.`,
+    chauparError_pawnNeedsEntryRoll: (params) => `Pawn ${params.pawnId} needs 1 or 8 to enter. You rolled ${params.diceRoll}.`,
     chauparPawnSelected_clickToMove: (params) => `${params.playerName} selected pawn ${params.pawnId}. Click pawn again to move.`,
     chauparError_pawnOvershoot: (params) => `Pawn ${params.pawnId} cannot make this move (would overshoot).`,
     chauparError_pawnCannotMoveFromHome: (params) => `Pawn ${params.pawnId} cannot move from home with a ${params.diceRoll}.`,
@@ -290,7 +290,7 @@ const translationsData: Record<LanguageCode, Translations> = {
     chauparCanvasRule2: 'Click "Roll Dice".',
     chauparCanvasRule3: 'After dice roll, click one of your pawns on the canvas board to select it. Pawns in home areas can be selected.',
     chauparCanvasRule4: 'Click the selected pawn again to move it by the dice roll amount along its designated path.',
-    chauparCanvasRule5: 'A pawn enters the board from its home area on a roll of 1, 6, or 8.',
+    chauparCanvasRule5: 'A pawn enters the board from its home area on a roll of 1 or 8.',
     chauparCanvasRule6: 'Pawns move along their path toward the central Charkoni (finish area).',
     chauparCanvasRule7: "If a pawn lands on a square occupied by a single opponent pawn (not on a safe square 'X'), the opponent's pawn is sent back home (captured).",
     chauparCanvasRule8: "Pawns on 'X' squares are safe from capture. You cannot land on an opponent's stack of 2 or more pawns.",
@@ -335,7 +335,7 @@ const translationsData: Record<LanguageCode, Translations> = {
     locationsFilterFestivals: 'Festival Sites',
     locationsFilterResearch: 'IKS Research Centers',
     locationsFilterAriaLabel: (params) => `Filter ${params.filterName}`,
-    locationsMapBillingError: 'Map Error: Billing is not enabled for the Google Cloud project. Please enable billing to use Google Maps.',
+    locationsMapBillingError: 'Map Error: Billing is not enabled for the Google Cloud project. Please enable Google Maps.',
     locationsMapLoadError: (params) => `Failed to load Google Maps. ${params.message}. This may be due to API key issues.`,
     locationsMapErrorTitle: 'Map Error',
     locationsMapErrorGuidance: 'This usually means there\'s an issue with the Google Maps API key or billing is not enabled on the associated Google Cloud Project. Please check the browser console for more specific error messages from Google.',
@@ -588,7 +588,7 @@ const translationsData: Record<LanguageCode, Translations> = {
     chauparPlayer2Name: 'खिलाड़ी 2 (हरा)',
     chauparInitialMessage_player1Turn: "खिलाड़ी 1 की बारी। पासा फेंको!",
     chauparError_rollFirst: "कृपया पहले पासा फेंको!",
-    chauparError_pawnNeedsEntryRoll: (params) => `प्यादे ${params.pawnId} को प्रवेश के लिए 1, 6, या 8 चाहिए। आपने ${params.diceRoll} फेंका।`,
+    chauparError_pawnNeedsEntryRoll: (params) => `प्यादे ${params.pawnId} को प्रवेश के लिए 1 या 8 चाहिए। आपने ${params.diceRoll} फेंका।`,
     chauparPawnSelected_clickToMove: (params) => `${params.playerName} ने प्यादा ${params.pawnId} चुना। चलने के लिए फिर से प्यादे पर क्लिक करें।`,
     chauparError_pawnOvershoot: (params) => `प्यादा ${params.pawnId} यह चाल नहीं चल सकता (आगे निकल जाएगा)।`,
     chauparError_pawnCannotMoveFromHome: (params) => `प्यादा ${params.pawnId} ${params.diceRoll} के साथ घर से नहीं चल सकता।`,
@@ -620,7 +620,7 @@ const translationsData: Record<LanguageCode, Translations> = {
     chauparCanvasRule2: '"पासा फेंको" पर क्लिक करें।',
     chauparCanvasRule3: 'पासा फेंकने के बाद, चयन करने के लिए कैनवास बोर्ड पर अपने किसी एक प्यादे पर क्लिक करें। घर के क्षेत्रों में प्यादे चुने जा सकते हैं।',
     chauparCanvasRule4: 'पासा फेंकने की राशि से अपने निर्दिष्ट पथ पर चलने के लिए चयनित प्यादे पर फिर से क्लिक करें।',
-    chauparCanvasRule5: 'एक प्यादा 1, 6, या 8 के रोल पर अपने घर के क्षेत्र से बोर्ड में प्रवेश करता है।',
+    chauparCanvasRule5: 'एक प्यादा 1 या 8 के रोल पर अपने घर के क्षेत्र से बोर्ड में प्रवेश करता है।',
     chauparCanvasRule6: 'प्यादे अपने पथ पर केंद्रीय चरकोनी (फिनिश क्षेत्र) की ओर बढ़ते हैं।',
     chauparCanvasRule7: "यदि कोई प्यादा किसी प्रतिद्वंद्वी के एकल प्यादे द्वारा कब्जा किए गए वर्ग पर उतरता है (और वह एक सुरक्षित वर्ग 'X' नहीं है), तो प्रतिद्वंद्वी का प्यादा वापस घर भेज दिया जाता है (पकड़ा जाता है)।",
     chauparCanvasRule8: "'X' वर्गों पर प्यादे पकड़ने से सुरक्षित हैं। आप प्रतिद्वंद्वी के 2 या अधिक प्यादों के ढेर पर नहीं उतर सकते।",
@@ -735,3 +735,5 @@ export const useLanguage = (): LanguageContextType => {
   }
   return context;
 };
+
+    
