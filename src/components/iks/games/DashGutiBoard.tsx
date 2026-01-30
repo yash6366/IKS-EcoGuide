@@ -77,7 +77,6 @@ export function DashGutiBoard() {
         DASHGUTI_CONNECTIONS[adj]?.forEach(jumpDest => {
           if (jumpDest !== pointIndex && currentBoard[jumpDest] === null) {
             // Check if adj is between pointIndex and jumpDest along a line
-            // A simple check for Dash Guti is that the jump is along a primary axis or direct diagonal
             const p1 = DASHGUTI_POINT_POSITIONS[pointIndex];
             const p2 = DASHGUTI_POINT_POSITIONS[adj];
             const p3 = DASHGUTI_POINT_POSITIONS[jumpDest];
@@ -96,9 +95,23 @@ export function DashGutiBoard() {
   }, []);
   
   const getValidMovesForPoint = useCallback((pointIndex: number, currentBoard: DashGutiCell[], player: DashGutiPlayer): DashGutiMove[] => {
-    const captureMoves = getCaptureMoves(pointIndex, currentBoard, player);
-    if (captureMoves.length > 0) return captureMoves; // If captures available, only they are valid
+    // If a capture is available for ANY piece, only captures are valid moves for the whole turn.
+    let anyCapturePossible = false;
+    for (let i = 0; i < currentBoard.length; i++) {
+        if (currentBoard[i] === player) {
+            if (getCaptureMoves(i, currentBoard, player).length > 0) {
+                anyCapturePossible = true;
+                break;
+            }
+        }
+    }
 
+    const captureMoves = getCaptureMoves(pointIndex, currentBoard, player);
+    if (anyCapturePossible) {
+        return captureMoves; // Only return captures if any capture is possible on the board
+    }
+
+    // If no captures are possible for any piece, return simple moves for the selected piece
     const simpleMoves: DashGutiMove[] = [];
     DASHGUTI_CONNECTIONS[pointIndex]?.forEach(dest => {
       if (currentBoard[dest] === null) {
@@ -120,20 +133,32 @@ export function DashGutiBoard() {
         let newBoard = [...board];
         newBoard[move.to] = newBoard[move.from];
         newBoard[move.from] = null;
-        let moveMsg = t('dashGutiPlayerMoved', { player: currentPlayer === 'X' ? (t('redPlayerLabel')||'Red') : (t('blackPlayerLabel')||'Black') });
+        let moveMsg = "";
 
         if (move.isCapture && move.capturedPieceIndex !== undefined) {
           newBoard[move.capturedPieceIndex] = null;
           moveMsg = t('dashGutiPlayerCaptured', { player: currentPlayer === 'X' ? (t('redPlayerLabel')||'Red') : (t('blackPlayerLabel')||'Black') });
+          
+          const furtherCaptures = getCaptureMoves(move.to, newBoard, currentPlayer);
+          if (furtherCaptures.length > 0) {
+              setBoard(newBoard);
+              setSelectedPieceIndex(move.to);
+              setGameMessage(t('dashGutiMultiCapture', {player: currentPlayer}) || "Another capture is available! You must take it.");
+              return; // Do not switch player
+          }
+
+        } else {
+            moveMsg = t('dashGutiPlayerMoved', { player: currentPlayer === 'X' ? (t('redPlayerLabel')||'Red') : (t('blackPlayerLabel')||'Black') });
         }
         setBoard(newBoard);
+        setSelectedPieceIndex(null);
         
         const opponent = currentPlayer === 'X' ? 'O' : 'X';
         const opponentPieces = newBoard.filter(p => p === opponent);
         if (opponentPieces.length === 0) {
             setWinner(currentPlayer);
             setGameMessage(t('dashGutiWin_noOpponentPieces', { player: currentPlayer === 'X' ? (t('redPlayerLabel')||'Red') : (t('blackPlayerLabel')||'Black') }));
-            setSelectedPieceIndex(null); return;
+            return;
         }
         let opponentHasMoves = false;
         for (let i = 0; i < NUM_POINTS; i++) {
@@ -144,7 +169,7 @@ export function DashGutiBoard() {
         if (!opponentHasMoves) {
             setWinner(currentPlayer);
             setGameMessage(t('dashGutiWin_opponentBlocked', { player: currentPlayer === 'X' ? (t('redPlayerLabel')||'Red') : (t('blackPlayerLabel')||'Black') }));
-            setSelectedPieceIndex(null); return;
+            return;
         }
 
         const nextPlayer = currentPlayer === 'X' ? 'O' : 'X';
@@ -154,8 +179,9 @@ export function DashGutiBoard() {
         }
       } else {
          setGameMessage(t('dashGutiInvalidMove', { player: currentPlayer === 'X' ? (t('redPlayerLabel')||'Red') : (t('blackPlayerLabel')||'Black') }));
+         setSelectedPieceIndex(null);
       }
-      setSelectedPieceIndex(null);
+      
     } else {
       if (pieceAtPoint === currentPlayer) {
         setSelectedPieceIndex(index);
@@ -310,7 +336,7 @@ export function DashGutiBoard() {
             <ul className="list-disc list-inside ml-4 space-y-1">
                 <li>{t('dashGutiRule1') || 'Red (X) plays first. Click your piece, then click an empty connected point to move.'}</li>
                 <li>{t('dashGutiRule2') || 'To capture, jump over an opponent\'s piece to an empty point immediately beyond it along a marked line.'}</li>
-                <li>{t('dashGutiRule3') || 'If a capture is available, you must take it. Chaining multiple captures in one turn is possible (feature in development).'}</li>
+                <li>{t('dashGutiRule3') || 'If a capture is available, you must take it. Multiple captures in one turn are possible.'}</li>
                 <li>{t('dashGutiRule4') || 'Win by capturing all opponent pieces or by blocking all their moves.'}</li>
             </ul>
         </div>

@@ -30,18 +30,21 @@ export default function ProfilePage() {
     if (userData) {
       setDisplayName(userData.name);
     }
+  }, [userData]);
+
+  useEffect(() => {
     if (typeof window !== 'undefined') {
       const isDarkModePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       const savedTheme = localStorage.getItem('theme');
       
       if (savedTheme === 'dark' || (!savedTheme && isDarkModePreferred)) {
         setDarkMode(true);
-        if (typeof document !== 'undefined') document.documentElement.classList.add('dark');
+        document.documentElement.classList.add('dark');
       } else {
-        if (typeof document !== 'undefined') document.documentElement.classList.remove('dark');
+        document.documentElement.classList.remove('dark');
       }
     }
-  }, [userData]);
+  }, []);
 
   const handleNameSave = () => {
     if (userData) {
