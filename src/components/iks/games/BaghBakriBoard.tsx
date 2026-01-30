@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -173,7 +172,7 @@ export function BaghBakriBoard() {
     let newTigerPositions = [...tigerPositions];
     let newGoatPositions = [...goatPositions];
     let newCapturedGoats = capturedGoatsCount;
-    let nextPlayer = currentPlayer;
+    let nextPlayer: PlayerType = currentPlayer === 'T' ? 'G' : 'T';
     let message = '';
 
     const [startR, startC] = move.from;
@@ -188,7 +187,7 @@ export function BaghBakriBoard() {
         
         const drMove = Math.abs(endR - startR);
         const dcMove = Math.abs(endC - startC);
-        if (drMove === 2 || dcMove === 2) { 
+        if (drMove >= 2 || dcMove >= 2) { 
             const midR = startR + (endR - startR) / 2;
             const midC = startC + (endC - startC) / 2;
             newBoard[midR][midC] = null;
@@ -198,12 +197,10 @@ export function BaghBakriBoard() {
         } else {
             message = t('baghBakriTigerMoved_goatTurn') || `Tiger moved. Goat's turn. Select a Goat.`;
         }
-        nextPlayer = 'G';
     } else { // Goat move
         newGoatPositions = newGoatPositions.filter(p => !(p[0] === startR && p[1] === startC));
         newGoatPositions.push([endR, endC]);
         message = t('baghBakriGoatMoved_tigerTurn') || `Goat moved. Tiger's turn. Select a Tiger.`;
-        nextPlayer = 'T';
     }
 
     setBoard(newBoard);
@@ -217,7 +214,7 @@ export function BaghBakriBoard() {
         setWinner('T');
         setGameMessage(t('baghBakriTigersWin', { count: newCapturedGoats }) || `Tigers win! ${newCapturedGoats} goats captured.`);
         gameHasEnded = true;
-    } else if (checkGoatsWin(newBoard, newTigerPositions)) {
+    } else if (phase === 'movement' && checkGoatsWin(newBoard, newTigerPositions)) {
         setWinner('G');
         setGameMessage(t('baghBakriGoatsWin') || 'Goats win! All tigers are blocked.');
         gameHasEnded = true;
@@ -232,31 +229,28 @@ export function BaghBakriBoard() {
   const handleSquareClick = (row: number, col: number) => {
     if (winner || (isAiEnabled && currentPlayer === aiPlayer)) return;
     
-    let currentPhase = phase;
-    let currentGoatsToPlace = goatsToPlace;
-
-    if (currentPhase === 'placement') {
-      if (currentPlayer === 'G' && currentGoatsToPlace > 0) {
+    if (phase === 'placement') {
+      if (currentPlayer === 'G' && goatsToPlace > 0) {
         if (board[row][col] === null) {
           const newBoard = board.map(r_ => [...r_]);
           newBoard[row][col] = 'G';
           setBoard(newBoard);
           setGoatPositions(prev => [...prev, [row, col]]);
-          currentGoatsToPlace--;
-          setGoatsToPlace(currentGoatsToPlace);
+          const newGoatsToPlace = goatsToPlace - 1;
+          setGoatsToPlace(newGoatsToPlace);
+          setCurrentPlayer('T'); // Switch to Tiger's turn
           
-          if (currentGoatsToPlace === 0) {
+          if (newGoatsToPlace === 0) {
             setPhase('movement');
-            setCurrentPlayer('T');
             setGameMessage(t('baghBakriAllGoatsPlaced_tigerTurn') || `All ${NUM_GOATS_TO_PLACE} goats placed. Tiger's turn to move.`);
           } else {
-            setGameMessage(t('baghBakriGoatPlaced_remaining', { count: currentGoatsToPlace, total: NUM_GOATS_TO_PLACE }) || `Goat placed. ${currentGoatsToPlace} of ${NUM_GOATS_TO_PLACE} goats remaining to place.`);
+            setGameMessage(t('baghBakriGoatPlaced_tigerTurn', { remaining: newGoatsToPlace }) || `Goat placed. ${newGoatsToPlace} remaining. Tiger's turn.`);
           }
         } else {
           setGameMessage(t('baghBakriCannotPlaceGoatOccupied') || `Cannot place goat here. Intersection occupied. Try again.`);
         }
       }
-    } else if (currentPhase === 'movement') {
+    } else if (phase === 'movement') {
       if (selectedPiece) {
         const [startR, startC] = selectedPiece;
         const pieceType = board[startR][startC];
@@ -313,16 +307,20 @@ export function BaghBakriBoard() {
 
 
   useEffect(() => {
-    if (isAiEnabled && currentPlayer === aiPlayer && !winner && phase === 'movement') {
+    if (isAiEnabled && currentPlayer === aiPlayer && !winner) {
       makeAiMove();
     }
-  }, [currentPlayer, isAiEnabled, winner, phase, makeAiMove]);
+  }, [currentPlayer, isAiEnabled, winner, makeAiMove]);
 
 
   const getHowToPlayText = () => {
     if (winner) return t('baghBakriGameOver') || "Game Over.";
     if (phase === 'placement') {
-      return t('baghBakriHowToPlay_placement', { count: goatsToPlace, total: NUM_GOATS_TO_PLACE }) || `Goat Placement Phase: Place your goats. ${goatsToPlace} of ${NUM_GOATS_TO_PLACE} remaining. Click an empty intersection.`;
+      if(currentPlayer === 'G') {
+        return t('baghBakriHowToPlay_placement', { count: goatsToPlace, total: NUM_GOATS_TO_PLACE }) || `Goat Placement Phase: Place your goats. ${goatsToPlace} of ${NUM_GOATS_TO_PLACE} remaining. Click an empty intersection.`;
+      } else {
+        return t('baghBakriHowToPlay_tigerMovePlacementPhase') || `Tiger's turn during placement. Select a tiger to move or capture.`
+      }
     }
     if (phase === 'movement') {
       const playerLabel = currentPlayer === 'T' ? (t('tigerLabel') || "Tiger (T)") : (t('goatLabel') || "Goat (G)");
@@ -353,7 +351,7 @@ export function BaghBakriBoard() {
         <CardDescription>
           {t('baghBakriBoardDescription') || 'Interactive Bagh-Bakri. Goats (Green) vs Tigers (Red).'}
           {phase === 'placement' && ` ${t('goatsToPlaceLabel') || 'Goats to place'}: ${goatsToPlace}/${NUM_GOATS_TO_PLACE}.`}
-          {phase === 'movement' && ` ${t('tigersCapturedLabel') || 'Goats Captured'}: ${capturedGoatsCount}/${TIGERS_WIN_CAPTURES}.`}
+          {` ${t('tigersCapturedLabel') || 'Goats Captured'}: ${capturedGoatsCount}/${TIGERS_WIN_CAPTURES}.`}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -430,5 +428,3 @@ export function BaghBakriBoard() {
     </Card>
   );
 }
-
-    

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -11,9 +10,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
-import { signUp } from '../actions';
 import { useRouter } from 'next/navigation';
 import { Leaf } from 'lucide-react';
+import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 
 const signUpSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
@@ -33,21 +33,25 @@ export default function SignUpPage() {
 
   const onSubmit = async (data: SignUpFormValues) => {
     setIsLoading(true);
-    const result = await signUp(data);
-
-    if (result.error) {
-      toast({
-        variant: "destructive",
-        title: "Sign Up Failed",
-        description: result.error,
-      });
-      setIsLoading(false);
-    } else {
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
+      if (userCredential.user) {
+        await updateProfile(userCredential.user, {
+          displayName: data.name,
+        });
+      }
       toast({
         title: "Sign Up Successful",
         description: "Your account has been created.",
       });
       router.push('/');
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Sign Up Failed",
+        description: error.message,
+      });
+      setIsLoading(false);
     }
   };
 

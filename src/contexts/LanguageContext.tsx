@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect } from 'react';
@@ -161,7 +160,7 @@ const translationsData: Record<LanguageCode, Translations> = {
     sarpRajjuGoalDescription: (params) => `Goal: Be the first to reach square ${params.boardSize} (${params.finalSquareName}).`,
     baghBakriInitialMessage_goatPlacement: (params) => `Goat's turn: ${params.count} of ${params.total} goats remaining to place. Click an empty spot.`,
     baghBakriAllGoatsPlaced_tigerTurn: (params) => `All ${params.total} goats placed. Tiger's turn to move.`,
-    baghBakriGoatPlaced_remaining: (params) => `Goat placed. ${params.count} of ${params.total} goats remaining to place. Click an empty spot.`,
+    baghBakriGoatPlaced_tigerTurn: (params) => `Goat placed. ${params.remaining} remaining. Tiger's turn.`,
     baghBakriCannotPlaceGoatOccupied: `Cannot place goat here. Intersection occupied. Try again.`,
     baghBakriOpponentTurn: (params) => `It's ${params.player}'s turn. Cannot move opponent's piece.`,
     baghBakriTigerCapturedGoat: (params) => `Tiger captured a goat! ${params.remaining} more needed to win. Goat's turn.`,
@@ -176,6 +175,7 @@ const translationsData: Record<LanguageCode, Translations> = {
     baghBakriPlayerTurnSelectPiece: (params) => `${params.player}'s turn. Select a piece.`,
     baghBakriGameOver: "Game Over.",
     baghBakriHowToPlay_placement: (params) => `Goat Placement Phase: Place your goats. ${params.count} of ${params.total} remaining. Click an empty intersection.`,
+    baghBakriHowToPlay_tigerMovePlacementPhase: "Tiger's turn during placement. Select a tiger to move or capture.",
     baghBakriHowToPlay_pieceSelected: (params) => `${params.player} at [${params.row},${params.col}] is selected. Click an empty valid intersection to move.`,
     baghBakriHowToPlay_tigerCaptureInfo: "If moving two steps over a goat, you will capture it.",
     baghBakriHowToPlay_selectPiece: (params) => `${params.player}'s turn. Select one of your pieces to move.`,
@@ -294,7 +294,7 @@ const translationsData: Record<LanguageCode, Translations> = {
     chauparCanvasRule6: 'Pawns move along their path toward the central Charkoni (finish area).',
     chauparCanvasRule7: "If a pawn lands on a square occupied by a single opponent pawn (not on a safe square 'X'), the opponent's pawn is sent back home (captured).",
     chauparCanvasRule8: "Pawns on 'X' squares are safe from capture. You cannot land on an opponent's stack of 2 or more pawns.",
-    chauparCanvasRule9: 'A roll of 6 or 8 grants an extra turn.',
+    chauparCanvasRule9: 'A roll of 8 grants an extra turn.',
     chauparCanvasRule10: 'First player to get all 4 pawns to the Charkoni wins.',
     playerColorsLabel: 'Player Colors',
     viewAllQuizzesButton: 'View All Quizzes',
@@ -491,7 +491,7 @@ const translationsData: Record<LanguageCode, Translations> = {
     sarpRajjuGoalDescription: (params) => `लक्ष्य: वर्ग ${params.boardSize} (${params.finalSquareName}) तक पहुंचने वाले पहले व्यक्ति बनें।`,
     baghBakriInitialMessage_goatPlacement: (params) => `बकरी की बारी: ${params.total} में से ${params.count} बकरियां रखनी बाकी हैं। एक खाली स्थान पर क्लिक करें।`,
     baghBakriAllGoatsPlaced_tigerTurn: (params) => `सभी ${params.total} बकरियां रखी गईं। बाघ की बारी।`,
-    baghBakriGoatPlaced_remaining: (params) => `बकरी रखी गई। ${params.total} में से ${params.count} बकरियां रखनी बाकी हैं। एक खाली स्थान पर क्लिक करें।`,
+    baghBakriGoatPlaced_tigerTurn: (params) => `बकरी रखी गई। ${params.remaining} शेष। बाघ की बारी।`,
     baghBakriCannotPlaceGoatOccupied: `यहां बकरी नहीं रखी जा सकती। चौराहा व्यस्त है। पुनः प्रयास करें।`,
     baghBakriOpponentTurn: (params) => `यह ${params.player} की बारी है। प्रतिद्वंद्वी की गोटी नहीं चल सकते।`,
     baghBakriTigerCapturedGoat: (params) => `बाघ ने एक बकरी को पकड़ा! जीतने के लिए ${params.remaining} और चाहिए। बकरी की बारी।`,
@@ -506,6 +506,7 @@ const translationsData: Record<LanguageCode, Translations> = {
     baghBakriPlayerTurnSelectPiece: (params) => `${params.player} की बारी। एक गोटी चुनें।`,
     baghBakriGameOver: "खेल समाप्त।",
     baghBakriHowToPlay_placement: (params) => `बकरी रखने का चरण: अपनी बकरियां रखें। ${params.total} में से ${params.count} शेष हैं। एक खाली चौराहे पर क्लिक करें।`,
+    baghBakriHowToPlay_tigerMovePlacementPhase: "रखने के चरण के दौरान बाघ की बारी। चलने या पकड़ने के लिए एक बाघ का चयन करें।",
     baghBakriHowToPlay_pieceSelected: (params) => `${params.player} [${params.row},${params.col}] पर चयनित है। चलने के लिए एक खाली वैध चौराहे पर क्लिक करें।`,
     baghBakriHowToPlay_tigerCaptureInfo: "यदि एक बकरी के ऊपर से दो कदम चलते हैं, तो आप उसे पकड़ लेंगे।",
     baghBakriHowToPlay_selectPiece: (params) => `${params.player} की बारी। चलने के लिए अपनी कोई एक गोटी चुनें।`,
@@ -624,7 +625,7 @@ const translationsData: Record<LanguageCode, Translations> = {
     chauparCanvasRule6: 'प्यादे अपने पथ पर केंद्रीय चरकोनी (फिनिश क्षेत्र) की ओर बढ़ते हैं।',
     chauparCanvasRule7: "यदि कोई प्यादा किसी प्रतिद्वंद्वी के एकल प्यादे द्वारा कब्जा किए गए वर्ग पर उतरता है (और वह एक सुरक्षित वर्ग 'X' नहीं है), तो प्रतिद्वंद्वी का प्यादा वापस घर भेज दिया जाता है (पकड़ा जाता है)।",
     chauparCanvasRule8: "'X' वर्गों पर प्यादे पकड़ने से सुरक्षित हैं। आप प्रतिद्वंद्वी के 2 या अधिक प्यादों के ढेर पर नहीं उतर सकते।",
-    chauparCanvasRule9: '6 या 8 का रोल एक अतिरिक्त बारी देता है।',
+    chauparCanvasRule9: '8 का रोल एक अतिरिक्त बारी देता है।',
     chauparCanvasRule10: 'चरकोनी में सभी 4 प्यादे लाने वाला पहला खिलाड़ी जीतता है।',
     playerColorsLabel: 'खिलाड़ी रंग',
     viewAllQuizzesButton: 'सभी प्रश्नोत्तरी देखें',
@@ -735,5 +736,3 @@ export const useLanguage = (): LanguageContextType => {
   }
   return context;
 };
-
-    

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -11,9 +10,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
-import { signIn } from '../actions';
 import { useRouter } from 'next/navigation';
 import { Leaf } from 'lucide-react';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 
 const signInSchema = z.object({
   email: z.string().email({ message: "Invalid email address." }),
@@ -32,21 +32,20 @@ export default function SignInPage() {
 
   const onSubmit = async (data: SignInFormValues) => {
     setIsLoading(true);
-    const result = await signIn(data);
-
-    if (result.error) {
-      toast({
-        variant: "destructive",
-        title: "Sign In Failed",
-        description: result.error,
-      });
-      setIsLoading(false);
-    } else {
+    try {
+      await signInWithEmailAndPassword(auth, data.email, data.password);
       toast({
         title: "Sign In Successful",
         description: "Welcome back!",
       });
       router.push('/');
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Sign In Failed",
+        description: error.message,
+      });
+      setIsLoading(false);
     }
   };
 

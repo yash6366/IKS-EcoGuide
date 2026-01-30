@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -111,21 +110,27 @@ export function ChaturangaBoard() {
     if (piece.name === 'Pawn') {
       const direction = piece.color === 'White' ? -1 : 1;
       const startRow = piece.color === 'White' ? 6 : 1;
+      const oneStepForward = r + direction;
 
-      // Standard one-step forward move
-      if (r + direction >= 0 && r + direction < BOARD_SIZE && !currentBoard[r + direction][c]) {
-        moves.push({ r: r + direction, c: c });
-        // Initial two-step forward move
-        if (r === startRow && !currentBoard[r + 2 * direction][c]) {
-          moves.push({ r: r + 2 * direction, c: c });
+      // 1. Standard one-step forward move
+      if (oneStepForward >= 0 && oneStepForward < BOARD_SIZE && !currentBoard[oneStepForward][c]) {
+        moves.push({ r: oneStepForward, c: c });
+        // 2. Initial two-step forward move (only if one step is possible)
+        if (r === startRow) {
+          const twoStepsForward = r + 2 * direction;
+          if (twoStepsForward >= 0 && twoStepsForward < BOARD_SIZE && !currentBoard[twoStepsForward][c]) {
+            moves.push({ r: twoStepsForward, c: c });
+          }
         }
       }
-      // Diagonal capture moves
+
+      // 3. Diagonal capture moves
       for (const dc of [-1, 1]) {
-        if (c + dc >= 0 && c + dc < BOARD_SIZE && r + direction >= 0 && r + direction < BOARD_SIZE) {
-          const targetPiece = currentBoard[r + direction][c + dc];
+        const captureCol = c + dc;
+        if (captureCol >= 0 && captureCol < BOARD_SIZE && oneStepForward >= 0 && oneStepForward < BOARD_SIZE) {
+          const targetPiece = currentBoard[oneStepForward][captureCol];
           if (targetPiece && targetPiece.color !== piece.color) {
-            moves.push({ r: r + direction, c: c + dc });
+            moves.push({ r: oneStepForward, c: captureCol });
           }
         }
       }
@@ -369,5 +374,3 @@ export function ChaturangaBoard() {
     </Card>
   );
 }
-
-    
