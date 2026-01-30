@@ -118,7 +118,7 @@ export function ChauparBoard() {
     }
     const lastRoll = steps;
     // This logic is moved here from switchTurn to avoid stale state issues.
-    if (lastRoll && (lastRoll === 6 || lastRoll === 8)) {
+    if (lastRoll && lastRoll === 8) {
       setGameMessage(message + `\n${t('chauparExtraTurn', { playerName: players[currentPlayerIndex].name.en })}`);
       setDiceRoll(null); setSelectedPawn(null);
       if (isAiOpponent && currentPlayerIndex === 1 && !winner) { setTimeout(() => aiMakeMove(), 500); }
@@ -359,7 +359,7 @@ export function ChauparBoard() {
   
   const switchTurn = useCallback((lastRoll: number | null) => {
     if (winner || players.length === 0) return;
-    if (lastRoll && (lastRoll === 6 || lastRoll === 8)) {
+    if (lastRoll && lastRoll === 8) {
       setGameMessage(t('chauparExtraTurn', { playerName: players[currentPlayerIndex].name.en }) || `${players[currentPlayerIndex].name.en} gets an extra turn! Roll again.`);
       setDiceRoll(null); setSelectedPawn(null);
       if (isAiOpponent && currentPlayerIndex === 1 && !winner) { setTimeout(() => aiMakeMove(), 500); }
@@ -536,5 +536,3 @@ export function ChauparBoard() {
     </Card>
   );
 }
-
-    
