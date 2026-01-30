@@ -2,7 +2,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { z } from 'zod';
 
-export type LanguageCode = 'en' | 'hi' | 'bn' | 'ta' | 'te' | 'mr' | 'gu' | 'kn' | 'ml';
+export type LanguageCode = 'en' | 'hi';
 
 // Ensures English is always present as a fallback
 export type LocalizedString = Partial<Record<LanguageCode, string>> & { en: string };
@@ -70,6 +70,7 @@ export interface UserProfile {
   completedQuizzes: string[]; // IDs
   earnedBadges: string[]; // IDs
   dailyChallengeStreak: number;
+  lastChallengeDate?: string;
 }
 
 export interface TraditionalGameInfo {

@@ -72,6 +72,63 @@ export function ChauparBoard() {
   const [isAiOpponent, setIsAiOpponent] = useState(true);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   
+  const movePawn = useCallback((playerIndex: number, pawnId: number, steps: number) => {
+    let newPlayers = players.map(p => ({ ...p, pawns: p.pawns.map(pawn => ({ ...pawn })) }));
+    const player = newPlayers[playerIndex]; const pawn = player.pawns[pawnId]; let message = "";
+    let newPosition = pawn.position;
+    if (pawn.position === -1) {
+      if ([1, 6, 8].includes(steps)) { newPosition = 0; message = t('chauparPawnEntersBoard', { playerName: player.name.en, pawnId: pawn.id + 1 }) || `${player.name.en}'s pawn ${pawn.id + 1} enters the board.`; }
+      else { setGameMessage(t('chauparError_pawnCannotEnterWithRoll', { pawnId: pawn.id + 1, steps }) || `Pawn ${pawn.id + 1} cannot enter with a ${steps}. Click elsewhere to deselect or choose another pawn.`); setSelectedPawn(null); return; }
+    } else { newPosition = pawn.position + steps; message = t('chauparPawnMoves', { playerName: player.name.en, pawnId: pawn.id + 1 }) || `${player.name.en}'s pawn ${pawn.id + 1} moves.`; }
+
+    if (newPosition >= PATH_TOTAL_LENGTH) {
+      pawn.position = newPosition; pawn.completed = true; player.completedPawns += 1;
+      message = t('chauparPawnReachedCenter', { playerName: player.name.en, pawnId: pawn.id + 1 }) || `${player.name.en}'s pawn ${pawn.id + 1} reached the center!`;
+    } else {
+        const targetVisualSquare = playerPaths[playerIndex]?.[newPosition];
+        if (targetVisualSquare) {
+            const opponentPlayerIndex = 1 - playerIndex;
+            const opponentPlayer = newPlayers[opponentPlayerIndex];
+            
+            const pawnsAtTarget = opponentPlayer.pawns.filter(oppPawn => {
+                if(oppPawn.completed || oppPawn.position === -1) return false;
+                const oppVisualSquare = playerPaths[opponentPlayerIndex]?.[oppPawn.position];
+                return oppVisualSquare?.visualIndex === targetVisualSquare.visualIndex;
+            });
+
+            if (!targetVisualSquare.isSafe && pawnsAtTarget.length === 1) {
+                const capturedPawn = pawnsAtTarget[0];
+                opponentPlayer.pawns[capturedPawn.id].position = -1; // Send back to home
+                message += ` ${t('chauparCapturedOpponentPawn', { opponentName: opponentPlayer.name.en }) || `Captured ${opponentPlayer.name.en}'s pawn!`}`;
+            } else if (pawnsAtTarget.length > 1) {
+                // Cannot move to a square with an opponent's "gaddi" (stack)
+                setGameMessage(t('chauparError_blockedByGaddi', { playerName: player.name.en }) || `Move blocked. ${player.name.en} cannot land on an opponent's stack.`);
+                setSelectedPawn(null);
+                return; // Abort the move
+            }
+        }
+        pawn.position = newPosition;
+    }
+
+    setPlayers(newPlayers); setSelectedPawn(null);
+    if (player.completedPawns === PAWNS_PER_PLAYER) {
+      setWinner(player); setGameMessage(t('chauparGameWin', { playerName: player.name.en }) || `${player.name.en} has won the game! 🎉`); return;
+    }
+    const lastRoll = steps;
+    // This logic is moved here from switchTurn to avoid stale state issues.
+    if (lastRoll && (lastRoll === 6 || lastRoll === 8)) {
+      setGameMessage(message + `\n${t('chauparExtraTurn', { playerName: players[currentPlayerIndex].name.en })}`);
+      setDiceRoll(null); setSelectedPawn(null);
+      if (isAiOpponent && currentPlayerIndex === 1 && !winner) { setTimeout(() => aiMakeMove(), 500); }
+    } else {
+      const nextPlayerIndex = (currentPlayerIndex + 1) % NUM_PLAYERS;
+      setCurrentPlayerIndex(nextPlayerIndex); setDiceRoll(null); setSelectedPawn(null);
+      setGameMessage(message + `\n${t('chauparPlayerTurn_rollDice', { playerName: newPlayers[nextPlayerIndex].name.en })}`);
+      if (isAiOpponent && nextPlayerIndex === 1 && !winner) { setTimeout(() => aiMakeMove(), 500); }
+    }
+  }, [players, playerPaths, t, currentPlayerIndex, isAiOpponent]);
+
+
   const resetGame = useCallback(() => {
     const initialPlayers = initializePlayers();
     setPlayers(initialPlayers);
@@ -297,6 +354,20 @@ export function ChauparBoard() {
       } else { setSelectedPawn(null); setGameMessage(t('chauparPawnDeselected_selectAnother', { playerName: player.name.en, diceRoll: diceRoll || 'N/A' }) || `${player.name.en}'s turn. Roll: ${diceRoll}. Click pawn to select.`); }
     }
   };
+  
+  const switchTurn = useCallback((lastRoll: number | null) => {
+    if (winner || players.length === 0) return;
+    if (lastRoll && (lastRoll === 6 || lastRoll === 8)) {
+      setGameMessage(t('chauparExtraTurn', { playerName: players[currentPlayerIndex].name.en }) || `${players[currentPlayerIndex].name.en} gets an extra turn! Roll again.`);
+      setDiceRoll(null); setSelectedPawn(null);
+      if (isAiOpponent && currentPlayerIndex === 1 && !winner) { setTimeout(() => aiMakeMove(), 500); }
+    } else {
+      const nextPlayerIndex = (currentPlayerIndex + 1) % NUM_PLAYERS;
+      setCurrentPlayerIndex(nextPlayerIndex); setDiceRoll(null); setSelectedPawn(null);
+      setGameMessage(t('chauparPlayerTurn_rollDice', { playerName: players[nextPlayerIndex].name.en }) || `${players[nextPlayerIndex].name.en}'s turn. Roll the dice!`);
+      if (isAiOpponent && nextPlayerIndex === 1 && !winner) { setTimeout(() => aiMakeMove(), 500); }
+    }
+  }, [winner, players, currentPlayerIndex, isAiOpponent, t]);
 
   const rollDiceAction = () => {
     if (winner || (isAiOpponent && currentPlayerIndex === 1 && !diceRoll) || players.length === 0) return;
@@ -315,66 +386,7 @@ export function ChauparBoard() {
       setTimeout(() => switchTurn(roll), 1500);
     } else { setGameMessage(t('chauparRolled_selectPawn', { playerName: currentPlayerObj.name.en, diceRoll: roll }) || `${currentPlayerObj.name.en} rolled a ${roll}. Select a pawn to move.`); }
   };
-
-  const switchTurn = (lastRoll: number | null) => {
-    if (winner || players.length === 0) return;
-    if (lastRoll && (lastRoll === 6 || lastRoll === 8)) {
-      setGameMessage(t('chauparExtraTurn', { playerName: players[currentPlayerIndex].name.en }) || `${players[currentPlayerIndex].name.en} gets an extra turn! Roll again.`);
-      setDiceRoll(null); setSelectedPawn(null);
-      if (isAiOpponent && currentPlayerIndex === 1 && !winner) { setTimeout(aiMakeMove, 500); }
-    } else {
-      const nextPlayerIndex = (currentPlayerIndex + 1) % NUM_PLAYERS;
-      setCurrentPlayerIndex(nextPlayerIndex); setDiceRoll(null); setSelectedPawn(null);
-      setGameMessage(t('chauparPlayerTurn_rollDice', { playerName: players[nextPlayerIndex].name.en }) || `${players[nextPlayerIndex].name.en}'s turn. Roll the dice!`);
-      if (isAiOpponent && nextPlayerIndex === 1 && !winner) { setTimeout(aiMakeMove, 500); }
-    }
-  };
-
-  const movePawn = (playerIndex: number, pawnId: number, steps: number) => {
-    let newPlayers = players.map(p => ({ ...p, pawns: p.pawns.map(pawn => ({ ...pawn })) }));
-    const player = newPlayers[playerIndex]; const pawn = player.pawns[pawnId]; let message = "";
-    let newPosition = pawn.position;
-    if (pawn.position === -1) {
-      if ([1, 6, 8].includes(steps)) { newPosition = 0; message = t('chauparPawnEntersBoard', { playerName: player.name.en, pawnId: pawn.id + 1 }) || `${player.name.en}'s pawn ${pawn.id + 1} enters the board.`; }
-      else { setGameMessage(t('chauparError_pawnCannotEnterWithRoll', { pawnId: pawn.id + 1, steps }) || `Pawn ${pawn.id + 1} cannot enter with a ${steps}. Click elsewhere to deselect or choose another pawn.`); setSelectedPawn(null); return; }
-    } else { newPosition = pawn.position + steps; message = t('chauparPawnMoves', { playerName: player.name.en, pawnId: pawn.id + 1 }) || `${player.name.en}'s pawn ${pawn.id + 1} moves.`; }
-
-    if (newPosition >= PATH_TOTAL_LENGTH) {
-      pawn.position = newPosition; pawn.completed = true; player.completedPawns += 1;
-      message = t('chauparPawnReachedCenter', { playerName: player.name.en, pawnId: pawn.id + 1 }) || `${player.name.en}'s pawn ${pawn.id + 1} reached the center!`;
-    } else {
-        const targetVisualSquare = playerPaths[playerIndex]?.[newPosition];
-        if (targetVisualSquare) {
-            const opponentPlayerIndex = 1 - playerIndex;
-            const opponentPlayer = newPlayers[opponentPlayerIndex];
-            
-            const pawnsAtTarget = opponentPlayer.pawns.filter(oppPawn => {
-                if(oppPawn.completed || oppPawn.position === -1) return false;
-                const oppVisualSquare = playerPaths[opponentPlayerIndex]?.[oppPawn.position];
-                return oppVisualSquare?.visualIndex === targetVisualSquare.visualIndex;
-            });
-
-            if (!targetVisualSquare.isSafe && pawnsAtTarget.length === 1) {
-                const capturedPawn = pawnsAtTarget[0];
-                opponentPlayer.pawns[capturedPawn.id].position = -1; // Send back to home
-                message += ` ${t('chauparCapturedOpponentPawn', { opponentName: opponentPlayer.name.en }) || `Captured ${opponentPlayer.name.en}'s pawn!`}`;
-            } else if (pawnsAtTarget.length > 1) {
-                // Cannot move to a square with an opponent's "gaddi" (stack)
-                setGameMessage(t('chauparError_blockedByGaddi', { playerName: player.name.en }) || `Move blocked. ${player.name.en} cannot land on an opponent's stack.`);
-                setSelectedPawn(null);
-                return; // Abort the move
-            }
-        }
-        pawn.position = newPosition;
-    }
-
-    setPlayers(newPlayers); setSelectedPawn(null);
-    if (player.completedPawns === PAWNS_PER_PLAYER) {
-      setWinner(player); setGameMessage(t('chauparGameWin', { playerName: player.name.en }) || `${player.name.en} has won the game! 🎉`); return;
-    }
-    setGameMessage(message); setTimeout(() => switchTurn(steps), 300);
-  };
-
+  
   const aiMakeMove = useCallback(() => {
     if (winner || currentPlayerIndex !== 1 || players.length === 0) return;
     let roll = 0; for (let i = 0; i < 4; i++) roll += Math.random() < 0.5 ? 1 : 0; roll = roll === 0 ? 8 : roll;
@@ -382,7 +394,7 @@ export function ChauparBoard() {
 
     setTimeout(() => {
         const aiPlayer = players.find(p => p.id === 1); if (!aiPlayer) return;
-        let movablePawnsInfo: { pawnId: number, currentPos: number, potentialNewPos: number, isEntry: boolean, isCompletion: boolean, score: number }[] = [];
+        let movablePawnsInfo: { pawnId: number, currentPos: number, potentialNewPos: number, score: number }[] = [];
 
         aiPlayer.pawns.forEach((pawn, pawnId) => {
             if (pawn.completed) return;
@@ -391,35 +403,59 @@ export function ChauparBoard() {
             if (isEntryMove && ![1, 6, 8].includes(roll)) return;
             
             const potentialNewPos = isEntryMove ? 0 : pawn.position + roll;
-            if (potentialNewPos > PATH_TOTAL_LENGTH) return; 
+            if (potentialNewPos > PATH_TOTAL_LENGTH + 1) return; // Allow to land exactly on finish
 
             const targetVisualSquare = playerPaths[1]?.[potentialNewPos];
-            if (!targetVisualSquare) return;
+            
+            // This is a fix for a potential issue where the target square is not found for the final move.
+            if (!targetVisualSquare && potentialNewPos < PATH_TOTAL_LENGTH + 1) return;
 
             const opponentPlayer = players[0];
-            const pawnsAtTarget = opponentPlayer.pawns.filter(oppPawn => {
-                if(oppPawn.completed || oppPawn.position === -1) return false;
-                const oppVisualSquare = playerPaths[0]?.[oppPawn.position];
-                return oppVisualSquare?.visualIndex === targetVisualSquare.visualIndex;
-            });
-
-            if (pawnsAtTarget.length > 1 && !targetVisualSquare.isSafe) {
-                return; // Move is blocked
+            let isBlockedByOpponentStack = false;
+            if(targetVisualSquare) {
+                const pawnsAtTarget = opponentPlayer.pawns.filter(oppPawn => {
+                    if(oppPawn.completed || oppPawn.position === -1) return false;
+                    const oppVisualSquare = playerPaths[0]?.[oppPawn.position];
+                    return oppVisualSquare?.visualIndex === targetVisualSquare.visualIndex;
+                });
+                if (pawnsAtTarget.length > 1 && !targetVisualSquare.isSafe) {
+                    isBlockedByOpponentStack = true;
+                }
             }
+            if(isBlockedByOpponentStack) return;
 
             let score = 0;
-            if (potentialNewPos >= PATH_TOTAL_LENGTH) score += 100;
-            if (isEntryMove) score += 5;
-            if (!targetVisualSquare.isSafe && pawnsAtTarget.length === 1) score += 50; 
-            if (targetVisualSquare.isSafe) score += 10;
-            score += potentialNewPos;
+            const isCompletion = potentialNewPos >= PATH_TOTAL_LENGTH;
+
+            if (isCompletion) {
+                score += 1000;
+            }
+            
+            if(targetVisualSquare){
+                const opponentPawnsOnTarget = opponentPlayer.pawns.filter(oppPawn => {
+                    if (oppPawn.completed || oppPawn.position === -1) return false;
+                    const oppVisualSquare = playerPaths[0]?.[oppPawn.position];
+                    return oppVisualSquare?.visualIndex === targetVisualSquare.visualIndex;
+                });
+
+                if (opponentPawnsOnTarget.length === 1 && !targetVisualSquare.isSafe) {
+                    score += 500; // Prioritize capture
+                }
+                if (targetVisualSquare.isSafe) {
+                    score += 50;
+                }
+            }
+
+            if(isEntryMove) {
+                score += 20;
+            }
+
+            score += potentialNewPos; // Progress score
 
             movablePawnsInfo.push({
                 pawnId,
                 currentPos: pawn.position,
                 potentialNewPos,
-                isEntry: isEntryMove,
-                isCompletion: potentialNewPos >= PATH_TOTAL_LENGTH,
                 score
             });
         });
@@ -442,7 +478,7 @@ export function ChauparBoard() {
         setGameMessage(t('chauparAiMovingPawn', { playerName: aiPlayer.name.en, diceRoll: roll, pawnId: chosenPawnInfo.pawnId + 1 }) || `AI (${aiPlayer.name.en}) rolled ${roll}, moving pawn ${chosenPawnInfo.pawnId + 1}.`);
         setTimeout(() => { movePawn(1, chosenPawnInfo.pawnId, roll); }, 700);
     }, 300);
-  }, [players, winner, currentPlayerIndex, playerPaths, t]);
+  }, [players, winner, currentPlayerIndex, playerPaths, t, movePawn, switchTurn]);
 
   useEffect(() => {
     if (isAiOpponent && currentPlayerIndex === 1 && !winner && !diceRoll && !selectedPawn && players.length > 0) {

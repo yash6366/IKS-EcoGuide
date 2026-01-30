@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect } from 'react';
@@ -34,13 +35,6 @@ const translationsData: Record<LanguageCode, Translations> = {
     switchLanguage: "Switch Language",
     english: "English",
     hindi: "हिन्दी",
-    bengali: "Bengali",
-    tamil: "Tamil",
-    telugu: "Telugu",
-    marathi: "Marathi",
-    gujarati: "Gujarati",
-    kannada: "Kannada",
-    malayalam: "Malayalam",
     sharingFailedTitle: "Sharing Failed",
     sharingFailedDescription: "Could not share the tip. Please try again or check your browser permissions.",
     shareNotSupportedTitle: "Share Not Supported",
@@ -148,7 +142,6 @@ const translationsData: Record<LanguageCode, Translations> = {
     sarpRajjuGameTitle: 'Sarp-Rajju Game',
     sarpRajjuGameDescription: (params) => `Navigate the karmic path. Ladders ascend, Snakes descend. Reach ${params.finalSquareName} (Square ${params.boardSize}).`,
     sarpRajjuBoardAriaLabel: "Sarp-Rajju game board",
-    squareLabel: "Square",
     ladderToLabel: 'Ladder to',
     snakeToLabel: 'Snake to',
     playerLabel: 'Player',
@@ -259,7 +252,7 @@ const translationsData: Record<LanguageCode, Translations> = {
     howToPlayDashGutiTitle: 'How to Play (Dash Guti)',
     dashGutiRule1: 'Red (X) plays first. Click your piece, then click an empty connected point to move.',
     dashGutiRule2: "To capture, jump over an opponent's piece to an empty point immediately beyond it along a marked line.",
-    dashGutiRule3: 'If a capture is available, you must take it. Chaining multiple captures can be made in a single turn is possible (feature in development).',
+    dashGutiRule3: 'If a capture is available, you must take it. Chaining multiple captures in one turn is possible (feature in development).',
     dashGutiRule4: 'Win by capturing all opponent pieces or by blocking all their moves.',
     chauparPlayer1Name: 'Player 1 (Brown)',
     chauparPlayer2Name: 'Player 2 (Green)',
@@ -351,6 +344,10 @@ const translationsData: Record<LanguageCode, Translations> = {
     sarpRajjuAiThinking: (params) => `AI (${params.playerName}) is thinking...`,
     signInButton: 'Sign In',
     signOutButton: 'Sign Out',
+    challengeCompletedButton: 'Challenge Complete!',
+    completeChallengeButton: 'Mark as Read & Get Points',
+    challengeCompletedToastTitle: "Daily Challenge Complete!",
+    challengeCompletedToastDesc: (params) => `You earned ${params.points} EcoPoints and your streak is now ${params.streak}!`,
   },
   hi: { 
     appName: 'IKS इकोगाइड',
@@ -369,13 +366,6 @@ const translationsData: Record<LanguageCode, Translations> = {
     switchLanguage: "भाषा बदलें",
     english: "English",
     hindi: "हिन्दी",
-    bengali: "বাংলা",
-    tamil: "தமிழ்",
-    telugu: "తెలుగు",
-    marathi: "मराठी",
-    gujarati: "ગુજરાતી",
-    kannada: "ಕನ್ನಡ",
-    malayalam: "മലയാളം",
     sharingFailedTitle: "शेयरिंग विफल",
     sharingFailedDescription: "टिप साझा नहीं की जा सकी। कृपया पुनः प्रयास करें या अपनी ब्राउज़र अनुमतियाँ जांचें।",
     shareNotSupportedTitle: "शेयर समर्थित नहीं है",
@@ -482,7 +472,6 @@ const translationsData: Record<LanguageCode, Translations> = {
     sarpRajjuGameTitle: 'सर्प-रज्जु खेल',
     sarpRajjuGameDescription: (params) => `कर्म पथ पर नेविगेट करें। सीढ़ियाँ चढ़ती हैं, साँप उतरते हैं। ${params.finalSquareName} (वर्ग ${params.boardSize}) तक पहुँचें।`,
     sarpRajjuBoardAriaLabel: "सर्प-रज्जु खेल बोर्ड",
-    squareLabel: "वर्ग",
     ladderToLabel: 'सीढ़ी',
     snakeToLabel: 'सांप',
     playerLabel: 'खिलाड़ी',
@@ -685,6 +674,10 @@ const translationsData: Record<LanguageCode, Translations> = {
     sarpRajjuAiThinking: (params) => `एआई (${params.playerName}) सोच रहा है...`,
     signInButton: 'साइन इन करें',
     signOutButton: 'साइन आउट',
+    challengeCompletedButton: "चुनौती पूरी हुई!",
+    completeChallengeButton: "पढ़ा हुआ चिह्नित करें और अंक प्राप्त करें",
+    challengeCompletedToastTitle: "दैनिक चुनौती पूरी हुई!",
+    challengeCompletedToastDesc: (params) => `आपने ${params.points} इको-पॉइंट्स अर्जित किए और आपकी स्ट्रीक अब ${params.streak} है!`,
   }
 };
 

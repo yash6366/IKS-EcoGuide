@@ -6,12 +6,14 @@ import type { UserProfile, Badge } from '@/types/iks';
 import { badges as allBadges } from '@/content/badges';
 import { db } from '@/lib/firebase';
 import { doc, getDoc, setDoc, updateDoc, arrayUnion } from 'firebase/firestore';
-import { useAuth } from '@/contexts/AuthContext'; // Import useAuth
+import { useAuth } from '@/contexts/AuthContext';
+import { format, subDays, isSameDay } from 'date-fns';
 
 export function useUserData() {
-  const { user } = useAuth(); // Get user from AuthContext
+  const { user } = useAuth();
   const [userData, setUserData] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isChallengeCompletedToday, setIsChallengeCompletedToday] = useState(false);
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -26,10 +28,12 @@ export function useUserData() {
         const userDoc = await getDoc(userDocRef);
 
         if (userDoc.exists()) {
-          setUserData(userDoc.data() as UserProfile);
+          const data = userDoc.data() as UserProfile;
+          setUserData(data);
+          const today = new Date();
+          const lastDate = data.lastChallengeDate ? new Date(data.lastChallengeDate) : null;
+          setIsChallengeCompletedToday(!!lastDate && isSameDay(today, lastDate));
         } else {
-          // This case handles a newly signed-up user.
-          // The sign-up flow should ideally create this document.
           const newUserProfile: UserProfile = {
             name: user.displayName || 'Eco Warrior',
             email: user.email || '',
@@ -37,10 +41,12 @@ export function useUserData() {
             completedQuizzes: [],
             earnedBadges: [],
             dailyChallengeStreak: 0,
+            lastChallengeDate: '',
           };
           try {
             await setDoc(userDocRef, newUserProfile);
             setUserData(newUserProfile);
+            setIsChallengeCompletedToday(false);
           } catch (error) {
             console.error("Error creating user profile:", error);
           }
@@ -49,7 +55,7 @@ export function useUserData() {
     };
 
     fetchUserData();
-  }, [user]); // Rerunning the effect only when the user object instance changes (login/logout)
+  }, [user?.uid]); 
 
   const updateUserProfile = useCallback(async (updatedData: Partial<UserProfile>) => {
     if (!user) return;
@@ -88,6 +94,42 @@ export function useUserData() {
         }
     });
   }, [userData, user]);
+  
+  const completeDailyChallenge = useCallback(async () => {
+    if (!user || !userData || isChallengeCompletedToday) return null;
+
+    const today = new Date();
+    const todayStr = format(today, 'yyyy-MM-dd');
+    const yesterdayStr = format(subDays(today, 1), 'yyyy-MM-dd');
+
+    let newStreak = 1;
+    if (userData.lastChallengeDate === yesterdayStr) {
+        newStreak = userData.dailyChallengeStreak + 1;
+    }
+
+    const pointsEarned = 10;
+    const newPoints = userData.points + pointsEarned;
+
+    const userDocRef = doc(db, 'users', user.uid);
+    await updateDoc(userDocRef, {
+        dailyChallengeStreak: newStreak,
+        points: newPoints,
+        lastChallengeDate: todayStr
+    });
+
+    setUserData(prev => prev ? {
+        ...prev,
+        dailyChallengeStreak: newStreak,
+        points: newPoints,
+        lastChallengeDate: todayStr
+    } : null);
+
+    setIsChallengeCompletedToday(true);
+    
+    return { pointsEarned, newStreak };
+
+  }, [user, userData, isChallengeCompletedToday]);
+
 
   const getEarnedBadgesDetails = useCallback((): Badge[] => {
     if (!userData) return [];
@@ -100,6 +142,8 @@ export function useUserData() {
     addPoints,
     completeQuiz,
     getEarnedBadgesDetails,
-    isLoading
+    isLoading,
+    isChallengeCompletedToday,
+    completeDailyChallenge,
   };
 }
