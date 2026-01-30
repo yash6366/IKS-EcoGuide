@@ -9,12 +9,13 @@ import { RotateCcw } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext'; // Import useLanguage
 
 const BOARD_SIZE = 8;
-const initialPieceOrder: ChaturangaPieceName[] = ['Chariot', 'Horse', 'Elephant', 'King', 'Elephant', 'Horse', 'Chariot'];
+const initialPieceOrder: ChaturangaPieceName[] = ['Chariot', 'Horse', 'Elephant', 'Queen', 'King', 'Elephant', 'Horse', 'Chariot'];
 
 const getPieceSymbol = (name: ChaturangaPieceName, color: ChaturangaPlayerColor): ChaturangaPiece['symbol'] => {
   if (color === 'White') {
     switch (name) {
       case 'King': return '♔';
+      case 'Queen': return '♕';
       case 'Chariot': return '♖';
       case 'Elephant': return '♗';
       case 'Horse': return '♘';
@@ -24,6 +25,7 @@ const getPieceSymbol = (name: ChaturangaPieceName, color: ChaturangaPlayerColor)
   } else {
     switch (name) {
       case 'King': return '♚';
+      case 'Queen': return '♛';
       case 'Chariot': return '♜';
       case 'Elephant': return '♝';
       case 'Horse': return '♞';
@@ -36,15 +38,7 @@ const getPieceSymbol = (name: ChaturangaPieceName, color: ChaturangaPlayerColor)
 const createInitialBoard = (): ChaturangaBoardState => {
   const board: ChaturangaBoardState = Array(BOARD_SIZE).fill(null).map(() => Array(BOARD_SIZE).fill(null));
   
-  // Place major pieces for White
-  board[7] = initialPieceOrder.map((pieceName, c) => ({
-    name: pieceName,
-    color: 'White',
-    symbol: getPieceSymbol(pieceName, 'White'),
-    hasMoved: false,
-  }));
-  
-  // Place major pieces for Black
+  // Place major pieces for both players using the defined order
   board[0] = initialPieceOrder.map((pieceName, c) => ({
     name: pieceName,
     color: 'Black',
@@ -52,24 +46,17 @@ const createInitialBoard = (): ChaturangaBoardState => {
     hasMoved: false,
   }));
   
+  board[7] = initialPieceOrder.map((pieceName, c) => ({
+    name: pieceName,
+    color: 'White',
+    symbol: getPieceSymbol(pieceName, 'White'),
+    hasMoved: false,
+  }));
+
   // Place Pawns for both players
   for (let c = 0; c < BOARD_SIZE; c++) {
-    board[6][c] = { name: 'Pawn', color: 'White', symbol: getPieceSymbol('Pawn', 'White'), hasMoved: false };
     board[1][c] = { name: 'Pawn', color: 'Black', symbol: getPieceSymbol('Pawn', 'Black'), hasMoved: false };
-  }
-
-  // Correcting King's position as it's fixed and not part of the loop
-   board[7][3] = { name: 'King', color: 'White', symbol: getPieceSymbol('King', 'White'), hasMoved: false };
-   board[0][3] = { name: 'King', color: 'Black', symbol: getPieceSymbol('King', 'Black'), hasMoved: false };
-
-  // This ensures the king is not overwritten by the loop for other pieces
-  const whiteKingCol = initialPieceOrder.indexOf('King');
-  if (whiteKingCol !== -1) {
-    board[7][whiteKingCol] = { name: 'King', color: 'White', symbol: getPieceSymbol('King', 'White'), hasMoved: false };
-  }
-  const blackKingCol = initialPieceOrder.indexOf('King');
-  if (blackKingCol !== -1) {
-     board[0][blackKingCol] = { name: 'King', color: 'Black', symbol: getPieceSymbol('King', 'Black'), hasMoved: false };
+    board[6][c] = { name: 'Pawn', color: 'White', symbol: getPieceSymbol('Pawn', 'White'), hasMoved: false };
   }
 
   return board;
@@ -143,7 +130,11 @@ export function ChaturangaBoard() {
           addMove(r + dr, c + dc);
         }
       }
-    } else if (piece.name === 'Chariot') { // Rook in modern chess
+    } else if (piece.name === 'Queen') { // Mantri/Senapati move
+      const queenMoves = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+      queenMoves.forEach(([dr, dc]) => addMove(r + dr, c + dc));
+    }
+    else if (piece.name === 'Chariot') { // Rook in modern chess
         addSlidingMoves(1, 0); addSlidingMoves(-1, 0);
         addSlidingMoves(0, 1); addSlidingMoves(0, -1);
     } else if (piece.name === 'Horse') { // Knight in modern chess
@@ -341,6 +332,7 @@ export function ChaturangaBoard() {
                 <li>{t('chaturangaRule1') || 'White plays first. Click a piece to select it, then click a highlighted square to move.'}</li>
                 <li><strong>{t('chaturangaPawnRuleLabel') || 'Pawn (♙/♟︎)'}:</strong> {t('chaturangaPawnRuleDesc') || 'Moves one square forward. Captures one square diagonally forward.'}</li>
                 <li><strong>{t('chaturangaKingRuleLabel') || 'King (♔/♚)'}:</strong> {t('chaturangaKingRuleDesc') || 'Moves one square in any direction.'}</li>
+                <li><strong>Queen (♕/♛):</strong> Moves one square diagonally. Represents the Mantri or General.</li>
                 <li><strong>Chariot (♖/♜):</strong> Moves any number of squares horizontally or vertically, like a Rook.</li>
                 <li><strong>Horse (♘/♞):</strong> Moves in an "L" shape, like a Knight.</li>
                 <li><strong>Elephant (♗/♝):</strong> Jumps two squares diagonally, over any piece.</li>
