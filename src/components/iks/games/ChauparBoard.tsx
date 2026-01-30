@@ -379,29 +379,68 @@ export function ChauparBoard() {
     if (winner || currentPlayerIndex !== 1 || players.length === 0) return;
     let roll = 0; for (let i = 0; i < 4; i++) roll += Math.random() < 0.5 ? 1 : 0; roll = roll === 0 ? 8 : roll;
     setDiceRoll(roll);
+
     setTimeout(() => {
-      const aiPlayer = players.find(p => p.id === 1); if (!aiPlayer) return;
-      let movablePawnsInfo: { pawnId: number, currentPos: number, potentialNewPos: number, isEntry: boolean, isCompletion: boolean }[] = [];
-      aiPlayer.pawns.forEach((pawn, pawnId) => {
-        if (pawn.completed) return;
-        const potentialNewPos = pawn.position === -1 ? 0 : pawn.position + roll;
-        if (pawn.position === -1) { if ([1, 6, 8].includes(roll)) movablePawnsInfo.push({ pawnId, currentPos: -1, potentialNewPos: 0, isEntry: true, isCompletion: false }); }
-        else { if (potentialNewPos <= PATH_TOTAL_LENGTH && playerPaths[1] && potentialNewPos < playerPaths[1].length) { movablePawnsInfo.push({ pawnId, currentPos: pawn.position, potentialNewPos, isEntry: false, isCompletion: potentialNewPos >= PATH_TOTAL_LENGTH }); } }
-      });
-      if (movablePawnsInfo.length === 0) {
-        setGameMessage(t('chauparAiNoValidMoves_turnSkipped', { playerName: aiPlayer.name.en, diceRoll: roll }) || `AI (${aiPlayer.name.en}) rolled ${roll}. No valid moves. Turn skipped.`);
-        setTimeout(() => switchTurn(roll), 1500); return;
-      }
-      movablePawnsInfo.sort((a, b) => { return b.currentPos - a.currentPos; });
-      const chosenPawnInfo = movablePawnsInfo[0];
-      if (!chosenPawnInfo) {
-          // This case should be rare given the check above, but as a fallback:
-          setGameMessage(t('chauparAiNoValidMoves_turnSkipped', { playerName: aiPlayer.name.en, diceRoll: roll }) || `AI (${aiPlayer.name.en}) rolled ${roll}. No valid moves. Turn skipped.`);
-          setTimeout(() => switchTurn(roll), 1500);
-          return;
-      }
-      setGameMessage(t('chauparAiMovingPawn', { playerName: aiPlayer.name.en, diceRoll: roll, pawnId: chosenPawnInfo.pawnId + 1 }) || `AI (${aiPlayer.name.en}) rolled ${roll}, moving pawn ${chosenPawnInfo.pawnId + 1}.`);
-      setTimeout(() => { movePawn(1, chosenPawnInfo.pawnId, roll); }, 700);
+        const aiPlayer = players.find(p => p.id === 1); if (!aiPlayer) return;
+        let movablePawnsInfo: { pawnId: number, currentPos: number, potentialNewPos: number, isEntry: boolean, isCompletion: boolean, score: number }[] = [];
+
+        aiPlayer.pawns.forEach((pawn, pawnId) => {
+            if (pawn.completed) return;
+
+            const isEntryMove = pawn.position === -1;
+            if (isEntryMove && ![1, 6, 8].includes(roll)) return;
+            
+            const potentialNewPos = isEntryMove ? 0 : pawn.position + roll;
+            if (potentialNewPos > PATH_TOTAL_LENGTH) return; 
+
+            const targetVisualSquare = playerPaths[1]?.[potentialNewPos];
+            if (!targetVisualSquare) return;
+
+            const opponentPlayer = players[0];
+            const pawnsAtTarget = opponentPlayer.pawns.filter(oppPawn => {
+                if(oppPawn.completed || oppPawn.position === -1) return false;
+                const oppVisualSquare = playerPaths[0]?.[oppPawn.position];
+                return oppVisualSquare?.visualIndex === targetVisualSquare.visualIndex;
+            });
+
+            if (pawnsAtTarget.length > 1 && !targetVisualSquare.isSafe) {
+                return; // Move is blocked
+            }
+
+            let score = 0;
+            if (potentialNewPos >= PATH_TOTAL_LENGTH) score += 100;
+            if (isEntryMove) score += 5;
+            if (!targetVisualSquare.isSafe && pawnsAtTarget.length === 1) score += 50; 
+            if (targetVisualSquare.isSafe) score += 10;
+            score += potentialNewPos;
+
+            movablePawnsInfo.push({
+                pawnId,
+                currentPos: pawn.position,
+                potentialNewPos,
+                isEntry: isEntryMove,
+                isCompletion: potentialNewPos >= PATH_TOTAL_LENGTH,
+                score
+            });
+        });
+
+        if (movablePawnsInfo.length === 0) {
+            setGameMessage(t('chauparAiNoValidMoves_turnSkipped', { playerName: aiPlayer.name.en, diceRoll: roll }) || `AI (${aiPlayer.name.en}) rolled ${roll}. No valid moves. Turn skipped.`);
+            setTimeout(() => switchTurn(roll), 1500);
+            return;
+        }
+
+        movablePawnsInfo.sort((a, b) => b.score - a.score);
+        const chosenPawnInfo = movablePawnsInfo[0];
+        
+        if (!chosenPawnInfo) {
+             setGameMessage(t('chauparAiNoValidMoves_turnSkipped', { playerName: aiPlayer.name.en, diceRoll: roll }) || `AI (${aiPlayer.name.en}) rolled ${roll}. No valid moves. Turn skipped.`);
+             setTimeout(() => switchTurn(roll), 1500);
+             return;
+        }
+
+        setGameMessage(t('chauparAiMovingPawn', { playerName: aiPlayer.name.en, diceRoll: roll, pawnId: chosenPawnInfo.pawnId + 1 }) || `AI (${aiPlayer.name.en}) rolled ${roll}, moving pawn ${chosenPawnInfo.pawnId + 1}.`);
+        setTimeout(() => { movePawn(1, chosenPawnInfo.pawnId, roll); }, 700);
     }, 300);
   }, [players, winner, currentPlayerIndex, playerPaths, t]);
 
